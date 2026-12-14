@@ -49,6 +49,7 @@ writeup of the method and of where this replication deviates from the paper.
 │   ├── run_covid_volatility_evaluation.py # results/covid_volatility_evaluation.json
 │   ├── run_common_sv_evaluation.py, run_variable_sv_evaluation.py # opt-in SV, held out (outputs not committed; see docs/band_decision.md)
 │   ├── run_satellite_validation.py # results/unemployment_satellite_validation.json
+│   ├── run_lambda_sensitivity.py # results/lambda_sensitivity.{json,md}: accuracy and coverage at other prior tightness (report only)
 │   ├── run_external_comparison.py # numbers in results/forecast_vs_boe_obr.md
 │   ├── extract_paper_irf_medians.py # paper Figs 2-3 medians from the PDF's vector drawing (needs PyMuPDF)
 │   ├── run_irf_reference.py # results/irf_reference.json, results/irf_vs_paper.md (issue #11)
