@@ -126,7 +126,7 @@ def build() -> dict:
                        for r in rows])
     qs = np.array([list(r["dm_pvalue_vs_drift_by_variable_fdr_q"].values())
                    for r in rows], dtype=float)
-    passing = int(((ratios < 1) & (qs < 0.10)).sum())
+    passing = int(((ratios < 1) & (qs < 0.05)).sum())
 
     inside = inside_arrays(by_origin)
     holdout = coverage["calibration_holdout"]["production_spec"]
@@ -191,25 +191,22 @@ def build() -> dict:
             interval=s["band90"])
 
     checks = [
-        row("rmse_vs_random_walk", "held_out",
-            round(float(np.median(ratios)), 4), "ratio",
-            benchmark("nominal", 1.0,
-                      "Random walk with drift, same origins and targets"),
+        row("rmse_vs_random_walk", "held_out", passing,
+            f"forecasts out of {ratios.size}",
+            benchmark("nominal", 32,
+                      "Random walk with drift, same origins and targets",
+                      locator="64 forecasts: 8 variables, 1 to 8 quarters "
+                              "ahead"),
             "results/rolling_evaluation.json",
             "tests/test_evaluation_json.py::"
             "test_no_forecast_beats_the_drifting_random_walk_after_adjustment",
-            f"Median RMSE ratio over {ratios.size} forecasts (8 variables, 1 "
-            f"to 8 quarters ahead). {int((ratios < 1).sum())} ratios are "
-            f"below 1, but {passing} of {ratios.size} forecasts pass the rule "
-            "(ratio below 1 and q below 0.10). q_value is the smallest "
-            "Benjamini-Hochberg q in the grid, so the most favourable one. "
-            "The registry does not say how to reduce the grid to one ratio; "
-            "the median is this file's choice and does not affect the "
-            "result.",
-            q_value=round(float(np.nanmin(qs)), 4),
-            cells={"tests": int(ratios.size),
-                   "ratio_below_1": int((ratios < 1).sum()),
-                   "passing": passing}),
+            "Counts forecasts with an RMSE ratio below 1 and a "
+            "Benjamini-Hochberg q below 0.05. "
+            f"{int((ratios < 1).sum())} of {ratios.size} ratios are below 1, "
+            f"with a median of {np.median(ratios):.3f}, but the smallest q "
+            f"is {np.nanmin(qs):.3f}, so none of the gains is statistically "
+            "distinguishable from zero. Published specification, "
+            f"{rows[0]['n_origins']} origins, final revised data."),
         coverage_row("coverage_90_raw", "raw90", 0.90, f"Raw band. {window}."),
         coverage_row(
             "coverage_68_raw", "raw68", 0.68,

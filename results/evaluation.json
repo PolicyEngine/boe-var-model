@@ -7,16 +7,16 @@
   {
    "id": "rmse_vs_random_walk",
    "role": "held_out",
-   "value": 0.9737,
-   "unit": "ratio",
+   "value": 0,
+   "unit": "forecasts out of 64",
    "interval": null,
    "benchmark": {
     "kind": "nominal",
-    "value": 1.0,
+    "value": 32,
     "low": null,
     "high": null,
     "source": "Random walk with drift, same origins and targets",
-    "locator": null,
+    "locator": "64 forecasts: 8 variables, 1 to 8 quarters ahead",
     "url": null,
     "quote": null,
     "opened": null,
@@ -26,13 +26,7 @@
     "path": "results/rolling_evaluation.json",
     "test": "tests/test_evaluation_json.py::test_no_forecast_beats_the_drifting_random_walk_after_adjustment"
    },
-   "note": "Median RMSE ratio over 64 forecasts (8 variables, 1 to 8 quarters ahead). 47 ratios are below 1, but 0 of 64 forecasts pass the rule (ratio below 1 and q below 0.10). q_value is the smallest Benjamini-Hochberg q in the grid, so the most favourable one. The registry does not say how to reduce the grid to one ratio; the median is this file's choice and does not affect the result.",
-   "q_value": 0.3873,
-   "cells": {
-    "tests": 64,
-    "ratio_below_1": 47,
-    "passing": 0
-   }
+   "note": "Counts forecasts with an RMSE ratio below 1 and a Benjamini-Hochberg q below 0.05. 47 of 64 ratios are below 1, with a median of 0.974, but the smallest q is 0.387, so none of the gains is statistically distinguishable from zero. Published specification, 50 origins, final revised data."
   },
   {
    "id": "coverage_90_raw",

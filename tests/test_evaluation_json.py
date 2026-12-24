@@ -91,9 +91,23 @@ def test_no_forecast_beats_the_drifting_random_walk_after_adjustment(checks):
     c = checks["rmse_vs_random_walk"]
     drift = _load("rolling_evaluation.json")["multiplicity"][
         "production_spec"]["drift"]
-    assert c["cells"]["tests"] == drift["tests"] == 64
-    assert c["cells"]["passing"] == drift["n_q_below_0.10"] == 0
-    assert c["q_value"] == pytest.approx(drift["min_q"], abs=1e-4)
+    assert drift["tests"] == 64 and c["unit"] == "forecasts out of 64"
+    assert c["value"] == drift["n_q_below_0.05"] == 0
+    assert f"smallest q is {drift['min_q']:.3f}" in c["note"]
+
+
+def test_benchmark_numbers_are_the_registry_ones(checks):
+    """PolicyEngine/macro rejects a benchmark that differs from its own."""
+    got = {i: (c["benchmark"]["kind"], c["benchmark"]["value"])
+           for i, c in checks.items() if c["role"] == "held_out"}
+    assert got == {
+        "rmse_vs_random_walk": ("nominal", 32),
+        "coverage_90_raw": ("nominal", 0.90),
+        "coverage_68_raw": ("nominal", 0.68),
+        "coverage_90_split_sample": ("nominal", 0.90),
+        "fevd_global_share_uk_gdp": ("point", 0.40),
+        "fevd_global_share_uk_cpi": ("point", 0.50),
+    }
 
 
 def test_per_origin_scores_reproduce_every_committed_coverage_cell():
