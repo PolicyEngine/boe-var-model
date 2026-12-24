@@ -53,7 +53,7 @@ def test_grid_and_settings(mod, report):
 
 def test_published_cell_reproduces_the_committed_run(mod, report):
     base = report["cells"]["lam0.2_mu1"]
-    assert base["accepted"] == 731
+    assert base["accepted"] == 652
     assert mod.difference_from_reference(base) < mod.CHECK_TOL
     assert base["irf"]["world_supply"]["uk_gdp"]["h20"]["median"] \
         == pytest.approx(-0.11, abs=0.005)

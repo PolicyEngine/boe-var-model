@@ -2,6 +2,8 @@
 
 Written 10 November 2026 on 49 origins; refreshed 15 November 2026 on main's 50 origins (2012Q1–2024Q2, data to 2026Q2), after #30 (Cholesky shock factor, 1,000 draws per origin); refreshed again 18 November 2026 on the seasonally adjusted world CPI proxy (#34). The #34 refresh changed no verdict. The pooled coverage figures moved by under 0.01; the largest single move is world CPI coverage in 2014Q3–2016Q4 (0.59 to 0.43). The 15 November values are listed at the end. Nothing here changes the model or any published number.
 
+**Checked again 24 December 2026** on world CPI rebuilt from full quarters. On the published specification, scored in levels, every one of the 3,200 cells is on the same side of its 90% band as before, and of its 68% band, so every count below stands. The scaled coverage and the bootstrap intervals are also unchanged at the printed precision (`results/coverage_evaluation.json`, `results/evaluation.json`).
+
 ## Verdict
 
 1. **The shortfall is mostly forecast medians missing in three episodes. It is not tail shape.** 88% of the 90% band's misses fall in three windows of target quarters, and inside each window the misses are on one side: 2014Q3–2016Q4 (92% below the band), 2020Q1–2021Q2 (86% below) and 2021Q3–2023Q4 (94% above). Outside those windows the raw 90% band covers 0.940.

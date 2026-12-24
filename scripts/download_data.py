@@ -27,6 +27,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "boe_var_data.csv"
 
+# Documented coverage of the dataset (data/README.md). A refresh moves
+# SAMPLE_END by hand, after checking that every series has the new quarter.
+SAMPLE_START, SAMPLE_END = "1992Q1", "2026Q2"
+
+# CPIAUCSL has no October 2025 value: it is blank in the source file and was
+# never published. It is interpolated (fill_unpublished_months).
+US_CPI_UNPUBLISHED = ("2025-10-01",)
+
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) boe-var-replication"}
 
 ONS_URL = "https://www.ons.gov.uk/generator?format=csv&uri=/economy/{area}/timeseries/{cdid}/{dataset}"
@@ -144,11 +152,44 @@ def read_fred(name: str) -> pd.Series:
     return df.set_index("date")["value"]
 
 
+def fill_unpublished_months(s: pd.Series, months) -> pd.Series:
+    """Fill named months that the publisher never released.
+
+    Each is the log midpoint of the month before and the month after. A month
+    that has a value, or that lacks either neighbour, is left as it is. No
+    other gap is filled.
+    """
+    s = s.copy()
+    for m in months:
+        t = pd.Timestamp(m)
+        before, after = t - pd.DateOffset(months=1), t + pd.DateOffset(months=1)
+        if t not in s.index and before in s.index and after in s.index:
+            s.loc[t] = float(np.sqrt(s.loc[before] * s.loc[after]))
+    return s.sort_index()
+
+
 def fred_quarterly(name: str) -> pd.Series:
-    """FRED series -> quarterly PeriodIndex (averaging if monthly/daily)."""
+    """FRED series -> quarterly PeriodIndex; monthly series via full_quarters.
+
+    A series is monthly if any quarter has more than one observation.
+    """
     s = read_fred(name)
-    q = s.groupby(s.index.to_period("Q")).mean()
-    return q
+    if s.groupby(s.index.to_period("Q")).size().max() > 1:
+        return full_quarters(s, s.index.to_period("Q"))
+    return s.groupby(s.index.to_period("Q")).mean()
+
+
+def full_quarters(s: pd.Series, quarters) -> pd.Series:
+    """Average a monthly series over the quarters that have all three months.
+
+    Part quarters at either end are dropped. One inside the sample stays as
+    NaN, so that growth is never taken across the gap as if it were one
+    quarter.
+    """
+    g = s.groupby(quarters).agg(["mean", "count"])
+    q = g["mean"].where(g["count"] == 3)
+    q = q.reindex(pd.period_range(q.index[0], q.index[-1], freq="Q"))
+    return q.loc[q.first_valid_index():q.last_valid_index()]
 
 
 # ---------------------------------------------------------- transformations
@@ -309,15 +350,15 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     # --- UK CPI: monthly NSA -> quarterly average -> simple SA
     cpi_m = read_ons("ons_d7bt.csv", "M")
-    cpi_q = cpi_m.groupby(cpi_m.index.asfreq("Q")).mean()
+    cpi_q = full_quarters(cpi_m, cpi_m.index.asfreq("Q"))
     cpisa = seasonal_adjust(cpi_q)
 
     # --- UK CPI energy: 04.5 electricity/gas/fuels + 07.2.2 fuels & lubricants,
     #     equal-weight chained aggregate, quarterly averages of monthly indices, NSA
     e1_m = read_ons("ons_d7ch.csv", "M")
     e2_m = read_ons("ons_d7ec.csv", "M")
-    e1 = e1_m.groupby(e1_m.index.asfreq("Q")).mean()
-    e2 = e2_m.groupby(e2_m.index.asfreq("Q")).mean()
+    e1 = full_quarters(e1_m, e1_m.index.asfreq("Q"))
+    e2 = full_quarters(e2_m, e2_m.index.asfreq("Q"))
     cpi_energy = chain_weighted([(e1, 0.5), (e2, 0.5)])
 
     # --- BoE: Bank Rate, ERI, GBP/USD
@@ -345,14 +386,20 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     # --- World CPI: same trade weights, US + EA + Japan + China
     us_cpi = fred_quarterly("fred_CPALTT01USQ661S.csv")
     # OECD series discontinued after 2025Q1: splice forward with BLS CPIAUCSL
-    us_cpi_bls = fred_quarterly("fred_CPIAUCSL.csv")
+    # with October 2025, which was never published, filled in.
+    us_m = fill_unpublished_months(read_fred("fred_CPIAUCSL.csv"),
+                                   US_CPI_UNPUBLISHED)
+    us_cpi_bls = full_quarters(us_m, us_m.index.to_period("Q"))
     ext = us_cpi_bls[us_cpi_bls.index > us_cpi.index[-1]]
     if len(ext):
         link = us_cpi.iloc[-1] / us_cpi_bls.loc[us_cpi.index[-1]]
         us_cpi = pd.concat([us_cpi, ext * link])
-    ea_cpi = fred_quarterly("fred_CP0000EZ19M086NEST.csv")
-    de_cpi = fred_quarterly("fred_DEUCPIALLMINMEI.csv")
-    ea_cpi = splice_back(ea_cpi, de_cpi)
+    # HICP starts in December 1996. Backcast by month, not by quarter, so that
+    # German growth supplies October and November 1996 only and growth into
+    # 1997Q1 uses every HICP month there is.
+    ea_m = splice_back(read_fred("fred_CP0000EZ19M086NEST.csv"),
+                       read_fred("fred_DEUCPIALLMINMEI.csv"))
+    ea_cpi = full_quarters(ea_m, ea_m.index.to_period("Q"))
     jp_cpi = fred_quarterly("fred_CPALTT01JPQ661S.csv")  # ends 2021Q2 (OECD exit)
     jp_cpi = extend_with_annual_inflation(
         jp_cpi, read_fred("fred_FPCPITOTLZGJPN.csv"), "2026Q4"
@@ -378,10 +425,10 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
             "uk_gdp": 100 * np.log(uk_gdp),
         }
     )
-    df = df.loc["1990Q1":"2026Q2"].dropna()
+    df = df.loc["1990Q1":SAMPLE_END].dropna()
     # verify required window
-    req = df.loc["1992Q1":"2023Q2"]
-    n_req = (pd.Period("2023Q2") - pd.Period("1992Q1")).n + 1
+    req = df.loc[SAMPLE_START:SAMPLE_END]
+    n_req = (pd.Period(SAMPLE_END) - pd.Period(SAMPLE_START)).n + 1
     assert len(req) == n_req and not req.isna().any().any(), (
         f"required window incomplete: {len(req)}/{n_req} rows, "
         f"NaNs={int(req.isna().sum().sum())}"

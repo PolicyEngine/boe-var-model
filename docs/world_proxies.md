@@ -76,12 +76,12 @@ that have data in that quarter, cumulated and rebased to 2015 = 100.
 | Leg | Series (all via FRED) | Publisher | Span used | Why this series | Limits |
 |---|---|---|---|---|---|
 | United States | `CPALTT01USQ661S`, CPI, quarterly, SA | OECD Main Economic Indicators | to 2025Q1 | In the original build | The OECD feed stopped at 2025Q1 |
-| United States after 2025Q1 | `CPIAUCSL`, CPI-U, monthly, SA | BLS | 2025Q2– | Official US CPI, still updated | Spliced on growth at 2025Q1 |
-| Euro area | `CP0000EZ19M086NEST`, EA19 HICP, monthly, **not seasonally adjusted** | Eurostat | December 1996– | Official euro-area aggregate | Unadjusted; the first "quarter" (1996Q4) is December alone (issue #41) |
-| Euro area before 1997 | `DEUCPIALLMINMEI`, German CPI, monthly, **not seasonally adjusted** | OECD Main Economic Indicators | 1992Q1–1996Q4 | HICP starts in December 1996 | One country stands in for the area; unadjusted |
+| United States after 2025Q1 | `CPIAUCSL`, CPI-U, monthly, SA | BLS | 2025Q2– | Official US CPI, still updated | Spliced on growth at 2025Q1; October 2025 was never published and is interpolated |
+| Euro area | `CP0000EZ19M086NEST`, EA19 HICP, monthly, **not seasonally adjusted** | Eurostat | December 1996– | Official euro-area aggregate | Unadjusted; backcast by month, so December 1996 is used and only October and November are German |
+| Euro area before 1997 | `DEUCPIALLMINMEI`, German CPI, monthly, **not seasonally adjusted** | OECD Main Economic Indicators | January 1992–November 1996 | HICP starts in December 1996 | One country stands in for the area; unadjusted |
 | Japan | `CPALTT01JPQ661S`, CPI, quarterly, SA | OECD Main Economic Indicators | to 2021Q2 | In the original build | The FRED copy's last observation is 2021Q2 |
 | Japan after 2021Q2 | `FPCPITOTLZGJPN`, **annual** average inflation | World Bank | 2021Q3–2025Q4 | A way to carry the level forward | Each quarter of a year grows at the same rate; ends 2025, so Japan is absent from 2026Q1 |
-| China | `CHNCPIALLMINMEI`, CPI, monthly, not seasonally adjusted | OECD Main Economic Indicators | January 1993–April 2025 | In the original build | Absent before 1993Q2 and from 2025Q3; its 2025Q2 value is April alone (issue #41) |
+| China | `CHNCPIALLMINMEI`, CPI, monthly, not seasonally adjusted | OECD Main Economic Indicators | January 1993–April 2025 | In the original build | Absent before 1993Q2 and from 2025Q2, because only April 2025 is published in that quarter |
 
 The aggregate is then seasonally adjusted with time-varying factors
 (`seasonal_adjust_tv`), because the euro-area and German legs are unadjusted
@@ -116,7 +116,7 @@ proxy tracks the Bank's series quarter to quarter.
 ## Why this matters for the impulse responses
 
 PR #37 compares this replication's impulse responses with medians read from
-the paper's Figures 2–3. Of the eight panels where the paper's median leaves
+the paper's Figures 2–3. Of the seven panels where the paper's median leaves
 this replication's 90% set, five have a proxied world series as the response
 variable: world CPI after the world demand, world supply, UK supply and UK
 monetary-policy shocks, and world GDP after the UK supply shock. That is an

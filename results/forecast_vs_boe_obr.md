@@ -2,14 +2,49 @@
 
 Written 22 September 2026 against the 2026Q1 data vintage; updated
 6 Nov (2026Q2 data), 16 Nov (unemployment bands), 17 Nov (world CPI
-seasonal adjustment) and 24 Dec 2026 (importance weights). **The current numbers are in the next section.** Every
+seasonal adjustment) and 24 Dec 2026 (importance weights, then world CPI on full quarters). **The current numbers are in the next section.** Every
 later section records an earlier run and is kept for the history of the
 comparison; where its SVAR numbers differ from the current table, the
 current table holds. The BoE and OBR columns in the older sections are the
 July 2026 MPR and the March 2026 EFO. The November 2026 MPR comparison
-(19 Nov 2026) is the section after the current run.
+(19 Nov 2026) is a later section.
 
-## Current run (24 December 2026)
+## Current run (24 December 2026, world CPI on full quarters)
+
+`scripts/run_external_comparison.py` at its defaults (seed 20260812, 6,000
+draws, 5 paths per draw), data to 2026Q2, coefficients estimated to 2025Q1.
+World CPI is rebuilt from full quarters only (`data/README.md`). Production
+sample: 431 accepted draws, ESS 181.0. Simple four-quarter rates.
+
+| Quarter | CPI median | CPI 68% | GDP median | GDP 68% | Bank Rate | Unemployment (68% / 90%) | Energy pp |
+|---|---|---|---|---|---|---|---|
+| 2026Q3 | 2.92 | 2.47-3.41 | 1.60 | 1.02-2.13 | 3.82 | 4.87 (4.69-5.04 / 4.59-5.14) | 0.67 |
+| 2027Q3 | 3.45 | 2.12-4.90 | 1.15 | -0.03-2.26 | 3.87 | 4.84 (4.33-5.36 / 3.98-5.70) | 0.10 |
+| 2028Q3 | 3.13 | 1.78-4.58 | 1.27 | 0.02-2.62 | 3.95 | 4.88 (4.17-5.60 / 3.62-6.09) | 0.07 |
+| 2029Q3 | 3.17 | 1.65-4.54 | 1.20 | 0.00-2.59 | 3.94 | 4.91 (4.01-5.88 / 3.32-6.46) | 0.04 |
+
+- **What changed from the run below:** the `world_cpi` column. The accepted
+  draws differ, so the table moves by up to 0.14pp (GDP 2029Q3) on medians.
+  That is simulation noise. Over 256 seeds on both datasets the mean change
+  is 0.01pp or less for every CPI, GDP, Bank Rate and unemployment median and
+  under 0.02pp for every 68% band edge. None is clear of noise (`results/data_vintage_comparison.md`).
+- **Noise in any one run:** the standard deviation across seeds is about
+  0.02pp in 2026Q3 and 0.06 to 0.08pp from 2027 for the CPI and GDP medians,
+  and up to 0.10pp for the 68% edges.
+- The Q4 medians for 2026 / 2027 / 2028 / 2029 are CPI 3.47 / 3.32 / 3.18 /
+  3.20, GDP 1.89 / 1.16 / 1.24 / 1.25 and unemployment 4.84 / 4.85 / 4.89 /
+  4.92. Every BoE November central figure for CPI, GDP and unemployment is
+  still inside the 68% band.
+- Pre-Covid sample (1992Q1-2019Q4; 417 accepted, ESS 173.2): CPI medians
+  2.64 / 2.24 / 2.09 / 2.09, GDP 1.55 / 0.95 / 1.04 / 1.28.
+- Monetary-policy shock: Bank Rate +0.094pp on impact. Scaled to 35bp of
+  extra tightening, the CPI response is -0.10 to -0.06pp on year-on-year CPI
+  at h8-h13.
+- Largest companion eigenvalue 1.004 [1.002, 1.009]: no finite mean, so the
+  medium-term CPI path carries recent inflation forward (2023Q4-2026Q2
+  realised 2.96% annualised) rather than returning to 2%.
+
+## Earlier run (24 December 2026), before world CPI used full quarters only
 
 `scripts/run_external_comparison.py` at its defaults (seed 20260812, 6,000
 draws, 5 paths per draw), data to 2026Q2, coefficients estimated to 2025Q1,

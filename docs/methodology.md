@@ -151,8 +151,8 @@ count: a restricted shock allows one sign only, and the free sign of an
 unidentified shock is the same factor for every draw. The weight was missing
 before 24 December 2026 (`docs/decisions.md`).
 
-The paper uses **10,000 accepted draws**. The committed figures here use 731
-accepted out of 10,000 posterior draws (ESS 302, `results/summary.md`).
+The paper uses **10,000 accepted draws**. The committed figures here use 652
+accepted out of 10,000 posterior draws (ESS 268, `results/summary.md`).
 One rotation is tried per posterior draw, so the accepted count follows
 from `--draws`; `--accepted` only sets a floor on the posterior draws.
 
@@ -228,7 +228,7 @@ Explicit deviations of this replication:
    external-comparison scripts use the `BVAR` defaults, which leave the
    dummy-initial-observation prior off (θ = None); forecast medians differ
    by 0.02pp or less between the two.
-6. **Fewer accepted draws.** 731 accepted identification draws (ESS 302)
+6. **Fewer accepted draws.** 652 accepted identification draws (ESS 268)
    versus the paper's 10,000; credible bands are correspondingly noisier.
 7. **Column-permutation search** is implemented only within groups of
    shocks sharing identical zero-restriction patterns (see Section 5), the
