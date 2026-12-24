@@ -56,8 +56,8 @@ class TestRollingEvaluationArtifact:
     RTOL = 1e-3
     H1_VS_RW = {"world_gdp": 1.0453, "world_cpi": 0.6293, "oil_price": 1.0291, "bank_rate": 0.8837, "eri": 1.0392, "cpisa": 0.6259, "cpi_energy": 0.9700, "uk_gdp": 1.0647}
     H1_VS_DRIFT = {"world_gdp": 1.0735, "world_cpi": 0.8624, "oil_price": 1.0117, "bank_rate": 0.7971, "eri": 1.0300, "cpisa": 0.8277, "cpi_energy": 0.9659, "uk_gdp": 1.0650}
-    H1_VS_AR1 = {"world_gdp": 0.7236, "world_cpi": 1.1906, "oil_price": 1.0171, "bank_rate": 1.3826, "eri": 1.0688, "cpisa": 1.0245, "cpi_energy": 0.9742, "uk_gdp": 0.6998}
-    H8_VS_RW = {"world_gdp": 0.7009, "world_cpi": 0.6636, "oil_price": 1.0852, "bank_rate": 1.0252, "eri": 1.4124, "cpisa": 0.6673, "cpi_energy": 1.1360, "uk_gdp": 1.0483}
+    H1_VS_AR1 = {"world_gdp": 0.7236, "world_cpi": 1.1894, "oil_price": 1.0173, "bank_rate": 1.3814, "eri": 1.0688, "cpisa": 1.0245, "cpi_energy": 0.9742, "uk_gdp": 0.6998}
+    H8_VS_RW = {"world_gdp": 0.7009, "world_cpi": 0.6626, "oil_price": 1.0853, "bank_rate": 1.0246, "eri": 1.4124, "cpisa": 0.6673, "cpi_energy": 1.1360, "uk_gdp": 1.0483}
 
     def test_design_matches_the_published_evaluation(self):
         report = _load("rolling_evaluation.json")

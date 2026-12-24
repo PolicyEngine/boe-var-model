@@ -259,27 +259,24 @@ jobs:
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
 
-  # TEMPORARY, removed before this pull request is final: the results stamped
-  # with the identification code, on the new data.
-  temp-stamped:
-    name: TEMP stamped results
+  # TEMPORARY, removed before this pull request is final.
+  temp-noise:
+    name: TEMP noise (seeds from ${{ matrix.first }})
     if: github.event_name == 'pull_request' && github.head_ref == 'vahid/full-quarters'
-    runs-on: macos-latest
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref }}
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
-      - run: |
-          mkdir -p out
-          uv run python scripts/run_irf_reference.py
-          for l in 0.2 0.5 1.04; do for m in 0.3 0.5 1 5; do
-            uv run python scripts/run_prior_sensitivity.py --cell $l $m --out-dir out/cells
-          done; done
-          cp results/irf_reference.json results/irf_vs_paper.md out/
+      - run: uv run python -W ignore scripts/compare_data_vintages.py --seeds ${{ matrix.first }} 16 --out part-${{ matrix.first }}.json
       - uses: actions/upload-artifact@v4
         with:
-          name: stamped
-          path: out/
+          name: noise-${{ matrix.first }}
+          path: part-*.json
