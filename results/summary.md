@@ -29,7 +29,7 @@ The **mean** column is the paper-comparable statistic: the paper's Figure 4 plot
 | UK CPI | domestic | 24.8% | 24.6% | [10.9%, 37.3%] | [4.7%, 44.9%] |
 | UK CPI | unidentified | 23.2% | 19.8% | [6.7%, 41.7%] | [2.1%, 57.1%] |
 
-Paper benchmark: identified global shocks explain roughly ~40% of UK GDP and ~50% of UK CPI variation one year after the shocks. Compare against the **mean** column above, not the renormalised table: on the paper's own definition this replication matches on UK GDP and falls materially short on UK CPI. The renormalised table closes that gap arithmetically rather than economically.
+Paper benchmark: identified global shocks explain roughly ~40% of UK GDP and ~50% of UK CPI variation one year after the shocks. Compare against the **mean** column above, not the renormalised table: on the paper's own definition the global share here is 37.6% of UK GDP and 52.0% of UK CPI. Both posterior bands are wide, so closeness to the paper is weak evidence.
 
 Note on the domestic ranking: the paper's prose says UK monetary policy is the largest domestic contributor, and it publishes no FEVD table. Read approximately off its Figure 4 at one year, monetary policy explains about 20% of UK GDP (UK supply about 10%, UK demand about 9%) and about 9% of UK CPI (UK demand about 14%, UK supply about 5%). Here (posterior means, table below) monetary policy explains 11.2% of UK GDP (UK supply 14.9%, UK demand 12.9%) and 7.2% of UK CPI (UK demand 6.4%, UK supply 11.3%). The clearest open discrepancy is the monetary-policy share of UK GDP, well below the paper's; the read-offs are visual, so treat this as unresolved rather than as a known defect.
 

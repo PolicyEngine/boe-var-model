@@ -303,9 +303,11 @@ def main() -> None:
         "Paper benchmark: identified global shocks explain roughly ~40% of "
         "UK GDP and ~50% of UK CPI variation one year after the shocks. "
         "Compare against the **mean** column above, not the renormalised "
-        "table: on the paper's own definition this replication matches on "
-        "UK GDP and falls materially short on UK CPI. The renormalised "
-        "table closes that gap arithmetically rather than economically.",
+        "table: on the paper's own definition the global share here is "
+        f"{100 * group_bands['global']['mean'][i_gdp]:.1f}% of UK GDP and "
+        f"{100 * group_bands['global']['mean'][i_cpi]:.1f}% of UK CPI. Both "
+        "posterior bands are wide, so closeness to the paper is weak "
+        "evidence.",
         "",
         "Note on the domestic ranking: the paper's prose says UK monetary "
         "policy is the largest domestic contributor, and it publishes no "
