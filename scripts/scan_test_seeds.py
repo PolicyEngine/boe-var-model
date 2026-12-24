@@ -6,6 +6,9 @@ given to ``numpy.random.default_rng`` is moved by that offset, so every test
 sees different random numbers. A test that passes in some runs and fails in
 others is testing luck, or pins a number that belongs to one seed.
 
+Not moved: seeds given as a list, and ``random_state`` arguments to scipy. A
+test that draws only through those looks stable here whatever its result.
+
     python scripts/scan_test_seeds.py --offsets 1 12 --out part.json
     python scripts/scan_test_seeds.py --offsets 1 40 --tests tests/test_bvar.py
     python scripts/scan_test_seeds.py --assemble part-*.json
@@ -65,6 +68,8 @@ def run(offset: int, tests: list[str]) -> dict:
             [sys.executable, "-m", "pytest", "-q", "--runslow",
              "-p", "scan_test_seeds", "-p", "no:cacheprovider", *tests],
             cwd=HERE.parent, env=env, stdout=subprocess.DEVNULL, check=False)
+        if not out.exists() or not out.stat().st_size:
+            raise SystemExit(f"offset {offset}: pytest wrote no results")
         return json.loads(out.read_text())
 
 
@@ -82,7 +87,12 @@ def main() -> None:
         return
     runs = {}
     for f in a.assemble:
-        runs |= json.loads(Path(f).read_text())
+        text = Path(f).read_text()
+        if not text.strip():
+            raise SystemExit(f"{f} is empty")
+        runs |= json.loads(text)
+    if not runs or not all(runs.values()):
+        raise SystemExit("a file or a run holds no test results")
     fails, example = Counter(), {}
     for r in runs.values():
         for test, (outcome, why) in r.items():
