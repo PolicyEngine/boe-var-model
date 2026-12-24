@@ -136,11 +136,11 @@
   {
    "id": "fevd_global_share_uk_gdp",
    "role": "held_out",
-   "value": 0.376,
+   "value": 0.368,
    "unit": "share",
    "interval": [
-    0.146,
-    0.635
+    0.134,
+    0.63
    ],
    "benchmark": {
     "kind": "point",
@@ -163,11 +163,11 @@
   {
    "id": "fevd_global_share_uk_cpi",
    "role": "held_out",
-   "value": 0.52,
+   "value": 0.499,
    "unit": "share",
    "interval": [
-    0.239,
-    0.803
+    0.217,
+    0.786
    ],
    "benchmark": {
     "kind": "point",
@@ -190,7 +190,7 @@
   {
    "id": "irf_medians_vs_paper",
    "role": "figure_read",
-   "value": 0.9286,
+   "value": 0.9236,
    "unit": "share",
    "interval": null,
    "benchmark": {

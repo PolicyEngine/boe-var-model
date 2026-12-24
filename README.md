@@ -50,6 +50,7 @@ writeup of the method and of where this replication deviates from the paper.
 │   ├── run_common_sv_evaluation.py, run_variable_sv_evaluation.py # opt-in SV, held out (outputs not committed; see docs/band_decision.md)
 │   ├── run_satellite_validation.py # results/unemployment_satellite_validation.json
 │   ├── run_lambda_sensitivity.py # results/lambda_sensitivity.{json,md}: accuracy and coverage at other prior tightness (report only)
+│   ├── run_prior_sensitivity.py # results/prior_sensitivity.{json,md}: impulse responses and variance shares over a 3 × 4 prior grid (report only)
 │   ├── run_coverage_by_origin.py # results/coverage_by_origin.json: band scores per forecast origin
 │   ├── build_evaluation.py # results/evaluation.json: benchmark rows read by PolicyEngine/macro (--check in CI)
 │   ├── run_external_comparison.py # numbers in results/forecast_vs_boe_obr.md
@@ -117,7 +118,7 @@ See `RESOURCES.md` for the full annotated list (method papers, data sources).
   qualitatively against the published figures.
 - The paper does not state the lag length; we assume p = 4 (a parameter).
 - Fewer accepted identification draws: the committed figures use 731
-  accepted draws out of 10,000 posterior draws (importance-weight ESS 333,
+  accepted draws out of 10,000 posterior draws (importance-weight ESS 302,
   `results/summary.md`, `--draws 10000`), against the paper's 10,000
   accepted. One rotation is tried per posterior draw, so `--accepted` only
   sets a floor on the number of posterior draws, not the number accepted.
@@ -190,12 +191,12 @@ Read these before quoting a forecast, a band or an impulse response.
   impact the two agree: for the 23 responses Table 2 restricts in sign,
   this replication's median is 0.94 to 1.57 times the paper's (median 1.21)
   for 22 of them. The paper's median is inside this replication's 90%
-  credible set at 93% of 1,008 points and inside the 68% set at 76%, and
+  credible set at 92% of 1,008 points and inside the 68% set at 76%, and
   the two medians share a sign at 84%. The differences are at longer
   horizons. After a one-standard-deviation monetary-policy shock, Bank
   Rate is 8bp higher on impact in the paper and 9bp here, but after five
   years it is 1bp higher in the paper and still 5bp here; UK CPI is 0.20% lower here and
-  0.42% lower in the paper. Five of the seven panels where the paper's
+  0.42% lower in the paper. Five of the eight panels where the paper's
   median leaves the 90% set involve a world series that is a proxy here
   (four world CPI, one world GDP).
   Re-running with the paper's own sample end (2023Q2) or with two lags
@@ -204,6 +205,12 @@ Read these before quoting a forecast, a band or an impulse response.
   Rate is 1.1bp higher after five years and UK CPI 0.35% lower
   (`docs/decisions.md`, 25 November 2026). It does not forecast better
   on average, though (PR #39). The published run still uses λ = 0.2.
+- **Some structural conclusions depend on the prior.** Over 12 priors (λ
+  0.2 to 1.04, μ 0.3 to 5) the median UK GDP response 20 quarters after a
+  world supply shock is negative in 6 and positive in 6, so its sign should
+  not be quoted. The falls in UK GDP and UK CPI after a monetary-policy
+  tightening, and a global share of UK CPI near 50%, hold in all 12
+  (`results/prior_sensitivity.md`).
 - **Year-on-year rates are log differences.** `forecast.py` computes YoY as
   a difference of 100·log levels, about x²/200 below the simple rates the
   BoE and OBR publish (0.04pp at 2.8%). The external comparison
