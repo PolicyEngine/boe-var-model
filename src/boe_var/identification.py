@@ -454,6 +454,27 @@ def _batch_jacobian(f, A0: np.ndarray, h: float = 1e-6) -> np.ndarray:
     return ((F[:x.size] - F[x.size:]) / (2.0 * step[:, None])).T
 
 
+# The weight's log det(G' G) squares the condition number of G, and a badly
+# conditioned Sigma gives a finite but wrong value before it gives an error.
+# In every published recipe the largest value over all posterior draws is below
+# 1e4 (24 December 2026).
+MAX_SIGMA_CONDITION = 1e5
+
+
+def _require_impact_zeros(n: int) -> None:
+    """Raise unless every zero restriction is a plain variable index, which
+    means a zero in that row of the impact matrix. Anything else, such as a
+    (variable, horizon) pair, is not covered by log_importance_weight."""
+    for shock, rows in ZERO_RESTRICTIONS.items():
+        for v in rows:
+            if (isinstance(v, bool) or not isinstance(v, (int, np.integer))
+                    or not 0 <= v < n):
+                raise NotImplementedError(
+                    f"zero restriction {v!r} on {shock} is not an impact "
+                    "restriction (a variable index); the importance weight "
+                    "drops the lag coefficients and holds only for those")
+
+
 def log_importance_weight(draw_or_coefs, Q: np.ndarray) -> float:
     """Log Arias et al. (2018) importance weight for an accepted (draw, Q).
 
@@ -479,10 +500,28 @@ def log_importance_weight(draw_or_coefs, Q: np.ndarray) -> float:
     0.5 log det(D_N' D_N) = -m log|det A0| + 0.5 log det(G' G). The m terms
     cancel, leaving log w = -(2n+1) log|det A0| - 0.5 log det(G' G). Only the
     n^2 columns for A0 need finite differences, instead of n(n+m).
+
+    This needs three things: A+ enters g.f only through B_coef; the map from
+    A+ to B_coef is linear and invertible given A0; and every zero restriction
+    is on the impact matrix, a function of A0 alone, with A+ unrestricted. A
+    zero at a later horizon, in the long run or on A+ itself would bring the
+    lag columns back, and this function would be wrong. It therefore raises
+    NotImplementedError for any restriction that is not an impact zero.
+
+    Accuracy. log det(G' G) works with the square of G's condition number.
+    That is harmless for posterior draws but not for a nearly singular Sigma,
+    so a Sigma with a condition number over MAX_SIGMA_CONDITION raises
+    LinAlgError, and identify() drops and counts the draw.
     """
     Sigma = np.asarray(draw_or_coefs[1] if isinstance(draw_or_coefs, tuple)
                        else draw_or_coefs.Sigma, dtype=float)
     n = Sigma.shape[0]
+    _require_impact_zeros(n)
+    cond = np.linalg.cond(Sigma)
+    if not cond <= MAX_SIGMA_CONDITION:
+        raise np.linalg.LinAlgError(
+            f"Sigma has condition number {cond:.1e}, over "
+            f"{MAX_SIGMA_CONDITION:.0e}: its importance weight is not reliable")
     A0 = np.linalg.solve(np.linalg.cholesky(Sigma).T, Q)  # inv(chol') @ Q
 
     Dz = _batch_jacobian(_zero_batch, A0)

@@ -33,13 +33,18 @@ def random_spd(rng, k=K):
 
 def restriction_consistent_sigma(rng):
     """Sigma = B0 B0' with B0 satisfying all zero/sign restrictions, so the
-    sign-acceptance region has non-trivial probability mass."""
+    sign-acceptance region has non-trivial probability mass. The two
+    unidentified shocks get a loading of their own (exchange rate, CPI
+    energy): without one their columns are near zero and Sigma is close to
+    singular, over ident.MAX_SIGMA_CONDITION for some seeds."""
     B0 = 0.05 * rng.standard_normal((K, K))
     for j, shock in enumerate(SHOCKS):
         for v, s in SIGN_RESTRICTIONS[shock]:
             B0[v, j] = s * 1.0
         for v in ZERO_RESTRICTIONS[shock]:
             B0[v, j] = 0.0
+    B0[4, SHOCKS.index("unident_global")] = 1.0
+    B0[6, SHOCKS.index("unident_uk")] = 1.0
     return B0 @ B0.T
 
 

@@ -29,7 +29,7 @@ on the same data), so moves smaller than that against earlier runs are noise.
   (`docs/decisions.md`, 24 December 2026). The draws and the simulated paths
   are the same. No CPI or GDP median in this table moves by more than 0.04pp,
   and no 68% band edge by more than 0.06pp.
-- Pre-Covid sample (1992Q1-2019Q4; 401 accepted, ESS 189.5): CPI medians
+- Pre-Covid sample (1992Q1-2019Q4; 401 accepted, ESS 189.4): CPI medians
   2.65 / 2.20 / 2.10 / 2.04, GDP 1.54 / 0.99 / 1.04 / 1.36.
 - Unemployment bands include the satellite's residual and coefficient
   uncertainty; only 2026Q3 is inside the validated four-quarter horizon (see
@@ -94,8 +94,9 @@ the energy contribution (to two decimals) and the MP-shock scaling are unchanged
 from before the correction and are kept as written. With the corrected
 weights, the Q4 medians for 2026 / 2027 / 2028 / 2029 are CPI 3.50 / 3.30 /
 3.18 / 3.10, GDP 1.86 / 1.04 / 1.33 / 1.40 and unemployment 4.84 / 4.87 /
-4.91 / 4.91. Every BoE central figure for CPI, GDP and unemployment is still
-inside the 68% band.
+4.91 / 4.91. The pre-Covid sample gives CPI 2.86 / 2.09 / 2.09 / 2.02 and GDP
+1.82 / 0.95 / 1.11 / 1.42. Every BoE central figure for CPI, GDP and
+unemployment is still inside the 68% band of the full sample.
 
 BoE: November 2026 MPR (published 5 Nov 2026), Table 3.B, central projection,
 conditioned on the market (OIS) Bank Rate curve; transcribed in
