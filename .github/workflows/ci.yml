@@ -258,3 +258,22 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
+
+  # Temporary; removed before the pull request's last commit.
+  tightness:
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/prior-tightness-evidence'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run python scripts/run_prior_tightness_evidence.py --part ${{ matrix.part }} 16 --seeds 256 --out part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tightness-${{ matrix.part }}
+          path: part-${{ matrix.part }}.json
