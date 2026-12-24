@@ -171,6 +171,11 @@ The binding edge is 2026Q2: euro-area and Japanese GDP end there (UK GDP
 2026Q2 is the ONS quarterly national accounts of 30 Sep 2026). The build caps
 the sample at 2026Q2 even though some series reach 2026Q3.
 
+**Adding a quarter takes a code change, on purpose.** Move `SAMPLE_END` in
+`scripts/download_data.py` by hand, once every series has the new quarter; the
+build stops if one does not. From 2027Q1 also extend `TRADE_WEIGHT_ERAS`. The
+build does not stop there: it carries the 2010Q1–2026Q4 weights forward.
+
 Revisions against the 2026Q1 build: ONS Blue Book 2026 (in the 30 Sep QNA)
 revised `uk_gdp` (largest change to a quarterly growth rate 0.18 log points;
 level 2.8 to 4.3 log points higher over 1992Q1-2026Q1) and `world_gdp`

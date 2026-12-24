@@ -38,9 +38,9 @@ jobs:
       #      EVERY accepted draw
       #   plus the global FEVD shares sitting inside the paper's stated band,
       #   and the numerical stress suite (tests/test_stress.py).
-      # Excludes only `slow` (the weighted high-draw *magnitude* benchmark,
-      # re-run nightly in slow-validation) and `calibration` (Monte-Carlo
-      # magnitudes that are genuinely uncertain -- report-only, nightly only).
+      # Excludes only `slow` (the weighted high-draw *magnitude* benchmark)
+      # and `calibration` (Monte-Carlo magnitudes against the paper). Both run
+      # nightly in slow-validation, where a failure fails that run.
       # Also gates the committed real-data evaluation artifacts
       # (tests/test_committed_artifacts.py): headline numbers the site quotes,
       # a reduced-scale regeneration smoke on the packaged data, and a
@@ -72,12 +72,12 @@ jobs:
       # nightly build.
       - name: Slow published invariants -- HARD GATE
         run: uv run pytest -q --runslow -m "slow and not calibration"
-      # REPORT ONLY: the weighted high-draw FEVD-share *magnitudes* are the
-      # definitive calibration check, but benign Monte-Carlo drift must not red
-      # the scheduled build.
-      - name: Slow calibration magnitudes (non-gating)
+      # GATES THE NIGHTLY BUILD: the weighted global shares against their bands
+      # and the committed seed-1 row. The seeds are fixed, so Monte-Carlo noise
+      # cannot fail it. `if: always()` so that it reports even when the step
+      # above fails. It never runs on a pull request.
+      - name: Slow calibration magnitudes -- fails the nightly run
         if: always()
-        continue-on-error: true
         run: uv run pytest -q --runslow -m "slow and calibration"
 
   irf-reference:
