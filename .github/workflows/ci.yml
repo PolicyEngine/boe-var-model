@@ -258,28 +258,3 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
-
-  # TEMPORARY, removed before this pull request is final.
-  temp-shares:
-    name: TEMP shares ${{ matrix.i }}
-    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/paper-share-gate'
-    strategy:
-      fail-fast: false
-      matrix:
-        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: |
-          I=${{ matrix.i }}
-          uv run python -W ignore scripts/run_global_share_seeds.py --runs pull_request nightly --seeds $((I*12+1)) 12 --out part-$I-a.json
-          uv run python -W ignore scripts/run_global_share_seeds.py --runs converged --seeds $((I*4+1)) 4 --out part-$I-b.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shares-${{ matrix.i }}
-          path: part-*.json

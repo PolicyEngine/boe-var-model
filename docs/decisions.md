@@ -4,6 +4,53 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
+## 24 December 2026 (Opus 5.6; the statistic behind the variance-share checks)
+
+### Test the global shares on the paper's statistic (adopted)
+
+**We changed the statistic after seeing the result.** On the old one, the
+global share of UK CPI variance was 0.622 without importance weights and 0.601
+with them, against a ceiling of 0.60. On the new one it is 0.524 with them.
+Those three figures are from the data before the full-quarter rule; the table
+below has the current ones, which read the same.
+**Vahid approved the change on 24 December 2026**, shown these figures rounded
+(60 to 62% against 60%, and 52%).
+
+**What changed.** The tests asked about a renormalised sum of per-shock
+medians. They now ask about the posterior mean of the group share: the shocks'
+share of total variance on each accepted draw, then averaged. The UK GDP and
+UK CPI checks both use it, on pull requests and nightly.
+
+**Why.** It is the statistic the paper's Figure 4 plots ("the mean of the sum
+of the decomposition into each identified shock", Section 3.2), and its "around
+40%" and "50%" are read against that figure. The published shares in
+`results/summary.md` and `results/evaluation.json` already used it. The sum of
+medians is not the share on any draw: medians do not add to 1, and rescaling
+them raises the identified shares.
+
+**What did not change.** The bands: 30% to 60% on pull requests, and 33% to
+58% (UK GDP) and 40% to 60% (UK CPI) nightly. The draws: 40,000 and 20,000.
+
+**A pass is not luck.** Over 192 seeds each, both checks pass every time. From
+`results/global_share_seeds.md`, on the full-quarter world CPI data:
+
+| Global share, average over seeds | UK GDP | UK CPI | Seeds inside the bands |
+|---|---|---|---|
+| Pull request, posterior mean (tested) | 39.4% | 53.8% | 192 of 192 |
+| Nightly, posterior mean (tested) | 37.0% | 52.4% | 192 of 192 |
+| Pull request, sum of medians (reported) | 44.0% | 62.1% | UK CPI: 0 of 192 |
+| Nightly, sum of medians (reported) | 41.0% | 60.1% | UK CPI: 92 of 192 |
+
+At 100,000 weighted draws the UK CPI share is 52.3% (standard error 0.04
+points, 64 seeds). The 0.524 above was never committed. This file replaces it:
+52.4% at the nightly draws, 52.3% at 100,000. It comes from GitHub Actions run
+51650387879.
+
+**What this costs.** The old statistic is reported in that file and no longer
+gates, so its strict expected failure and the pin at 0.622 are removed. The
+posterior band stays wide (`results/summary.md`), so a mean inside the test's
+band is weak evidence of closeness to the paper.
+
 ## 24 December 2026 (Opus 5.6; full quarters in world CPI, issue #41)
 
 ### Average monthly data over full quarters only (adopted)
@@ -65,7 +112,7 @@ the area either way.
 
 ## 24 December 2026 (Opus 5.6; seed-dependent checks)
 
-### The UK CPI variance-share gate (corrected)
+### The UK CPI variance-share gate (corrected; the statistic changed later that day, see above)
 
 **The pull-request gate on the global share of UK CPI variance was passing by
 luck.** The gate asks that the share (renormalised sum of per-shock medians,
