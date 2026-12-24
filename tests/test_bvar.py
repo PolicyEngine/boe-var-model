@@ -315,3 +315,30 @@ def test_scalar_marginal_likelihood_sequential_predictive_identity():
         Xa = np.vstack([Xa, x_t[None, :]])
 
     assert lml == pytest.approx(total, abs=1e-8)
+
+
+@pytest.mark.parametrize("lam", [0.2, 0.5])
+def test_prior_sd_falls_as_one_over_the_lag(lam):
+    """The Minnesota prior on lag l of variable j (issue #57).
+
+    Giannone, Lenza and Primiceri, ECB WP 1494, p. 11: given Sigma, the
+    coefficient of equation i on variable j at lag l has variance
+    lam^2 (1/l^2) Sigma_ii / s_j^2. The l^2 is in the variance, so the
+    standard deviation falls as 1/l. Until December 2026 the code had l^2 in
+    the standard deviation.
+    """
+    y, *_ = simulate_var1(T=200, seed=4)
+    y = y * np.array([1.0, 7.0])                    # unequal scales
+    # The other dummies are switched off or made loose, so what is left on
+    # the lag coefficients is the Minnesota prior alone.
+    model = BVAR(y, lags=4, lam=lam, mu=1e8, theta=None)
+    _, Xd = model._prior_dummies(model.scales)
+    row_cov = np.linalg.inv(Xd.T @ Xd)              # cov = Sigma (x) row_cov
+    s = model.scales
+    for i in range(2):
+        for j in range(2):
+            sd = [s[i] * np.sqrt(row_cov[(l - 1) * 2 + j, (l - 1) * 2 + j])
+                  for l in (1, 2, 3, 4)]
+            np.testing.assert_allclose(
+                np.array(sd) / (lam * s[i] / s[j]),
+                [1.0, 1 / 2, 1 / 3, 1 / 4], rtol=1e-6)

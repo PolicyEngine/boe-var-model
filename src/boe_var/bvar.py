@@ -75,8 +75,11 @@ class BVAR:
     Prior (via dummy observations)
     ------------------------------
     - Minnesota: random-walk prior mean (unit own first lag, ``delta``),
-      overall tightness ``lam`` (default 0.2), lag decay 1/l**2,
-      per-equation scales s_i from AR(1) residual std deviations.
+      overall tightness ``lam`` (default 0.2), per-equation scales s_i from
+      AR(1) residual std deviations. The coefficient on variable j at lag l
+      in equation i has prior variance (lam * s_i / (l * s_j))**2, so the
+      prior std falls as 1/l and the variance as 1/l**2 (Giannone, Lenza and
+      Primiceri, ECB WP 1494, p. 11).
     - Sum-of-coefficients (Doan-Litterman-Sims) with tightness ``mu``
       (default 1.0), centered on pre-sample means.
     - Inverse-Wishart scale dummies diag(s).
@@ -182,13 +185,14 @@ class BVAR:
         rows_Y, rows_X = [], []
 
         # Minnesota tightness on lag coefficients: prior std of coeff on
-        # var j lag l in eq i is lam * s_i / (l^2 * s_j)  -> dummy rows
+        # var j lag l in eq i is lam * s_i / (l * s_j)  -> dummy rows.
+        # The l^2 in the source is in the variance (ECB WP 1494, p. 11).
         for l in range(1, p + 1):
             Yb = np.zeros((k, k))
             if l == 1:
                 Yb = np.diag(self.delta * s) / lam
             Xb = np.zeros((k, m))
-            Xb[:, (l - 1) * k : l * k] = np.diag(s) * (l ** 2) / lam
+            Xb[:, (l - 1) * k : l * k] = np.diag(s) * l / lam
             rows_Y.append(Yb)
             rows_X.append(Xb)
 

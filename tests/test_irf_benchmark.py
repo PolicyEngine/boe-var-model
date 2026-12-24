@@ -347,3 +347,28 @@ class TestAgainstPaper:
         ratio = (ours["cpisa"]["median"][20]
                  / paper[("uk_monpol", "cpisa")]["median"][20])
         assert ratio == pytest.approx(0.47, abs=0.05)
+
+
+def test_check_compares_with_the_file_as_it_was_before_the_run(
+        tmp_path, monkeypatch):
+    """Issue #54: with the default --out-json, --check wrote the new run over
+    the committed file, read it back and always reported no difference."""
+    mod = _script("run_irf_reference")
+    old = json.loads(REFERENCE.read_text())
+    target = tmp_path / "irf_reference.json"
+    monkeypatch.setattr(mod, "OUT_JSON", str(target))
+    monkeypatch.setattr(mod, "OUT_MD", str(tmp_path / "irf_vs_paper.md"))
+    monkeypatch.setattr(sys, "argv", ["run_irf_reference.py", "--check"])
+
+    # The same numbers pass.
+    target.write_text(json.dumps(old))
+    monkeypatch.setattr(mod, "build_report", lambda *a: json.loads(json.dumps(old)))
+    mod.main()
+
+    # One number moved by more than the tolerance fails.
+    new = json.loads(json.dumps(old))
+    new["irf"]["uk_monpol"]["bank_rate"]["median"][0] += 0.01
+    target.write_text(json.dumps(old))
+    monkeypatch.setattr(mod, "build_report", lambda *a: new)
+    with pytest.raises(SystemExit, match="does not reproduce"):
+        mod.main()

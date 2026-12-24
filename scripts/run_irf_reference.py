@@ -345,18 +345,23 @@ def main() -> None:
                          "elsewhere with --out-json / --out-md")
     ap.add_argument("--lam", type=float, default=HYPER["lam"],
                     help="Minnesota tightness, for a sensitivity run (the "
-                         "committed file uses 0.2; the marginal-likelihood "
-                         "optimum is about 1.04)")
+                         "committed file uses 0.2)")
     ap.add_argument("--lags", type=int, default=LAGS,
                     help="lag length, for a sensitivity run (the paper does "
                          "not state it; the committed file uses 4)")
     ap.add_argument("--out-json", default=OUT_JSON)
     ap.add_argument("--out-md", default=OUT_MD)
     ap.add_argument("--check", action="store_true",
-                    help="after writing, compare every number with the "
-                         "committed results/irf_reference.json and exit 1 "
-                         "on any difference above 1e-4 (CI, manual)")
+                    help="compare every number with results/irf_reference.json "
+                         "as it was before this run and exit 1 on any "
+                         "difference above 1e-4 (CI, manual)")
     args = ap.parse_args()
+    # Read before anything is written: --out-json is this file by default,
+    # and a check after writing would compare the run with itself (#54).
+    committed = None
+    if args.check:
+        with open(OUT_JSON) as f:
+            committed = json.load(f)
     report = build_report(args.draws, args.seed, args.est_end, args.lam,
                           args.lags)
     with open(args.out_json, "w") as f:
@@ -369,9 +374,7 @@ def main() -> None:
           f"inside 68% set {c['share_inside_68']:.3f}, 90% set "
           f"{c['share_inside_90']:.3f}; sign agreement "
           f"{c['share_sign_agrees']:.3f}")
-    if args.check:
-        with open(OUT_JSON) as f:
-            committed = json.load(f)
+    if committed is not None:
         worst = max_difference(committed, report)
         print(f"largest difference from the committed file: {worst:.3g}")
         if worst > CHECK_TOL:
