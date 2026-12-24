@@ -122,14 +122,14 @@ See `RESOURCES.md` for the full annotated list (method papers, data sources).
   description and standard references, and can only be validated
   qualitatively against the published figures.
 - The paper does not state the lag length; we assume p = 4 (a parameter).
-- Fewer accepted identification draws: the committed figures use 652
-  accepted draws out of 10,000 posterior draws (importance-weight ESS 268,
+- Fewer accepted identification draws: the committed figures use 586
+  accepted draws out of 10,000 posterior draws (importance-weight ESS 237,
   `results/summary.md`, `--draws 10000`), against the paper's 10,000
   accepted. One rotation is tried per posterior draw, so `--accepted` only
   sets a floor on the number of posterior draws, not the number accepted.
   The Covid quarters enter as six exogenous dummies with a loose prior,
-  which matches the Cascaldi-Garcia pandemic prior at its uninformative
-  default (`docs/improvements.md` item 6). See
+  which is the Cascaldi-Garcia pandemic prior at a value his code calls
+  uninformative (`docs/improvements.md` item 6). See
   `docs/methodology.md` for the full list of differences.
 
 ## Known failures
@@ -141,25 +141,32 @@ Read these before quoting a forecast, a band or an impulse response.
   is significantly more accurate than a random walk with drift or an AR(1)
   once the 64 tests per benchmark are adjusted together (Benjamini–Hochberg
   q < 0.05 in 0 of 64, both specifications). Against a plain random walk
-  (no drift), each specification has 1 of 64, world CPI one quarter ahead
-  (relative RMSE 0.63, q = 0.049 in both). UK CPI
-  (0.62–0.63) and, in the published specification, world GDP (0.96) are
-  just above the line at q = 0.05–0.06 (`results/rolling_evaluation.json`,
-  `multiplicity` and `production_spec`).
+  (no drift) it is also 0 of 64 in both. The closest are UK CPI and world CPI
+  one quarter ahead, at q = 0.08 without the Covid dummies and 0.10 in the
+  published specification (relative RMSE 0.55 to 0.59). In the published
+  specification 35 of 64 forecasts have a lower RMSE than the random walk
+  with drift; before the lag decay was corrected (issue #57) it was 47
+  (`results/rolling_evaluation.json`, `multiplicity` and `production_spec`).
+- **Without the Covid dummies the forecasts are poor.** In that specification
+  UK GDP one quarter ahead has an RMSE 1.23 times a random walk's, and eight
+  quarters ahead 1.62 times. Correcting the lag decay raised these from 1.06
+  and 1.05. Every published forecast uses the dummies, where the ratios to a
+  random walk with drift are 0.99 and 0.95. The unemployment satellite's
+  evaluation (below) uses the specification without them.
 - **The 90% bands are too narrow.** Raw production-spec 90% bands for
   year-on-year UK GDP growth, the basis of the published fan, cover 88% of
-  outturns one quarter ahead, falling to 74% at eight quarters
+  outturns one quarter ahead and 82% at eight quarters
   (`results/coverage_evaluation.json`, `coverage_yoy`). The 68% band covers
-  62% of year-on-year GDP outturns at eight quarters. UK CPI is worse: the
-  raw 90% band for year-on-year UK CPI inflation covers 76% of outturns one
-  quarter ahead and 56% at eight quarters, and the 68% band covers 56% and
-  46% (same file, `production_spec.coverage_yoy`, `cpisa`). On the GDP level the
-  same bands cover 70% and 52%. The two bases differ beyond four quarters
+  68% of year-on-year GDP outturns at eight quarters. UK CPI is worse: the
+  raw 90% band for year-on-year UK CPI inflation covers 82% of outturns one
+  quarter ahead and 62% at eight quarters, and the 68% band covers 62% and
+  44% (same file, `production_spec.coverage_yoy`, `cpisa`). On the GDP level the
+  same bands cover 74% and 62%. The two bases differ beyond four quarters
   (issue #27). A fan drawn in year-on-year growth should use
-  `band_scale_factors_yoy`; the UK GDP 68% factor at eight quarters is 1.13
-  on that basis and 1.41 on levels. Rescaling the bands to measured
-  coverage, scored on held-out origins, lifts the 90% band from 77% to 83%
-  across all variables and horizons on levels, and from 77% to 83% year on
+  `band_scale_factors_yoy`; the UK GDP 68% factor at eight quarters is 1.00
+  on that basis and 1.13 on levels. Rescaling the bands to measured
+  coverage, scored on held-out origins, lifts the 90% band from 80% to 84%
+  across all variables and horizons, on levels and year on
   year (`calibration_holdout`, production spec, rolling origin). The choice
   between labelling and dropping the 90% band is issue #12. The evaluation
   uses 1,000 posterior draws per origin. The Cholesky shock factor gives
@@ -169,57 +176,68 @@ Read these before quoting a forecast, a band or an impulse response.
   2026 the unemployment satellite mapped the GDP quantile paths through its
   fitted equation and left out the equation's residual (0.17pp per quarter)
   and estimation uncertainty. Over 73 rolling origins (67 with a non-Covid
-  target at each horizon) those bands covered 22–48% of outturns at 68% and
-  30–61% at 90% (h1–h4). `unemployment_predictive_bands` now simulates
+  target at each horizon) those bands cover 19–46% of outturns at 68% and
+  33–67% at 90% (h1–h4). `unemployment_predictive_bands` now simulates
   along every GDP path with residual and coefficient draws. Those bands
-  covered 60–66% at 68%, below nominal at every horizon, and 87%, 76%, 75%
+  cover 64–69% at 68%, and 87%, 81%, 73%
   and 70% at 90% for h1–h4
   (`results/unemployment_satellite_validation.json`, `band_coverage`).
   Only h1–h4 is validated. The point forecast's RMSE relative to no-change
-  is 0.82–0.99 at h1–h4 excluding Covid targets and about 1.4 beyond, and
-  on all targets it is worse than no-change from two quarters on (1.12,
-  1.31, 1.35 at h2–h4).
+  is 0.80–0.97 at h1–h4 excluding Covid targets and about 2.0 beyond (1.4
+  before issue #57), and on all targets it is worse than no-change at every
+  horizon (1.06, 1.33, 1.69, 1.85 at h1–h4).
 - **Monetary-policy level effects do not fade.** The posterior has a unit
-  root: 99.2% of 10,000 posterior draws of the published specification have
+  root: 99.3% of 10,000 posterior draws of the published specification have
   a largest companion eigenvalue above 1 (median 1.004;
   `results/covid_volatility_evaluation.json`, `explosive_draws`), and
   nothing truncates explosive draws. For the same reason the medium-term
   CPI forecast carries recent inflation forward (about 3%) instead of
-  returning to 2%: the model has no inflation anchor. The GDP and
-  CPI level responses to a monetary-policy shock stay away from zero out to
-  80 quarters (PR #17 and its verification comment).
-- **Impulse responses are more persistent in the policy rate, and smaller
-  in prices, than the paper's.** The paper gives its impulse responses only
+  returning to 2%: the model has no inflation anchor. The median GDP and
+  CPI level responses to a monetary-policy shock stayed away from zero out to
+  80 quarters when last checked, on the earlier prior (PR #17 and its
+  verification comment). At 20 quarters they are −0.12% and −0.31% now.
+- **The size of the policy effect is poorly known.** A one-standard-deviation
+  tightening raises Bank Rate by 8.5bp on impact and lowers UK CPI by 0.27%
+  after two years and 0.31% after five. Scaled to 100bp on impact that is
+  −3.1% and −3.7%. Taken draw by draw, averaged over 256 seeds, the 68%
+  ranges are −8.8% to −1.2% and −9.4% to −1.5% (PR #55). For UK GDP the 68%
+  band includes zero from one year on. The correction of issue #57 made the
+  CPI effect larger and the GDP effect less certain.
+- **Impulse responses in prices are smaller than the paper's, and the policy
+  rate is somewhat more persistent.** The paper gives its impulse responses only
   as figures; their medians were read from the vector drawing in the PDF
   (`data/external/README.md`) and set against the published run
   (`results/irf_vs_paper.md`, `results/irf_reference.json`, issue #11). On
   impact the two agree: for the 23 responses Table 2 restricts in sign,
-  this replication's median is 0.88 to 1.49 times the paper's (median 1.21)
+  this replication's median is 0.84 to 1.35 times the paper's (median 1.11)
   for 22 of them. The paper's median is inside this replication's 90%
-  credible set at 92% of 1,008 points and inside the 68% set at 77%, and
-  the two medians share a sign at 83%. The differences are at longer
+  credible set at all of the 1,008 points and inside the 68% set at 96%, and
+  the two medians share a sign at 86%. These shares rise when this model's
+  sets widen, so they do not measure accuracy. The differences are at longer
   horizons. After a one-standard-deviation monetary-policy shock, Bank
   Rate is 8bp higher on impact in the paper and 9bp here, but after five
-  years it is 1bp higher in the paper and still 5bp here; UK CPI is 0.21% lower here and
-  0.42% lower in the paper. Five of the seven panels where the paper's
-  median leaves the 90% set involve a world series that is a proxy here
-  (four world CPI, one world GDP).
+  years it is 1bp higher in the paper and 2.6bp here; UK CPI is 0.31% lower here and
+  0.42% lower in the paper. Before the lag decay of the prior was corrected
+  (issue #57) the gaps were wider, and the paper's median left the 90% set in
+  seven of the 48 panels.
   Re-running with the paper's own sample end (2023Q2) or with two lags
-  does not close the gap (`docs/decisions.md`, 25 November 2026; those runs
-  used the importance weights from before the 24 December correction).
-  Loosening the Minnesota prior from λ = 0.2 to the marginal-likelihood
-  optimum (λ = 1.04) does close much of it: Bank Rate is 2.0bp higher after
-  five years and UK CPI 0.35% lower (`results/prior_sensitivity.md`). It does
-  not forecast better on average, though (PR #39). The published run still
-  uses λ = 0.2.
+  did not close the gap (`docs/decisions.md`, 25 November 2026; those runs
+  used the earlier prior and importance weights).
+  The marginal likelihood peaks at λ = 0.42. A looser prior, λ = 0.5, gives a
+  UK CPI fall of 0.40% after five years (`results/prior_sensitivity.md`), but
+  its CRPS is 8.5% worse on average (`results/lambda_sensitivity.md`). The
+  published run uses λ = 0.2.
 - **Some structural conclusions depend on the prior.** Over 12 priors (λ
   0.2 to 1.04, μ 0.3 to 5) the median UK GDP response 20 quarters after a
-  world supply shock is lower in 5 and higher in 7, three of them within simulation
+  world supply shock is lower in 4 and higher in 8, one of them within simulation
   noise of zero, so its sign should not be quoted. The falls in UK GDP and UK
-  CPI after a monetary-policy tightening hold in all 12, clear of simulation
-  noise. The global share of UK CPI variance is within 5 points of 50% in all
-  12, clear of simulation noise by a small margin: 2.3 standard errors in the
-  closest cell, where the previous data gave 1.8
+  CPI after a monetary-policy tightening (medians) hold in all 12, clear of
+  simulation noise. The 68% set for the GDP fall excludes zero after two years
+  in only 3 of the 12, and not in the published one. The global share of UK
+  GDP variance is within 5 points of the paper's 40% in 4 of 12. The
+  published run is not one of them: 34.1%, or 34.9% on average over 256 seeds.
+  The global share of UK CPI variance is within 5 points of 50% in all
+  12, but one cell is within simulation noise of the limit
   (`results/prior_sensitivity.md`).
 - **Year-on-year rates are log differences.** `forecast.py` computes YoY as
   a difference of 100·log levels, about x²/200 below the simple rates the

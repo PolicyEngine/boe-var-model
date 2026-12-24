@@ -247,6 +247,13 @@ the pinned `irf` block and its tests stand on their own.
   years; here it is 9bp and 5bp. The paper's UK CPI response is −0.42%
   after five years; here −0.20%.
 
+**Correction, 25 December 2026.** Every run in this entry used a prior that
+shrank distant lags too hard (issue #57; entry above). The case it makes for
+λ near 1 largely reflected that mistake. With the decay corrected, the marginal
+likelihood peaks at λ = 0.42, λ = 1.04 fits worse than λ = 0.2 (−1735.4 against
+−1717.8), and λ = 0.2 already puts the paper's median inside our 68% set at 96%
+of points. The text below is kept as written.
+
 **What explains the gap.** The same run with one setting changed at a time
 (10,000 draws, seed 20260812; GitHub Actions run 45517819776, macOS leg;
 `scripts/run_irf_reference.py --est-end 2023Q2`, `--lam 1.04`, `--lags 2`,
@@ -257,7 +264,7 @@ each with `--out-json` and `--out-md` pointing away from `results/`):
 | Paper (read from the figures) | 10,000 accepted | | | | | 8.1 / 0.8 | −0.42 | 0.13 |
 | Published: to 2025Q1, λ 0.2, 4 lags | 731 / 333 | 76% / 93% | 84% | 33% / 46% | 1.21 | 9.1 / 5.0 | −0.20 | −0.11 |
 | Sample to 2023Q2 (the paper's) | 709 / 349 | 80% / 95% | 83% | 36% / 45% | 1.25 | 9.3 / 5.2 | −0.18 | −0.10 |
-| λ = 1.04 (marginal-likelihood optimum) | 607 / 251 | 98% / 100% | 90% | 25% / 35% | 1.05 | 6.5 / 1.1 | −0.35 | 0.01 |
+| λ = 1.04 (the optimum on the wrong decay) | 607 / 251 | 98% / 100% | 90% | 25% / 35% | 1.05 | 6.5 / 1.1 | −0.35 | 0.01 |
 | 2 lags | 763 / 371 | 73% / 88% | 82% | 38% / 48% | 1.28 | 12.5 / 5.7 | −0.18 | −0.12 |
 
 "Distance between medians" is the mean absolute difference over the 21
@@ -284,8 +291,8 @@ the sets.
 - It does not close the gap entirely, and the world series are still
   proxies.
 
-**Decision needed (not taken here).** Whether to move the published
-replication, and the forecasts built on the same prior, from λ = 0.2 to the
+**Decision needed (settled on 25 December 2026: λ stays at 0.2, entry above).**
+Whether to move the published replication, and the forecasts built on the same prior, from λ = 0.2 to the
 marginal-likelihood optimum. For: consistent with the method the paper
 cites, closer to its figures, and a higher marginal likelihood. Against: it changes every
 published impulse response, FEVD share and forecast, and fewer draws are

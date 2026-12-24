@@ -404,6 +404,6 @@ def test_weighted_shares_are_the_committed_seed_one_row(weighted_global_shares):
             / "global_share_seeds.json")
     row = json.loads(path.read_text())["runs"]["nightly"]["by_seed"][0]
     assert row["seed"] == 1
-    assert (row["uk_gdp"]["mean"], row["uk_cpi"]["mean"]) == (0.36148, 0.53632)
-    assert weighted_global_shares[I_GDP] == pytest.approx(0.36148, abs=1e-3)
-    assert weighted_global_shares[I_CPI] == pytest.approx(0.53632, abs=1e-3)
+    assert (row["uk_gdp"]["mean"], row["uk_cpi"]["mean"]) == (0.36545, 0.52118)
+    assert weighted_global_shares[I_GDP] == pytest.approx(0.36545, abs=1e-3)
+    assert weighted_global_shares[I_CPI] == pytest.approx(0.52118, abs=1e-3)

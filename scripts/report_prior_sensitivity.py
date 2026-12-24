@@ -191,6 +191,13 @@ def markdown(r: dict) -> str:
         L.append(f"| {s['statement']} | {s['cells_true']} of {n} | {_span(s)} "
                  f"| {s['cells_within_2se']} | {s['clear_true']} / "
                  f"{s['clear_false']} | {s['tag']} |")
+    untrue = [s["statement"] for s in r["statements"]
+              if not s["true_in_published_cell"]]
+    if untrue:
+        L += ["", "The statements were written for the run published before "
+              "the lag decay of the prior was corrected (issue #57). "
+              f"{len(untrue)} are not true of the published run now:", ""]
+        L += [f"- {s}." for s in untrue]
     signs = r["response_signs"]
     free = [s for s in signs if not s["imposed"]]
     count = {t: sum(s["tag"] == t for s in free)

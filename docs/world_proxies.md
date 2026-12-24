@@ -116,13 +116,13 @@ proxy tracks the Bank's series quarter to quarter.
 ## Why this matters for the impulse responses
 
 PR #37 compares this replication's impulse responses with medians read from
-the paper's Figures 2–3. Of the seven panels where the paper's median leaves
-this replication's 90% set, five have a proxied world series as the response
+the paper's Figures 2–3. Before the lag decay of the prior was corrected
+(issue #57), the paper's median left this replication's 90% set in seven
+panels, and five of them had a proxied world series as the response
 variable: world CPI after the world demand, world supply, UK supply and UK
-monetary-policy shocks, and world GDP after the UK supply shock. That is an
-association. It has not been shown that the proxies cause those gaps: the
-same PR finds that a looser prior closes much of the distance on the same
-data. What can
+monetary-policy shocks, and world GDP after the UK supply shock. With the
+corrected prior, on the same data, no panel does (`results/irf_vs_paper.md`).
+So most of that gap came from the prior, not from the proxies. What can
 be said is that the world block is the
 part of the model where the inputs are known to differ from the paper's.
 
