@@ -6,7 +6,11 @@ Newest first. `docs/band_decision.md` is the longer note for the 90% band
 
 ## 24 December 2026 (Opus 5.6; the Minnesota prior: lag decay and tightness)
 
-### Correct the lag decay, and at which tightness (decision open, for Vahid)
+### Correct the lag decay, and at which tightness (decided on 25 December 2026: B)
+
+**Decision.** Vahid chose B for the structural run and the forecasts: correct the
+decay, keep λ = 0.2. PR #58 implements it. This entry stays as the evidence
+behind the choice and is not updated further.
 
 **Nothing published changes here.** This replaces the question left open on
 25 November (below). That question asked about λ alone, on a prior with the
