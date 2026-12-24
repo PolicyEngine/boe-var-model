@@ -115,6 +115,8 @@ See `RESOURCES.md` for the full annotated list (method papers, data sources).
   UK-trade-weighted world GDP and world CPI series, which are not published.
   We proxy them with weighted aggregates from OECD/IMF sources, so global
   blocks will not match the paper exactly.
+- US CPI for October 2025 was never published and is interpolated
+  (`data/README.md`).
 - **No official replication package exists.** The Bank has not released code
   or data for MTP No. 3; this replication is reconstructed from the paper's
   description and standard references, and can only be validated

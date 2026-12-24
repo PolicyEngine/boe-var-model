@@ -137,8 +137,10 @@ def test_fevd_global_share_of_uk_gdp_and_cpi_in_paper_neighbourhood(
         identified_many):
     """HARD GATE -- paper benchmark: identified GLOBAL shocks (world demand +
     energy + supply) explain ~40% of UK GDP and ~50% of UK CPI variance. The
-    band [30%, 60%] is wide, so it flags a gross regression. The draws here
-    are unweighted, so these are not the published estimates.
+    band [30%, 60%] is wide: it catches grouping errors, such as a shock put
+    in the wrong group. The regression pin is the committed seed-1 row
+    (`test_seed_one_is_the_gate_itself` in tests/test_global_share_seeds.py).
+    The draws here are unweighted, so these are not the published estimates.
 
     Until 24 December 2026 this tested a renormalised sum of per-shock
     medians, which the paper does not report. `docs/decisions.md` records the
@@ -389,3 +391,19 @@ def test_weighted_fevd_matches_paper_benchmark(weighted_global_shares):
 def test_weighted_cpi_fevd_matches_paper_benchmark(weighted_global_shares):
     """The same check for UK CPI, against the paper's ~50%."""
     assert 0.40 <= weighted_global_shares[I_CPI] <= 0.60
+
+
+@pytest.mark.slow
+@pytest.mark.calibration
+def test_weighted_shares_are_the_committed_seed_one_row(weighted_global_shares):
+    """Regression pin for the importance weights. Dropping or inverting them
+    leaves both shares inside the bands above, so only this notices."""
+    import json
+
+    path = (Path(__file__).resolve().parents[1] / "results"
+            / "global_share_seeds.json")
+    row = json.loads(path.read_text())["runs"]["nightly"]["by_seed"][0]
+    assert row["seed"] == 1
+    assert (row["uk_gdp"]["mean"], row["uk_cpi"]["mean"]) == (0.36148, 0.53632)
+    assert weighted_global_shares[I_GDP] == pytest.approx(0.36148, abs=1e-3)
+    assert weighted_global_shares[I_CPI] == pytest.approx(0.53632, abs=1e-3)
