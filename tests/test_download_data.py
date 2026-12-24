@@ -18,8 +18,10 @@ Every test runs with sockets disabled, ``time.sleep`` stubbed, and the
 script's ``ROOT`` / ``RAW`` / ``OUT`` pointed at ``tmp_path``, so nothing
 here can reach a publisher or overwrite a committed file.
 
-Five tests record behaviour that is questionable rather than assert that it
-is right; each says so in its docstring (issue #41).
+Issue #41 listed behaviour these tests once recorded without endorsing it. The
+full-quarter rule and the window check are now asserted as intended. Two tests
+still only record what the script does, and say so: the hand-moved sample cap,
+and the first two changes of the seasonal filter.
 """
 
 from __future__ import annotations
@@ -687,8 +689,8 @@ def test_a_series_that_ends_a_month_early_drops_the_whole_quarter(dd):
 
 
 def test_the_sample_is_capped_at_2026q2_even_when_every_series_runs_on(dd):
-    """The cap is a literal in the script, so a refresh for 2026Q3 needs a
-    code change as well as new downloads."""
+    """SAMPLE_END is moved by hand, so a refresh for 2026Q3 needs a code
+    change as well as new downloads (data/README.md says so)."""
     later = {
         "ons_abmi": _growing(_q("1988Q1", "2026Q4"), G_UK_GDP, 4e5),
         "ons_d7bt": _growing(_m("1988-01", "2026-12"), G_UK_CPI_M, 50.0),
@@ -714,7 +716,7 @@ def test_the_sample_is_capped_at_2026q2_even_when_every_series_runs_on(dd):
 
 
 def test_a_late_start_trims_the_sample_and_fails_the_window_check(dd):
-    """Brent sets the first quarter. If it started in 1993 the 1992Q1-2023Q2
+    """Brent sets the first quarter. If it started in 1993 the 1992Q1-2026Q2
     window would be incomplete and the build must stop."""
     write_raw(dd.RAW, fred_POILBREUSDQ=_growing(_q("1993Q1", "2026Q3"),
                                                 G_BRENT, 20.0))

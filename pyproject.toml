@@ -33,7 +33,7 @@ dev = [
 [tool.pytest.ini_options]
 markers = [
     "slow: high-draw / importance-weighted validation (~minutes); run with --runslow",
-    "calibration: Monte-Carlo FEVD-share magnitudes vs the paper (report-only, not a hard gate)",
+    "calibration: Monte-Carlo FEVD-share magnitudes vs the paper (nightly only; a failure fails the nightly run)",
 ]
 
 [tool.ruff]
