@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from download_data import era_weights  # noqa: E402
 
 OUT = ROOT / "results" / "ecb_seasonal_check.md"
-LAST_FULL = "2025Q2"  # last quarter with all four world CPI legs
+LAST_FULL = "2025Q1"  # last quarter with all four world CPI legs
 ERAS = [("1997Q2", "2004Q4"), ("2005Q1", "2014Q4"), ("2015Q1", "2021Q4"),
         ("2022Q1", "2025Q1"), ("1997Q2", "2025Q1")]
 
@@ -56,8 +56,8 @@ def main() -> None:
     g34 = load("boe_var_data.csv").diff()
     w_ea = pd.Series({p: era_weights(p)["ea"] / sum(era_weights(p).values()) for p in g_nsa.index})
     idx = g_nsa.dropna().index
-    # All four legs carry the era weights from 1997Q2 (ECB start) to 2025Q2. After
-    # that China (2025Q3) and Japan (2026Q1) drop out of world CPI and the weights
+    # All four legs carry the era weights from 1997Q2 (ECB start) to 2025Q1. After
+    # that China (2025Q2) and Japan (2026Q1) drop out of world CPI and the weights
     # renormalise over fewer legs (data/README.md), so the window stops there.
     idx = idx[(idx >= pd.Period("1997Q2", "Q")) & (idx <= pd.Period(LAST_FULL, "Q"))
               & idx.isin(seas.dropna().index)]

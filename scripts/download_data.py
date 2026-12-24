@@ -31,6 +31,10 @@ OUT = ROOT / "data" / "boe_var_data.csv"
 # SAMPLE_END by hand, after checking that every series has the new quarter.
 SAMPLE_START, SAMPLE_END = "1992Q1", "2026Q2"
 
+# CPIAUCSL has no October 2025 value: it is blank in the source file and was
+# never published. It is interpolated (fill_unpublished_months).
+US_CPI_UNPUBLISHED = ("2025-10-01",)
+
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) boe-var-replication"}
 
 ONS_URL = "https://www.ons.gov.uk/generator?format=csv&uri=/economy/{area}/timeseries/{cdid}/{dataset}"
@@ -146,6 +150,22 @@ def read_fred(name: str) -> pd.Series:
     df = df.dropna()
     df["date"] = pd.to_datetime(df["date"])
     return df.set_index("date")["value"]
+
+
+def fill_unpublished_months(s: pd.Series, months) -> pd.Series:
+    """Fill named months that the publisher never released.
+
+    Each is the log midpoint of the month before and the month after. A month
+    that has a value, or that lacks either neighbour, is left as it is. No
+    other gap is filled.
+    """
+    s = s.copy()
+    for m in months:
+        t = pd.Timestamp(m)
+        before, after = t - pd.DateOffset(months=1), t + pd.DateOffset(months=1)
+        if t not in s.index and before in s.index and after in s.index:
+            s.loc[t] = float(np.sqrt(s.loc[before] * s.loc[after]))
+    return s.sort_index()
 
 
 def fred_quarterly(name: str) -> pd.Series:
@@ -366,14 +386,20 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     # --- World CPI: same trade weights, US + EA + Japan + China
     us_cpi = fred_quarterly("fred_CPALTT01USQ661S.csv")
     # OECD series discontinued after 2025Q1: splice forward with BLS CPIAUCSL
-    us_cpi_bls = fred_quarterly("fred_CPIAUCSL.csv")
+    # with October 2025, which was never published, filled in.
+    us_m = fill_unpublished_months(read_fred("fred_CPIAUCSL.csv"),
+                                   US_CPI_UNPUBLISHED)
+    us_cpi_bls = full_quarters(us_m, us_m.index.to_period("Q"))
     ext = us_cpi_bls[us_cpi_bls.index > us_cpi.index[-1]]
     if len(ext):
         link = us_cpi.iloc[-1] / us_cpi_bls.loc[us_cpi.index[-1]]
         us_cpi = pd.concat([us_cpi, ext * link])
-    ea_cpi = fred_quarterly("fred_CP0000EZ19M086NEST.csv")
-    de_cpi = fred_quarterly("fred_DEUCPIALLMINMEI.csv")
-    ea_cpi = splice_back(ea_cpi, de_cpi)
+    # HICP starts in December 1996. Backcast by month, not by quarter, so that
+    # German growth supplies October and November 1996 only and growth into
+    # 1997Q1 uses every HICP month there is.
+    ea_m = splice_back(read_fred("fred_CP0000EZ19M086NEST.csv"),
+                       read_fred("fred_DEUCPIALLMINMEI.csv"))
+    ea_cpi = full_quarters(ea_m, ea_m.index.to_period("Q"))
     jp_cpi = fred_quarterly("fred_CPALTT01JPQ661S.csv")  # ends 2021Q2 (OECD exit)
     jp_cpi = extend_with_annual_inflation(
         jp_cpi, read_fred("fred_FPCPITOTLZGJPN.csv"), "2026Q4"

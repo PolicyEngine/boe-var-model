@@ -139,7 +139,8 @@ def raw_series() -> dict[str, pd.Series]:
     2026Q2; Chinese GDP annual to 2023; the OECD US CPI to 2025Q1; Japanese
     CPI to 2021Q2 with annual inflation to 2025; Chinese CPI from January
     1993 to April 2025. Euro-area HICP starts in January 1997 here, not
-    December 1996 (see test_hicp_from_december_1996...).
+    December 1996, and CPIAUCSL has every month (the real file has no October
+    2025). Both have their own tests.
     """
     cn_years = pd.period_range("1988", "2023", freq="Y")
     jp_years = pd.period_range("1988", "2025", freq="Y")
@@ -594,12 +595,15 @@ def test_world_cpi_before_china_has_data(built):
 
 
 def test_world_cpi_euro_area_leg_switches_from_germany_to_hicp(built):
-    """HICP starts in 1997Q1 in the synthetic files: growth into 1997Q1 is
-    German CPI's, growth into 1997Q2 is HICP's."""
+    """HICP starts in January 1997 in the synthetic files. The last three
+    months of 1996 are that month taken back at German growth, so growth into
+    1997Q1 mixes the two and growth into 1997Q2 is HICP's."""
     _, df, _ = built
     rest = {"us": G_US_CPI_OECD, "jp": G_JP_CPI, "cn": 3 * G_CN_CPI_M}
+    h, d = np.exp(G_EA_CPI_M), np.exp(-G_DE_CPI_M)
+    into_q1 = np.log((1 + h + h**2) / (d + d**2 + d**3))
     assert _g(df, "world_cpi", "1997Q1") == pytest.approx(
-        _weighted(ERA1, rest | {"ea": 3 * G_DE_CPI_M}))
+        _weighted(ERA1, rest | {"ea": into_q1}))
     assert _g(df, "world_cpi", "1997Q2") == pytest.approx(
         _weighted(ERA1, rest | {"ea": 3 * G_EA_CPI_M}))
 
@@ -726,24 +730,38 @@ def test_the_window_check_covers_the_estimation_window(dd):
         dd.build()
 
 
-def test_hicp_from_december_1996_takes_growth_into_1997q1_from_germany(dd):
-    """The real HICP file starts in December 1996. That month alone is not a
-    quarter, so the leg starts in 1997Q1 and the German backcast supplies
-    growth into it."""
+def test_hicp_from_december_1996_is_backcast_by_month(dd):
+    """The real HICP file starts in December 1996. German growth supplies
+    October and November 1996 only: the 1996Q4 average keeps the December
+    HICP value, and no German growth enters after it."""
     write_raw(dd.RAW, fred_CP0000EZ19M086NEST=_growing(
         _m("1996-12", "2026-09"), G_EA_CPI_M, 70.0))
     df, _ = dd.build()
+    h, d = np.exp(G_EA_CPI_M), np.exp(-G_DE_CPI_M)     # December 1996 = 1
+    into_q1 = np.log((h + h**2 + h**3) / (1 + d + d**2))
     assert _g(df, "world_cpi", "1997Q1") == pytest.approx(_weighted(ERA1, {
         "us": G_US_CPI_OECD, "jp": G_JP_CPI, "cn": 3 * G_CN_CPI_M,
-        "ea": 3 * G_DE_CPI_M}))
+        "ea": into_q1}))
 
 
-def test_a_missing_month_drops_the_us_leg_for_two_quarters(dd):
-    """October 2025 is blank in CPIAUCSL (6 Nov 2026 vintage). Under the
-    three-month rule the US leg has no 2025Q4 level, so it leaves world CPI
-    growth in 2025Q4 and in 2026Q1."""
+def test_october_2025_us_cpi_is_the_log_midpoint_of_its_neighbours(dd):
+    """October 2025 was never published in CPIAUCSL. The synthetic index
+    grows at a constant rate, so the log midpoint is the true value and the
+    build is the same as with the month present."""
+    write_raw(dd.RAW)
+    full, _ = dd.build()
     us = _growing(_m("1988-01", "2026-09"), G_US_CPI_BLS_M, 115.0)
     write_raw(dd.RAW, fred_CPIAUCSL=us.drop(pd.Period("2025-10", "M")))
+    df, _ = dd.build()
+    # The raw file carries six decimals or so; growth agrees to 1e-6 points.
+    np.testing.assert_allclose(df["world_cpi"], full["world_cpi"], atol=1e-6)
+
+
+def test_only_the_named_month_is_filled(dd):
+    """Any other missing month still removes the US leg, for the quarter it
+    is in and for the next one."""
+    us = _growing(_m("1988-01", "2026-09"), G_US_CPI_BLS_M, 115.0)
+    write_raw(dd.RAW, fred_CPIAUCSL=us.drop(pd.Period("2025-11", "M")))
     df, _ = dd.build()
     ea, jp = 3 * G_EA_CPI_M, np.log(1 + JP_ANNUAL_PCT / 100) / 4
     assert _g(df, "world_cpi", "2025Q4") == pytest.approx(
@@ -751,6 +769,28 @@ def test_a_missing_month_drops_the_us_leg_for_two_quarters(dd):
     assert _g(df, "world_cpi", "2026Q1") == pytest.approx(ea)
     assert _g(df, "world_cpi", "2026Q2") == pytest.approx(
         _weighted(ERA3, {"us": 3 * G_US_CPI_BLS_M, "ea": ea}))
+
+
+def test_fill_unpublished_months_keeps_published_values(dd):
+    idx = pd.to_datetime(["2025-09-01", "2025-10-01", "2025-11-01"])
+    s = pd.Series([100.0, 7.0, 121.0], index=idx)
+    assert dd.fill_unpublished_months(s, ["2025-10-01"]).to_list() == [
+        100.0, 7.0, 121.0]
+    assert dd.fill_unpublished_months(s.drop(idx[1]), ["2025-10-01"]).to_list(
+        ) == pytest.approx([100.0, 110.0, 121.0])
+    # No value after it, so nothing to interpolate towards.
+    assert len(dd.fill_unpublished_months(s.iloc[:1], ["2025-10-01"])) == 1
+
+
+def test_the_committed_dataset_differs_from_the_kept_vintage_in_world_cpi_only():
+    """data/vintages/2026-11-17 is the dataset before the full-quarter rule."""
+    new = pd.read_csv(ROOT / "data" / "boe_var_data.csv", index_col=0)
+    old = pd.read_csv(ROOT / "data" / "vintages" / "2026-11-17" /
+                      "boe_var_data.csv", index_col=0)
+    pd.testing.assert_frame_equal(new.drop(columns="world_cpi"),
+                                  old.drop(columns="world_cpi"))
+    assert (new["world_cpi"] - old["world_cpi"]).abs().max() == pytest.approx(
+        0.146717, abs=1e-6)
 
 
 # ------------------------------------------------------- finalise and main

@@ -1,4 +1,4 @@
-quarter,committed,level_change_as_specified,growth_change_as_specified,level_change_monthly_splice,growth_change_monthly_splice
+quarter,previous,level_change_quarterly_splice,growth_change_quarterly_splice,level_change_adopted,growth_change_adopted
 1992Q1,414.230363,-0.447846,,-0.141288,
 1992Q2,415.198455,-0.438856,0.008990,-0.138452,0.002836
 1992Q3,415.831139,-0.429541,0.009315,-0.135513,0.002939
