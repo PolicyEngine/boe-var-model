@@ -49,8 +49,13 @@ every CPI, GDP, Bank Rate and unemployment median and under 0.02pp for every
 the largest is world demand's share of UK GDP variance, up 0.24 points, a third of the
 noise in one run. The single published run moves more than that (731 accepted draws become
 652; the global share of UK CPI goes from 49.9% to 52.2%), because a new
-dataset gives a new set of accepted draws. On the published specification no
-forecast changes side of its 68% or 90% band. No verdict in
+dataset gives a new set of accepted draws. On the published specification,
+scored in levels, no forecast changes side of its 68% or 90% band. Scored on
+year-on-year growth, two do: one UK CPI outturn five quarters ahead and one UK
+GDP outturn seven quarters ahead move inside the 90% band (coverage 58% to 60%
+and 74% to 76% of 50 origins). The factors that widen a year-on-year fan at
+those two points fall from 2.04 to 1.95 and from 1.46 to 1.40
+(`results/coverage_evaluation.json`). No verdict in
 `results/evaluation.json` changes. In the prior grid, 4 of 84
 tags change; each cell is one seed, so that may be noise.
 
