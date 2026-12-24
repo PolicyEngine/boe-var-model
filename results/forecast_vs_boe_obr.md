@@ -15,7 +15,8 @@ July 2026 MPR and the March 2026 EFO. The November 2026 MPR comparison
 draws, 5 paths per draw), data to 2026Q2, coefficients estimated to 2025Q1,
 world CPI seasonally adjusted (`data/README.md`). Production sample: 413
 accepted draws, ESS 168.5. Simple four-quarter rates. Seed-to-seed noise in
-these medians is about 0.1pp (CPI 2027Q3 ranged 3.24-3.44 across three seeds
+these medians is about 0.1pp (0.08pp as a standard deviation over 64 seeds,
+`docs/methodology.md`; CPI 2027Q3 ranged 3.24-3.44 across three seeds
 on the same data), so moves smaller than that against earlier runs are noise.
 
 | Quarter | CPI median | CPI 68% | GDP median | GDP 68% | Bank Rate | Unemployment (68% / 90%) | Energy pp |

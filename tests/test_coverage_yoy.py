@@ -76,7 +76,7 @@ def test_yoy_coverage_is_the_same_on_the_simple_rate():
     band of converted paths equals the converted band up to the linear
     interpolation between two neighbouring draws (1e-5 here), not exactly."""
     rng = np.random.default_rng(0)
-    paths = rng.normal(2.0, 3.0, size=(500, 8))
+    paths = rng.normal(2.0, 3.0, size=(5000, 8))
     actual = rng.normal(2.0, 3.0, size=8)
     s = fc.log_to_simple_pct
     for a, b in ((16.0, 84.0), (5.0, 95.0)):

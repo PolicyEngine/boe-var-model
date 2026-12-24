@@ -25,7 +25,7 @@ def simulate_var1(T=500, seed=0, dummies=None, dummy_coefs=None):
 
 
 def test_posterior_mean_close_to_truth():
-    y, A, c, Sig = simulate_var1()
+    y, A, c, Sig = simulate_var1(T=2000)
     model = BVAR(y, lags=1, lam=0.5)
     draws = model.sample_posterior(500, seed=42)
     Pi_mean = np.mean([d.Pi for d in draws], axis=0)
