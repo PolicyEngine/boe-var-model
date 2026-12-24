@@ -196,6 +196,43 @@ def _block_T(B: np.ndarray, block: list[int], sign_restrictions) -> np.ndarray:
     return T
 
 
+def _valid_matchings(T: np.ndarray) -> list[tuple[int, ...]]:
+    """All assignments of block columns to shocks with no zero T-entry."""
+    from itertools import permutations
+
+    nb = T.shape[0]
+    return [p for p in permutations(range(nb))
+            if all(T[a, p[a]] != 0 for a in range(nb))]
+
+
+def count_relabellings(
+    B: np.ndarray,
+    sign_restrictions: dict[str, list[tuple[int, int]]] | None = None,
+) -> int:
+    """Number of within-block relabellings of B that satisfy the signs.
+
+    :func:`permutation_search` keeps ONE of these at random, so a rotation
+    whose orbit holds n valid relabellings is proposed 1/n times as often as
+    each of them would be by plain accept/reject under the uniform (Haar)
+    prior. Its importance weight must therefore be multiplied by n;
+    :func:`identify` does that. n is the same for every member of the orbit.
+
+    Here n is 2 or 4. The UK block always contributes 2: a UK column fits
+    exactly one of demand, supply and monetary policy, so the fourth column
+    always doubles one of them. The world block contributes 2 when the
+    unidentified global shock itself looks like a demand or an energy shock
+    and 1 when it does not. The free sign of each unidentified shock is a
+    constant factor and is left out.
+    """
+    if sign_restrictions is None:
+        sign_restrictions = SIGN_RESTRICTIONS
+    B = np.asarray(B, dtype=float)
+    n = 1
+    for block in BLOCKS:
+        n *= len(_valid_matchings(_block_T(B, block, sign_restrictions)))
+    return n
+
+
 def permutation_search(
     B: np.ndarray,
     rng: np.random.Generator | None = None,
@@ -210,9 +247,10 @@ def permutation_search(
     uniformly at random; unrestricted shocks take leftover columns with a
     random +-1 flip. Returns the reassembled B, or None if some block admits
     no valid matching (joint rejection).
-    """
-    from itertools import permutations
 
+    Picking one of several valid relabellings changes the distribution of the
+    result; :func:`count_relabellings` gives the correction.
+    """
     if rng is None:
         rng = np.random.default_rng()
     if sign_restrictions is None:
@@ -221,12 +259,8 @@ def permutation_search(
     out = np.empty_like(B)
 
     for block in BLOCKS:
-        nb = len(block)
         T = _block_T(B, block, sign_restrictions)
-        valid = [
-            p for p in permutations(range(nb))
-            if all(T[a, p[a]] != 0 for a in range(nb))
-        ]
+        valid = _valid_matchings(T)
         if not valid:
             return None
         perm = valid[int(rng.integers(len(valid)))]
@@ -529,7 +563,8 @@ def identify(
     Shin & Waggoner 2024: per-draw retries target the wrong distribution).
     After the Chan-Matthes-Yu blockwise permutation search, failures discard
     the posterior draw entirely. Returns a list of (draw, B, w) triples where
-    w is the Arias et al. (2018) zero-restriction importance weight
+    w is the Arias et al. (2018) zero-restriction importance weight times the
+    number of valid relabellings of the draw (:func:`count_relabellings`)
     (normalized to mean 1 across accepted draws; all 1.0 if
     compute_weights=False). The acceptance fraction is logged and stored in
     ``identify.last_acceptance_rate``.
@@ -565,7 +600,8 @@ def identify(
                 # draw. Drop the draw and count it.
                 degenerate_weights += 1
                 continue
-            log_ws.append(lw)
+            # one of n valid relabellings was kept, so weight by n
+            log_ws.append(lw + np.log(count_relabellings(B)))
         else:
             log_ws.append(0.0)
         accepted.append((draw, B))

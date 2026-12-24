@@ -4,6 +4,58 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
+## 24 December 2026 (Opus 5.6; importance weights)
+
+### Count the valid relabellings in the importance weights (corrected)
+
+**The error.** `permutation_search` tries every ordering of the shocks within
+a block and keeps one of the n valid ones at random. A rotation is then
+proposed 1/n times as often as it should be, so its importance weight must be
+multiplied by n. The code left n out, and `docs/improvements.md` item 3 said
+no weight was needed. That is true only when n is the same for every draw.
+
+**Where it matters.** n is the product of the counts in the three blocks. In
+the published run the UK block always has 2 valid orderings and the world
+supply block 1. The world block has 1 on 461 of the 731 accepted draws and 2
+on 270, when the unidentified global shock also looks like a demand or energy
+shock. Those 270 draws had half the weight they should have.
+
+**Evidence.** On a made-up covariance matrix, plain rejection sampling (no
+permutation search, so no such weight) is the reference. The corrected
+weights match it and the old ones do not
+(`tests/test_identification.py::test_relabelling_weight_matches_plain_rejection_sampling`).
+
+**What it changes.** The draws, the accepted set and the random numbers are
+the same; only the weights differ. The old code, rerun first on GitHub
+Actions, reproduced the committed run (731 accepted, ESS 333.3).
+
+| Published run | Before | After |
+|---|---|---|
+| Accepted draws / ESS | 731 / 333.3 | 731 / 302.4 |
+| UK GDP at one year: global / domestic / unidentified | 37.6 / 39.0 / 23.4% | 36.8 / 39.1 / 24.2% |
+| UK CPI at one year: global / domestic / unidentified | 52.0 / 24.8 / 23.2% | 49.9 / 25.3 / 24.8% |
+| Monetary policy share of UK GDP, one year | 11.2% | 11.5% |
+| Paper median inside the 68% / 90% set | 76.5% / 92.9% | 76.2% / 92.4% |
+| Panels with the paper median inside 90% throughout | 41 of 48 | 40 of 48 |
+
+The panel that leaves is UK CPI after a world demand shock (18 of 21
+quarters inside). The UK CPI share moved towards the paper's 50% and the UK
+GDP share away from its 40%. Neither was the reason for the change.
+
+**Forecasts move too.** The published fan uses the identified, weighted
+draws, so it is not a plain reduced-form forecast. The move is within
+seed-to-seed noise: at most 0.04pp on the CPI and GDP medians in
+`results/forecast_vs_boe_obr.md`. The forecast-revision run's ESS falls from
+185.6 to 166.8.
+
+**What does not depend on the weights.** Coverage, coverage by origin, the
+rolling evaluation, λ sensitivity, the Covid volatility evaluation and the
+unemployment satellite validation use plain posterior draws and never call
+the identification code. One test runs coverage and the rolling evaluation
+with that code broken, and another checks the other scripts' source
+(`tests/test_identification.py`). Archived forecast rounds were made with the old weights and are
+left as they were. Older entries below quote the old weights.
+
 ## 25 November 2026 (Fable 5.2 validity round; issue #11)
 
 ### Impulse responses against the paper's Figures 2–3: measured, and one open decision

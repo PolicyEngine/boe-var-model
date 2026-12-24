@@ -1,15 +1,49 @@
 # This model's forecast vs the Bank of England and the OBR
 
 Written 22 September 2026 against the 2026Q1 data vintage; updated
-6 Nov (2026Q2 data), 16 Nov (unemployment bands) and 17 Nov 2026 (world CPI
-seasonal adjustment). **The current numbers are in the next section.** Every
+6 Nov (2026Q2 data), 16 Nov (unemployment bands), 17 Nov (world CPI
+seasonal adjustment) and 24 Dec 2026 (importance weights). **The current numbers are in the next section.** Every
 later section records an earlier run and is kept for the history of the
 comparison; where its SVAR numbers differ from the current table, the
 current table holds. The BoE and OBR columns in the older sections are the
 July 2026 MPR and the March 2026 EFO. The November 2026 MPR comparison
 (19 Nov 2026) is the section after the current run.
 
-## Current run (17 November 2026)
+## Current run (24 December 2026)
+
+`scripts/run_external_comparison.py` at its defaults (seed 20260812, 6,000
+draws, 5 paths per draw), data to 2026Q2, coefficients estimated to 2025Q1,
+world CPI seasonally adjusted (`data/README.md`). Production sample: 413
+accepted draws, ESS 168.5. Simple four-quarter rates. Seed-to-seed noise in
+these medians is about 0.1pp (CPI 2027Q3 ranged 3.24-3.44 across three seeds
+on the same data), so moves smaller than that against earlier runs are noise.
+
+| Quarter | CPI median | CPI 68% | GDP median | GDP 68% | Bank Rate | Unemployment (68% / 90%) | Energy pp |
+|---|---|---|---|---|---|---|---|
+| 2026Q3 | 2.94 | 2.47-3.43 | 1.61 | 1.06-2.12 | 3.86 | 4.87 (4.68-5.05 / 4.58-5.18) | 0.67 |
+| 2027Q3 | 3.48 | 2.07-4.83 | 1.08 | -0.14-2.26 | 3.91 | 4.85 (4.35-5.36 / 4.01-5.74) | 0.12 |
+| 2028Q3 | 3.05 | 1.74-4.57 | 1.27 | 0.05-2.52 | 3.99 | 4.91 (4.15-5.63 / 3.67-6.18) | 0.04 |
+| 2029Q3 | 3.10 | 1.58-4.71 | 1.34 | 0.08-2.71 | 3.99 | 4.91 (3.95-5.81 / 3.46-6.42) | 0.03 |
+
+- **What changed from 17 November:** only the importance weights
+  (`docs/decisions.md`, 24 December 2026). The draws and the simulated paths
+  are the same. No CPI or GDP median in this table moves by more than 0.04pp,
+  and no 68% band edge by more than 0.06pp.
+- Pre-Covid sample (1992Q1-2019Q4; 401 accepted, ESS 189.5): CPI medians
+  2.65 / 2.20 / 2.10 / 2.04, GDP 1.54 / 0.99 / 1.04 / 1.36.
+- Unemployment bands include the satellite's residual and coefficient
+  uncertainty; only 2026Q3 is inside the validated four-quarter horizon (see
+  the 16 Nov paragraph below for coverage).
+- Monetary-policy shock: Bank Rate +0.096pp on impact. Scaled to 35bp of
+  extra tightening, the CPI response is -0.07 to -0.04pp on year-on-year CPI
+  at h8-h13. So the roughly 35bp of tightening the SVAR's rate path lacks
+  against the MPR's market curve explains only about 0.04-0.07pp of its
+  higher CPI path.
+- Largest companion eigenvalue 1.004 [1.002, 1.009]: no finite mean, so the
+  medium-term CPI path carries recent inflation forward (2023Q4-2026Q2
+  realised 2.96% annualised) rather than returning to 2%.
+
+## Earlier run (17 November 2026), before the weight correction
 
 `scripts/run_external_comparison.py` at its defaults (seed 20260812, 6,000
 draws, 5 paths per draw), data to 2026Q2, coefficients estimated to 2025Q1,
@@ -55,6 +89,13 @@ below is the units correction, not Monte Carlo noise. Unemployment, Bank Rate,
 the energy contribution (to two decimals) and the MP-shock scaling are unchanged.
 
 ## vs the BoE November 2026 MPR central projection (19 November 2026)
+
+**Note, 24 December 2026.** The SVAR columns below use the importance weights
+from before the correction and are kept as written. With the corrected
+weights, the Q4 medians for 2026 / 2027 / 2028 / 2029 are CPI 3.50 / 3.30 /
+3.18 / 3.10, GDP 1.86 / 1.04 / 1.33 / 1.40 and unemployment 4.84 / 4.87 /
+4.91 / 4.91. Every BoE central figure for CPI, GDP and unemployment is still
+inside the 68% band.
 
 BoE: November 2026 MPR (published 5 Nov 2026), Table 3.B, central projection,
 conditioned on the market (OIS) Bank Rate curve; transcribed in

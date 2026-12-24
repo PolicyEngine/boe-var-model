@@ -228,13 +228,13 @@ class TestReference:
 
     def test_monetary_policy_shock_magnitudes(self, reference):
         """One standard deviation, medians: Bank Rate +9.1bp on impact and
-        still +5.0bp after five years; UK GDP -0.14% on impact and -0.17%
-        after five years; UK CPI -0.09% on impact and -0.20% after five
+        still +4.9bp after five years; UK GDP -0.14% on impact and -0.17%
+        after five years; UK CPI -0.10% on impact and -0.20% after five
         years. The README quotes these."""
         mp = reference["irf"]["uk_monpol"]
-        pins = {("bank_rate", 0): 9.09, ("bank_rate", 20): 4.97,
-                ("uk_gdp", 0): -0.140, ("uk_gdp", 20): -0.170,
-                ("cpisa", 0): -0.094, ("cpisa", 20): -0.200}
+        pins = {("bank_rate", 0): 9.09, ("bank_rate", 20): 4.88,
+                ("uk_gdp", 0): -0.144, ("uk_gdp", 20): -0.175,
+                ("cpisa", 0): -0.096, ("cpisa", 20): -0.200}
         for (var, h), value in pins.items():
             tol = 0.02 if var == "bank_rate" else self.ATOL
             assert mp[var]["median"][h] == pytest.approx(value, abs=tol), (
@@ -293,22 +293,22 @@ class TestAgainstPaper:
 
     def test_paper_median_is_mostly_inside_the_credible_sets(self, reference):
         cmp_ = reference["paper_comparison"]
-        assert cmp_["share_inside_90"] == pytest.approx(0.929, abs=0.005)
-        assert cmp_["share_inside_68"] == pytest.approx(0.765, abs=0.005)
+        assert cmp_["share_inside_90"] == pytest.approx(0.924, abs=0.005)
+        assert cmp_["share_inside_68"] == pytest.approx(0.762, abs=0.005)
         assert cmp_["share_inside_90"] > 0.90
         assert cmp_["share_inside_68"] > 0.70
-        assert cmp_["panels_fully_inside_90"] == 41
+        assert cmp_["panels_fully_inside_90"] == 40
         assert cmp_["panels_fully_outside_90"] == 0
 
     def test_medians_mostly_share_a_sign(self, reference):
         cmp_ = reference["paper_comparison"]
-        assert cmp_["share_sign_agrees"] == pytest.approx(0.840, abs=0.005)
+        assert cmp_["share_sign_agrees"] == pytest.approx(0.842, abs=0.005)
         assert cmp_["share_sign_agrees"] > 0.80
 
     def test_impact_magnitudes_of_sign_restricted_responses(self, reference):
         """On impact, where Table 2 fixes the sign, this replication's
         median is 0.94 to 1.57 times the paper's (median 1.21) for 22 of 23
-        responses. World supply -> UK CPI is the exception at 3.2 (-0.13%
+        responses. World supply -> UK CPI is the exception at 3.3 (-0.13%
         against the paper's -0.04%)."""
         imp = reference["paper_comparison"]["impact_ratio_sign_restricted"]
         by = dict(imp["by_response"])
@@ -317,7 +317,7 @@ class TestAgainstPaper:
         assert min(by.values()) > 0.8
         assert max(by.values()) < 1.8
         assert imp["median"] == pytest.approx(1.21, abs=0.03)
-        assert outlier == pytest.approx(3.24, abs=0.1)
+        assert outlier == pytest.approx(3.31, abs=0.1)
 
     def test_known_differences_from_the_paper_are_still_the_recorded_ones(
             self, reference):
@@ -328,7 +328,8 @@ class TestAgainstPaper:
                    for c in reference["paper_comparison"]["cells"]
                    if c["inside_90"] < 21}
         assert outside == {
-            ("world_demand", "world_cpi"), ("world_supply", "world_cpi"),
+            ("world_demand", "world_cpi"), ("world_demand", "cpisa"),
+            ("world_supply", "world_cpi"),
             ("uk_demand", "oil_price"), ("uk_supply", "world_gdp"),
             ("uk_supply", "world_cpi"), ("uk_monpol", "world_cpi"),
             ("uk_monpol", "cpisa"),

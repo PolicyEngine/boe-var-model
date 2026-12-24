@@ -117,7 +117,7 @@ See `RESOURCES.md` for the full annotated list (method papers, data sources).
   qualitatively against the published figures.
 - The paper does not state the lag length; we assume p = 4 (a parameter).
 - Fewer accepted identification draws: the committed figures use 731
-  accepted draws out of 10,000 posterior draws (importance-weight ESS 333,
+  accepted draws out of 10,000 posterior draws (importance-weight ESS 302,
   `results/summary.md`, `--draws 10000`), against the paper's 10,000
   accepted. One rotation is tried per posterior draw, so `--accepted` only
   sets a floor on the number of posterior draws, not the number accepted.
@@ -190,12 +190,12 @@ Read these before quoting a forecast, a band or an impulse response.
   impact the two agree: for the 23 responses Table 2 restricts in sign,
   this replication's median is 0.94 to 1.57 times the paper's (median 1.21)
   for 22 of them. The paper's median is inside this replication's 90%
-  credible set at 93% of 1,008 points and inside the 68% set at 76%, and
+  credible set at 92% of 1,008 points and inside the 68% set at 76%, and
   the two medians share a sign at 84%. The differences are at longer
   horizons. After a one-standard-deviation monetary-policy shock, Bank
   Rate is 8bp higher on impact in the paper and 9bp here, but after five
   years it is 1bp higher in the paper and still 5bp here; UK CPI is 0.20% lower here and
-  0.42% lower in the paper. Five of the seven panels where the paper's
+  0.42% lower in the paper. Five of the eight panels where the paper's
   median leaves the 90% set involve a world series that is a proxy here
   (four world CPI, one world GDP).
   Re-running with the paper's own sample end (2023Q2) or with two lags

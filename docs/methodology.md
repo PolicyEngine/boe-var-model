@@ -143,8 +143,16 @@ restrictions before rejecting, materially reducing the cost of reaching
 among columns sharing the same zero pattern — here {WD, WE, U1} and
 {UD, US, MP, U2}, with WS on its own; `identification.BLOCKS`.)
 
+When several orderings satisfy the signs, one is kept at random. A rotation
+with n valid orderings is then proposed 1/n times as often as it should be, so
+its importance weight is multiplied by n, the product of the counts in the
+three blocks (`identification.count_relabellings`). Column sign flips do not
+count: a restricted shock allows one sign only, and the free sign of an
+unidentified shock is the same factor for every draw. The weight was missing
+before 24 December 2026 (`docs/decisions.md`).
+
 The paper uses **10,000 accepted draws**. The committed figures here use 731
-accepted out of 10,000 posterior draws (ESS 333, `results/summary.md`).
+accepted out of 10,000 posterior draws (ESS 302, `results/summary.md`).
 One rotation is tried per posterior draw, so the accepted count follows
 from `--draws`; `--accepted` only sets a floor on the posterior draws.
 
@@ -200,7 +208,7 @@ Explicit deviations of this replication:
    external-comparison scripts use the `BVAR` defaults, which leave the
    dummy-initial-observation prior off (θ = None); forecast medians differ
    by 0.02pp or less between the two.
-6. **Fewer accepted draws.** 731 accepted identification draws (ESS 333)
+6. **Fewer accepted draws.** 731 accepted identification draws (ESS 302)
    versus the paper's 10,000; credible bands are correspondingly noisier.
 7. **Column-permutation search** is implemented only within groups of
    shocks sharing identical zero-restriction patterns (see Section 5),
