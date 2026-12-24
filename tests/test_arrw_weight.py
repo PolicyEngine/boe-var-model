@@ -309,9 +309,11 @@ def _posterior(n_draws, seed=20260812):
 def test_identify_is_unchanged_by_the_faster_weight(monkeypatch):
     """Same posterior and random stream under both implementations: the same
     draws are accepted, with bit-identical impact matrices, and the generator
-    ends in the same state. The weights agree to finite-difference rounding:
-    the old code also differenced the lag-coefficient columns, whose
-    contribution is now exact (largest gap 1.3e-6 over 332 draws)."""
+    ends in the same state. The weights differ by finite-difference rounding
+    only: at most 1.3e-6 over 332 draws, the same size as the weight's
+    sensitivity to the step. The old code also differenced the columns for
+    the lag coefficients, but the map is linear in those, so they had
+    rounding error and no truncation error."""
     posterior = _posterior(250)
     rng_new, rng_old = (np.random.default_rng(5) for _ in range(2))
     new = ident.identify(posterior, rng=rng_new)
@@ -354,3 +356,72 @@ def test_weight_does_not_depend_on_the_lag_coefficients():
             for b in (B_coef, 10 * B_coef, np.zeros((0, K)))]
     assert full == pytest.approx([log_importance_weight((B_coef, Sigma), Q)]
                                  * 3, abs=1e-5)
+
+
+def test_step_size_moves_the_weight_as_much_as_the_new_code_did(monkeypatch):
+    """Halving or doubling the finite-difference step moves the log weight by
+    rounding only, the size of the gap between the old and new code."""
+    rng = np.random.default_rng(8)
+    B_coef, Sigma, Q = _random_case(rng)
+    base = log_importance_weight((B_coef, Sigma), Q)
+    jac = ident._batch_jacobian
+    for h in (5e-7, 2e-6):
+        monkeypatch.setattr(ident, "_batch_jacobian",
+                            lambda f, A0, h=h: jac(f, A0, h))
+        assert log_importance_weight((B_coef, Sigma), Q) == pytest.approx(
+            base, abs=1e-5)
+
+
+def _sigma_with_condition(cond: float, rng) -> np.ndarray:
+    U, _ = np.linalg.qr(rng.standard_normal((K, K)))
+    S = (U * np.geomspace(1.0, 1.0 / cond, K)) @ U.T
+    return 0.5 * (S + S.T)
+
+
+def test_a_badly_conditioned_sigma_raises():
+    rng = np.random.default_rng(12)
+    ok, bad = (_sigma_with_condition(c, rng) for c in (5e4, 2e5))
+    assert np.isfinite(log_importance_weight(
+        (np.zeros((0, K)), ok), draw_Q(ok, rng)))
+    Q = draw_Q(bad, rng)
+    # The old code returned a finite number here.
+    assert np.isfinite(_full_jacobian_log_weight((np.zeros((0, K)), bad), Q))
+    with pytest.raises(np.linalg.LinAlgError, match="condition number"):
+        log_importance_weight((np.zeros((0, K)), bad), Q)
+
+
+def test_identify_drops_and_counts_a_badly_conditioned_draw():
+    """One accepted draw is given a Sigma just over the limit. It is dropped
+    and counted; the others keep their impact matrices."""
+    from types import SimpleNamespace
+
+    posterior = [SimpleNamespace(Sigma=d.Sigma) for d in _posterior(120)]
+    kept = ident.identify(posterior, rng=np.random.default_rng(5))
+    assert ident.identify.last_diagnostics["degenerate_weights"] == 0
+    limit = sorted(np.linalg.cond(d.Sigma) for d, _, _ in kept)[-2]
+    old = ident.MAX_SIGMA_CONDITION
+    try:
+        ident.MAX_SIGMA_CONDITION = limit
+        fewer = ident.identify(posterior, rng=np.random.default_rng(5))
+        assert ident.identify.last_diagnostics["degenerate_weights"] == 1
+    finally:
+        ident.MAX_SIGMA_CONDITION = old
+    assert len(fewer) == len(kept) - 1
+    left = {id(d): B for d, B, _ in kept}
+    for d, B, _ in fewer:
+        np.testing.assert_array_equal(B, left[id(d)])
+
+
+def test_real_draws_are_far_inside_the_condition_limit():
+    cond = [np.linalg.cond(d.Sigma) for d in _posterior(2000)]
+    assert max(cond) < ident.MAX_SIGMA_CONDITION / 5
+
+
+@pytest.mark.parametrize("bad", [(6, 4), "cpi_energy", K, 6.0])
+def test_a_restriction_that_is_not_an_impact_zero_is_refused(monkeypatch, bad):
+    """(variable, horizon) pairs, names and out-of-range rows are refused."""
+    rng = np.random.default_rng(6)
+    _, Sigma, Q = _random_case(rng)
+    monkeypatch.setitem(ident.ZERO_RESTRICTIONS, "world_supply", [bad])
+    with pytest.raises(NotImplementedError, match="impact"):
+        log_importance_weight((np.zeros((0, K)), Sigma), Q)
