@@ -404,65 +404,105 @@ def _num_jacobian(f, x: np.ndarray, h: float = 1e-6) -> np.ndarray:
     return J
 
 
+def _zero_batch(A0: np.ndarray) -> np.ndarray:
+    """:func:`_zero_fn` for a stack of A0 matrices (b x n x n)."""
+    impact = np.linalg.inv(A0)                    # impact[v, j] = inv(A0)[j, v]
+    order = _shock_order(ZERO_RESTRICTIONS)
+    return np.stack([impact[:, j, v] for j in order
+                     for v in ZERO_RESTRICTIONS[SHOCKS[j]]], axis=1)
+
+
+def _sigma_w_batch(A0: np.ndarray) -> np.ndarray:
+    """The [vech(Sigma); w_1..w_n] part of :func:`_g_fh`, for a stack of A0.
+
+    Same steps as _g_fh and _null_smooth, with every factorisation done once
+    on the whole stack. This part of the map does not involve A+.
+    """
+    b, n, _ = A0.shape
+    Sigma = np.linalg.inv(A0 @ A0.transpose(0, 2, 1))
+    Sigma = 0.5 * (Sigma + Sigma.transpose(0, 2, 1))
+    L = np.linalg.cholesky(Sigma)
+    Q = L.transpose(0, 2, 1) @ A0
+    ref = _ref_matrix(n)
+    lower = np.tril_indices(n)
+    parts = [Sigma[:, lower[0], lower[1]]]
+    prev: list[int] = []
+    for j in _shock_order(ZERO_RESTRICTIONS):
+        M = np.concatenate([L[:, ZERO_RESTRICTIONS[SHOCKS[j]], :],
+                            Q[:, :, prev].transpose(0, 2, 1)], axis=1)
+        r = M.shape[1]
+        G = np.broadcast_to(ref[:, :n - r], (b, n, n - r))
+        if r:
+            Mt = M.transpose(0, 2, 1)
+            G = G - Mt @ np.linalg.solve(M @ Mt, M @ G)
+        Qr, R = np.linalg.qr(G)
+        Kj = Qr * np.sign(np.diagonal(R, axis1=1, axis2=2))[:, None, :]
+        parts.append((Kj.transpose(0, 2, 1) @ Q[:, :, j, None])[:, :, 0])
+        prev.append(j)
+    return np.concatenate(parts, axis=1)
+
+
+def _batch_jacobian(f, A0: np.ndarray, h: float = 1e-6) -> np.ndarray:
+    """Central-difference Jacobian of f with respect to vec(A0), with the
+    steps of :func:`_num_jacobian` and all points evaluated in one call."""
+    n = A0.shape[0]
+    x = A0.reshape(-1, order="F")
+    step = h * np.maximum(1.0, np.abs(x))
+    points = np.concatenate([x + np.diag(step), x - np.diag(step)])
+    # each row is vec(A0) by columns
+    F = f(points.reshape(-1, n, n).transpose(0, 2, 1))
+    return ((F[:x.size] - F[x.size:]) / (2.0 * step[:, None])).T
+
+
 def log_importance_weight(draw_or_coefs, Q: np.ndarray) -> float:
     """Log Arias et al. (2018) importance weight for an accepted (draw, Q).
 
     Parameters
     ----------
-    draw_or_coefs : PosteriorDraw-like with .Pi (k x m) and .Sigma, or a
-        tuple (B_coef, Sigma) with B_coef the m x n reduced-form coefficient
-        matrix (B_coef = draw.Pi.T; m may be 0).
+    draw_or_coefs : PosteriorDraw-like with .Sigma, or a tuple
+        (B_coef, Sigma) with B_coef the m x n reduced-form coefficient
+        matrix. The weight does not depend on the coefficients (see below).
     Q : the FINAL (relabelled) orthogonal matrix from the permutation step.
 
     Returns log w = log ve_f - log ve_gf with
     log ve_f = -(2n+m+1) log|det A0|, A0 = inv(chol(Sigma,lower)') Q, and
     log ve_gf = 0.5 log det(D_N' D_N), D_N = D_{g.f} @ null(D_z).
+
+    The lag coefficients drop out. In g.f (:func:`_g_fh`) A+ enters only
+    through B_coef = A+ inv(A0), and the zero restrictions do not involve A+.
+    With x = [vec(A0); vec(A+)] this gives
+
+        D_N = [ *   inv(A0)' (x) I_m ]      G = D_{[vech(Sigma); w]} N0,
+              [ G   0                ]      N0 = null(D_z with respect to A0).
+
+    The top right block is square, so column operations remove "*" and
+    0.5 log det(D_N' D_N) = -m log|det A0| + 0.5 log det(G' G). The m terms
+    cancel, leaving log w = -(2n+1) log|det A0| - 0.5 log det(G' G). Only the
+    n^2 columns for A0 need finite differences, instead of n(n+m).
     """
-    if isinstance(draw_or_coefs, tuple):
-        B_coef, Sigma = draw_or_coefs
-        B_coef = np.asarray(B_coef, dtype=float)
-    else:
-        Sigma = draw_or_coefs.Sigma
-        Pi = getattr(draw_or_coefs, "Pi", None)
-        B_coef = np.zeros((0, K)) if Pi is None else np.asarray(Pi, float).T
-    Sigma = np.asarray(Sigma, dtype=float)
+    Sigma = np.asarray(draw_or_coefs[1] if isinstance(draw_or_coefs, tuple)
+                       else draw_or_coefs.Sigma, dtype=float)
     n = Sigma.shape[0]
-    m = B_coef.shape[0]
+    A0 = np.linalg.solve(np.linalg.cholesky(Sigma).T, Q)  # inv(chol') @ Q
 
-    L = np.linalg.cholesky(Sigma)
-    A0 = np.linalg.solve(L.T, Q)          # inv(chol') @ Q
-    Aplus = B_coef @ A0
-    x = np.concatenate(
-        [A0.reshape(-1, order="F"), Aplus.reshape(-1, order="F")]
-    )
-
-    n_zeros = _n_zero_restrictions()
-    d = x.size                            # n(n+m)
-    gf0 = _g_fh(x, n, m)
+    Dz = _batch_jacobian(_zero_batch, A0)
+    D = _batch_jacobian(_sigma_w_batch, A0)
     # Dimension consistency (Arias et al. 2018): each w_j is a unit vector
-    # (one redundant coordinate), so the image manifold has dimension
-    # mn + n(n+1)/2 + sum_j (dim(w_j) - 1) which must equal dim(x) - #zeros.
-    # D_N is therefore tall (gf0.size x (d - n_zeros)) with full column rank,
-    # exactly as in bsvarSIGNs.
-    assert gf0.size - n == d - n_zeros, (gf0.size, n, d, n_zeros)
+    # (one redundant coordinate), so the image has n more coordinates than
+    # the restricted manifold has dimensions, and G has full column rank.
+    assert D.shape[0] - n == n * n - Dz.shape[0], (D.shape, Dz.shape)
+    G = D @ _null_qr(Dz, n * n)
 
-    Dz = _num_jacobian(lambda v: _zero_fn(v, n, m), x)
-    Dgf = _num_jacobian(lambda v: _g_fh(v, n, m), x)
-    Nz = _null_qr(Dz, d)
-    DN = Dgf @ Nz
-
-    # A rank-deficient D_N gives log det = -inf and hence an INFINITE weight,
+    # A rank-deficient G gives log det = -inf and hence an INFINITE weight,
     # which would then make `lw - lw.max()` NaN for every draw and silently
     # destroy the whole weighted posterior. slogdet signals this by returning
     # 0/-inf/NaN with a RuntimeWarning rather than raising, so check
     # explicitly; identify() drops such draws.
     with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
-        sign, logdet_A0 = np.linalg.slogdet(A0)
-        sign_N, ld = np.linalg.slogdet(DN.T @ DN)
-    log_ve_f = -(2 * n + m + 1) * logdet_A0   # log|det A0| (sign dropped)
-    log_ve_gf = 0.5 * ld
-    out = log_ve_f - log_ve_gf
-    if not (np.isfinite(logdet_A0) and np.isfinite(ld) and sign_N > 0
+        _, logdet_A0 = np.linalg.slogdet(A0)
+        sign_G, ld = np.linalg.slogdet(G.T @ G)
+    out = -(2 * n + 1) * logdet_A0 - 0.5 * ld
+    if not (np.isfinite(logdet_A0) and np.isfinite(ld) and sign_G > 0
             and np.isfinite(out)):
         raise np.linalg.LinAlgError(
             "degenerate volume element in the Arias et al. (2018) importance "
