@@ -1,25 +1,26 @@
 #!/usr/bin/env python
-"""Evidence for the open decision on the Minnesota tightness (docs/decisions.md).
+"""Evidence for the open decision on the Minnesota prior (docs/decisions.md).
 
-Re-runs the published structural specification at several priors over many
-seeds, so that a difference between priors can be told from simulation noise.
-Evidence only: it writes nothing under results/ and changes no published run.
+Runs three priors through the published structural specification, over many
+seeds, and through the committed forecast evaluations. Evidence only: it
+writes nothing under results/ and changes no published run.
 
-    python scripts/run_prior_tightness_evidence.py --part 0 16 --seeds 256 \
-        --out part-0.json
-    python scripts/run_prior_tightness_evidence.py --summary part-*.json
     python scripts/run_prior_tightness_evidence.py --optimum
+    python scripts/run_prior_tightness_evidence.py --part 0 16 --out part-0.json
+    python scripts/run_prior_tightness_evidence.py --summary part-*.json
+    python scripts/run_prior_tightness_evidence.py --forecast B 0 --out B-0.json
+    python scripts/run_prior_tightness_evidence.py --forecast-summary ?-*.json
 
-The arms:
+The priors differ in how fast they shrink distant lags and in how tight they
+are overall (lam). Giannone, Lenza and Primiceri (2015), which the paper says
+it follows, let the prior variance fall with the square of the lag (ECB Working
+Paper 1494, p. 11), so the standard deviation is lam / lag. The published code
+uses lam / lag^2.
 
-* ``published``: lam 0.2, the published prior.
-* ``optimum``: lam 1.02, which maximises the marginal likelihood on the
-  current data with everything else held at the published setting.
-* ``glp_decay``: a prior variance that falls with the square of the lag, which
-  we understand to be the choice of Giannone, Lenza and Primiceri (2015); not
-  checked against their text. The published code squares the lag in the prior
-  standard deviation, so its variance falls with the fourth power. lam 0.42
-  maximises the marginal likelihood with the slower decay.
+* ``A``: lam / lag^2 with lam 0.2, the published prior.
+* ``B``: lam / lag with lam 0.2.
+* ``C``: lam / lag with lam 0.42, which maximises the marginal likelihood of
+  the structural specification under that decay.
 """
 
 from __future__ import annotations
@@ -60,8 +61,7 @@ class GLPDecayBVAR(BVAR):
         return Y, X
 
 
-ARMS = {"published": (BVAR, 0.2), "optimum": (BVAR, 1.02),
-        "glp_decay": (GLPDecayBVAR, 0.42)}
+ARMS = {"A": (BVAR, 0.2), "B": (GLPDecayBVAR, 0.2), "C": (GLPDecayBVAR, 0.42)}
 SEED_STEP = 1000  # seed i is the published seed + 1000 i, so seed 0 is it
 GROUPS = {"global": analysis.WORLD_SHOCKS, "domestic": analysis.UK_SHOCKS}
 SINGLES = {s: [SHOCKS.index(s)] for s in ("uk_demand", "uk_supply",
@@ -110,14 +110,19 @@ def one(arm: str, seed: int, draws: int = ref.DRAWS) -> dict:
     for var in TARGETS:
         for h in (8, 20):
             out[f"{var}|per100bp|h{h}"] = mp[var]["median"][h] * 100 / impact
+    # the raw response to a one-standard-deviation policy shock
+    for var in ("bank_rate", *TARGETS):
+        for h in ref.REPORT_HORIZONS:
+            for s in ("median", "lo68", "hi68"):
+                out[f"{var}|1sd|h{h}|{s}"] = mp[var][s][h]
     return out
 
 
 def optimum() -> None:
     from scipy.optimize import minimize_scalar
 
-    for name, cls in (("published lag decay", BVAR),
-                      ("slower lag decay", GLPDecayBVAR)):
+    for name, cls in (("lam / lag^2", BVAR),
+                      ("lam / lag", GLPDecayBVAR)):
         def lml(lam, cls=cls):
             return model_for(cls, lam).log_marginal_likelihood()
         r = minimize_scalar(lambda x: -lml(x), bounds=(0.05, 5),
@@ -140,19 +145,21 @@ def summary(paths: list[str]) -> None:
     if len({tuple(s) for s in seeds.values()}) != 1:
         raise SystemExit("the arms have different seeds")
     first = str(ref.SEED)
-    print(f"{len(seeds['published'])} seeds, {ref.DRAWS} draws each\n")
+    print(f"{len(seeds['A'])} seeds, {ref.DRAWS} draws each\n")
     x = {a: {k: np.array([rows[a][s][k] for s in seeds[a]])
              for k in rows[a][first]} for a in ARMS}
     print("| Quantity | " + " | ".join(
         f"{a}: average (one-seed sd), published seed" for a in ARMS)
-        + " | optimum − published (standard error) |")
-    print("|---" * (len(ARMS) + 2) + "|")
-    for k in x["published"]:
-        d = x["optimum"][k] - x["published"][k]
-        print(f"| {k} | " + " | ".join(
-            f"{v[k].mean():.4f} ({v[k].std(ddof=1):.4f}), "
-            f"{rows[a][first][k]:.4f}" for a, v in x.items())
-            + f" | {d.mean():+.4f} ({d.std(ddof=1) / len(d) ** .5:.4f}) |")
+        + " | B − A (standard error) | C − A (standard error) |")
+    print("|---" * (len(ARMS) + 3) + "|")
+    for k in x["A"]:
+        cells = [f"{v[k].mean():.4f} ({v[k].std(ddof=1):.4f}), "
+                 f"{rows[a][first][k]:.4f}" for a, v in x.items()]
+        for a in "BC":
+            d = x[a][k] - x["A"][k]
+            cells.append(f"{d.mean():+.4f} "
+                         f"({d.std(ddof=1) / len(d) ** .5:.4f})")
+        print(f"| {k} | " + " | ".join(cells) + " |")
     print()
     for a in ARMS:
         for var, target in TARGETS.items():
@@ -166,6 +173,125 @@ def summary(paths: list[str]) -> None:
                                     for o in sorted(set(orders))}))
 
 
+def forecast(arm: str, seed_index: int) -> dict:
+    """The committed coverage and rolling evaluations with one prior.
+
+    Neither script is edited: each builds ``BVAR(train, ...)`` by name, so that
+    name is swapped, as scripts/run_lambda_sensitivity.py does.
+    """
+    import contextlib
+    import functools
+    import io
+    import tempfile
+
+    import build_evaluation as ev
+    import run_coverage_evaluation as cov
+    import run_rolling_evaluation as rolling
+
+    import boe_var.evaluation as evaluation
+
+    cls, lam = ARMS[arm]
+    cov.BVAR = evaluation.BVAR = functools.partial(cls, lam=lam)
+    df = load_data()
+    record: dict = {}
+    yoy: dict = {}
+    _, n = cov.run_coverage(
+        df.to_numpy(float), seed=cov.SEED + SEED_STEP * seed_index,
+        dummies=ref.covid_dummies(df.index), record=record, yoy=yoy)
+    out = {"arm": arm, "seed_index": seed_index, "origins": int(n[0]),
+           "crps": cov.quantile_crps(record["quantiles"],
+                                     record["actual"]).tolist()}
+    inside = ev.inside_arrays(
+        {"stretch": {k: v for k, v in
+                     ((str(lv), S) for lv, S in record["stretch"].items())}})
+    out["coverage"] = {k: float(np.nanmean(v)) for k, v in inside.items()}
+    out["interval"] = {k: ev.coverage_interval(v) for k, v in inside.items()}
+    out["coverage_yoy"] = {
+        str(lv): float(np.mean(yoy["hits"][lv] / np.asarray(n)[:, None]))
+        for lv in (68, 90)}
+    taus = list(cov.TAUS)
+    Q = record["quantiles"]
+    out["width90"] = (Q[..., taus.index(0.95)]
+                      - Q[..., taus.index(0.05)]).mean(axis=(0, 1)).tolist()
+    if seed_index == 0:  # the point forecasts use no random numbers
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "rolling.json")
+            argv, sys.argv = sys.argv, ["rolling", "--output", path]
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    rolling.main()
+            finally:
+                sys.argv = argv
+            with open(path) as f:
+                rows_ = json.load(f)["production_spec"]["horizons"]
+        r = np.array([list(h["relative_rmse_vs_drift_by_variable"].values())
+                      for h in rows_])
+        q = np.array([list(h["dm_pvalue_vs_drift_by_variable_fdr_q"].values())
+                      for h in rows_], dtype=float)
+        out["rmse"] = {"below_1": int((r < 1).sum()),
+                       "below_1_and_significant": int(((r < 1)
+                                                       & (q < 0.05)).sum()),
+                       "smallest_q": float(np.nanmin(q)),
+                       "median_ratio": float(np.median(r)),
+                       "ratios": r.tolist()}
+    return out
+
+
+def forecast_summary(paths: list[str]) -> None:
+    import build_evaluation as ev
+
+    runs = {a: {} for a in ARMS}
+    for path in paths:
+        with open(path) as f:
+            r = json.load(f)
+        runs[r["arm"]][r["seed_index"]] = r
+    print("seeds:", {a: sorted(r) for a, r in runs.items()})
+    crps = {a: np.mean([r["crps"] for r in v.values()], axis=0)
+            for a, v in runs.items()}  # (origins, horizons, variables)
+    for a, v in runs.items():
+        first = v[0]
+        for k in first["coverage"]:
+            x = [r["coverage"][k] for r in v.values()]
+            print(f"{a} {k}: committed seed {first['coverage'][k]:.4f} "
+                  f"{first['interval'][k]}, average {np.mean(x):.4f}, "
+                  f"range {min(x):.4f} to {max(x):.4f}, intervals "
+                  f"{[r['interval'][k] for r in v.values()]}")
+        for lv in ("90", "68"):
+            print(f"{a} year on year {lv}: "
+                  f"{np.mean([r['coverage_yoy'][lv] for r in v.values()]):.4f}")
+        print(a, {k: w for k, w in first["rmse"].items() if k != "ratios"})
+        w = np.mean([np.divide(r["width90"], runs["A"][i]["width90"])
+                     for i, r in v.items()], axis=0)
+        print(a, "90% width / A", w.round(3), round(float(w.mean()), 3))
+    rng = np.random.default_rng(0)
+    T = len(crps["A"])
+    for a in "BC":
+        def ratio(idx, a=a):
+            # variable by horizon, then averaged, as lambda_sensitivity does
+            return (crps[a][idx].mean(axis=0)
+                    / crps["A"][idx].mean(axis=0)).mean(axis=0)
+        point = ratio(np.arange(T))
+        blocks = -(-T // ev.BLOCK)
+        boot = []
+        for _ in range(ev.REPS):
+            start = rng.integers(0, T - ev.BLOCK + 1, blocks)
+            idx = (start[:, None] + np.arange(ev.BLOCK)).ravel()[:T]
+            r = ratio(idx)
+            boot.append([*r, r.mean()])
+        lo, hi = np.percentile(boot, [5, 95], axis=0)
+        one_seed = [np.mean([np.mean(np.mean(r["crps"], axis=0)[:, j]
+                                     / np.mean(runs["A"][i]["crps"],
+                                               axis=0)[:, j])
+                             for j in range(len(VARIABLES))])
+                    for i, r in runs[a].items()]
+        for j, name in enumerate([*VARIABLES, "average"]):
+            p_ = point[j] if j < len(VARIABLES) else point.mean()
+            print(f"CRPS {a}/A {name}: {p_:.3f} "
+                  f"[{lo[j]:.3f}, {hi[j]:.3f}]")
+        print(f"CRPS {a}/A average, one seed: {min(one_seed):.4f} to "
+              f"{max(one_seed):.4f}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--part", type=int, nargs=2, metavar=("I", "N"))
@@ -174,7 +300,16 @@ def main() -> None:
     p.add_argument("--out")
     p.add_argument("--summary", nargs="+")
     p.add_argument("--optimum", action="store_true")
+    p.add_argument("--forecast", nargs=2, metavar=("PRIOR", "SEED_INDEX"))
+    p.add_argument("--forecast-summary", nargs="+")
     a = p.parse_args()
+    if a.forecast:
+        out = forecast(a.forecast[0], int(a.forecast[1]))
+        with open(a.out, "w") as f:
+            json.dump(out, f)
+        return None
+    if a.forecast_summary:
+        return forecast_summary(a.forecast_summary)
     if a.optimum:
         return optimum()
     if a.summary:
