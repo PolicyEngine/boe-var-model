@@ -276,12 +276,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
       - run: |
-          git fetch -q --depth 1 origin vahid/full-quarters
-          git show FETCH_HEAD:data/boe_var_data.csv > new.csv
           I=${{ matrix.i }}
-          uv run python -W ignore tmpjobs/conv.py 1500 $((I*16+1)) 16 > conv-$I.txt
-          uv run python -W ignore tmpjobs/conv.py 100000 $((I*4+1)) 4 >> conv-$I.txt
-          uv run python -W ignore tmpjobs/conv.py 100000 $((I*4+1)) 4 new.csv > convnew-$I.txt
           uv run python -W ignore tmpjobs/fc.py $((I*4))
           uv run python scripts/scan_test_seeds.py --offsets $((I*12+1)) 12 --out scan-$I.json
       - uses: actions/upload-artifact@v4
