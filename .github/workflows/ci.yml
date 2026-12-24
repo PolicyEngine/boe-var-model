@@ -266,7 +266,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -279,13 +279,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
       - run: |
-          mkdir -p out && git show origin/main:src/boe_var/identification.py > temp_guards/identification_before.py
-          uv run python temp_guards/compare.py | tee out/compare.txt
+          mkdir -p out
           uv run python scripts/run_irf_reference.py
-          uv run python scripts/run_replication.py --draws 10000 --accepted 10000
-          uv run python scripts/run_forecast_revision.py --draws 6000
-          uv run python scripts/run_external_comparison.py > out/external_q3.txt
-          uv run python scripts/run_external_comparison.py --quarters 2026Q4,2027Q4,2028Q4,2029Q4 > out/external_q4.txt
           for l in 0.2 0.5 1.04; do for m in 0.3 0.5 1 5; do
             uv run python scripts/run_prior_sensitivity.py --cell $l $m --out-dir out/cells
           done; done

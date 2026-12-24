@@ -56,6 +56,14 @@ with that code broken, and another checks the other scripts' source
 (`tests/test_identification.py`). Archived forecast rounds were made with the old weights and are
 left as they were. Older entries below quote the old weights.
 
+**Limits of the weight (added after the review of #50).** Leaving out the lag
+coefficients is exact only while every zero restriction is on the impact
+matrix. The code now refuses any other kind. It also drops, and counts, a
+draw whose Sigma has a condition number over 100,000, where the weight would
+be finite but wrong. No published draw comes near that: the largest is under
+10,000, and the accepted draws and their weights are bit-identical in every
+published recipe.
+
 ## 25 November 2026 (Fable 5.2 validity round; issue #11)
 
 ### Impulse responses against the paper's Figures 2–3: measured, and one open decision

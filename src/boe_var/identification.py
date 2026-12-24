@@ -456,7 +456,8 @@ def _batch_jacobian(f, A0: np.ndarray, h: float = 1e-6) -> np.ndarray:
 
 # The weight's log det(G' G) squares the condition number of G, and a badly
 # conditioned Sigma gives a finite but wrong value before it gives an error.
-# Posterior draws on the project's data stay below about 7.4e3.
+# In every published recipe the largest value over all posterior draws is below
+# 1e4 (24 December 2026).
 MAX_SIGMA_CONDITION = 1e5
 
 
@@ -507,10 +508,10 @@ def log_importance_weight(draw_or_coefs, Q: np.ndarray) -> float:
     lag columns back, and this function would be wrong. It therefore raises
     NotImplementedError for any restriction that is not an impact zero.
 
-    Accuracy. log det(G' G) works with the square of G's condition number. That is
-    harmless for posterior draws but not for a nearly singular Sigma, so a
-    Sigma with a condition number over MAX_SIGMA_CONDITION raises LinAlgError
-    and identify() drops and counts the draw.
+    Accuracy. log det(G' G) works with the square of G's condition number.
+    That is harmless for posterior draws but not for a nearly singular Sigma,
+    so a Sigma with a condition number over MAX_SIGMA_CONDITION raises
+    LinAlgError, and identify() drops and counts the draw.
     """
     Sigma = np.asarray(draw_or_coefs[1] if isinstance(draw_or_coefs, tuple)
                        else draw_or_coefs.Sigma, dtype=float)
