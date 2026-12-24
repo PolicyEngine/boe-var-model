@@ -83,13 +83,13 @@ published figures, and which closer published series exist.
   profile; its contribution is mainly to trend growth.
 - **World CPI proxy (`world_cpi`)**: same era trade weights applied to US CPI
   (SA, `CPALTT01USQ661S`), EA19 HICP (`CP0000EZ19M086NEST`, monthly NSA,
-  averaged to quarterly, backcast before 1997 using German CPI
-  `DEUCPIALLMINMEI`), Japan CPI (`CPALTT01JPQ661S`, quarterly SA; the OECD
+  averaged to quarterly, backcast by month before December 1996 using German
+  CPI `DEUCPIALLMINMEI`), Japan CPI (`CPALTT01JPQ661S`, quarterly SA; the OECD
   series ends 2021Q2, after which it is extended with constant within-year
   quarterly growth implied by World Bank annual average inflation
   `FPCPITOTLZGJPN` — an approximation with a flat within-year profile) and
   China CPI (`CHNCPIALLMINMEI`, monthly, starts 1993M1; China drops out of
-  the CPI aggregate, weights renormalised, before 1993Q2). The EA/DE legs
+  the CPI aggregate, weights renormalised, before 1993Q2 and from 2025Q2). The EA/DE legs
   are not seasonally adjusted at source, and their seasonal pattern is not
   mild: quarterly log growth of the aggregate had seasonal means of about
   -0.2/+0.4/-0.3/0.0 points, the Q2 effect rose from about +0.1 (1993-2004)
@@ -104,6 +104,21 @@ published figures, and which closer published series exist.
   the rolling evaluations see a little look-ahead in this series. Adjusting
   the EA and German legs at source (SA HICP) would replace this at the next
   data refresh.
+- **Full quarters only**: a monthly series gives a quarterly value only when
+  all three months exist (`full_quarters`). A part quarter at either end is
+  dropped; one inside the sample stays missing, so growth is never taken
+  across a gap as if it were one quarter. This applies to the UK CPI and
+  energy series too, where it changes nothing. In world CPI it matters in
+  three places:
+  - *Euro area, 1996Q4.* HICP starts in December 1996. October and November
+    1996 are that value taken back at German monthly growth.
+  - ***United States, October 2025: interpolated, never published.***
+    `CPIAUCSL` is blank for that month. We use 324.654, the log midpoint of
+    September (324.245) and November (325.063). It is the only invented
+    monthly value in the dataset, it is named in `US_CPI_UNPUBLISHED`, and
+    no other gap is filled.
+  - *China, 2025Q2.* Only April is published, so China leaves from 2025Q2,
+    not 2025Q3.
 - **Aggregation method**: the aggregate index is built as exp(cumulative sum
   of weight-averaged quarterly log growth rates), i.e. a Divisia-style chain
   index with era-varying weights renormalised each quarter over available
@@ -117,10 +132,22 @@ published figures, and which closer published series exist.
   over 2000–2010 (China) and the new world CPI slightly slower (Japanese
   deflation, low Chinese inflation).
 - Sample restricted to 1990Q1–2026Q2 then rows with any NaN dropped; the
-  binding start is 1992Q1 (start of FRED `POILBREUSDQ`). The script asserts the
-  1992Q1–2025Q1 estimation window is complete.
+  binding start is 1992Q1 (start of FRED `POILBREUSDQ`). The script asserts that
+  every quarter from 1992Q1 to 2026Q2 is complete.
 
-## Vintage of the current build (2026Q2 data edge, built 6 Nov 2026)
+## Vintage of the current build (2026Q2 data edge, rebuilt 24 Dec 2026)
+
+The rebuild of 24 December 2026 used the cached raw files of 6 November, with
+no download. The code before the change, run on those files, reproduces the
+dataset before the change to 0.000001. So the rule is the only thing that
+moved. Only `world_cpi` changes: quarterly growth moves by 0.13 points in
+1997Q1, 0.11 in 2025Q2, and 0.03 or less elsewhere. Every level moves, by at most
+0.15 points, because the series is a cumulated index and its seasonal filter
+spreads a change over several years.
+
+**The dataset before the change is kept** in `data/vintages/2026-11-17/`.
+`data/vintages/world_cpi_rule_comparison.csv` lists all 138 quarters under
+both versions of the rule that were considered (`docs/decisions.md`).
 
 Downloaded 2026-11-06 by `scripts/download_data.py`. Release dates are those
 printed in each ONS CSV header; BoE and FRED give no release stamp, so the
@@ -150,7 +177,7 @@ level 2.8 to 4.3 log points higher over 1992Q1-2026Q1) and `world_gdp`
 moved through FRED revisions (largest growth change 0.14 log points). All
 other columns move by at most 0.003 log points in growth. As before, Japan
 drops out of world CPI after 2025Q4 (annual WB inflation ends in 2025) and
-China drops out of world CPI after 2025Q2; weights are renormalised.
+China drops out of world CPI after 2025Q1; weights are renormalised.
 
 ## External records (19 Nov 2026)
 

@@ -4,6 +4,57 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
+## 24 December 2026 (Opus 5.6; full quarters in world CPI, issue #41)
+
+### Average monthly data over full quarters only (proposed; Vahid decides)
+
+**The problem.** World CPI treated three part quarters as whole ones: 1996Q4
+for the euro area (December alone), 2025Q4 for the United States (October was
+never published) and 2025Q2 for China (April alone).
+
+**Two versions of the rule were built** from the same cached raw files. Change
+in quarterly world CPI growth, seasonally adjusted, in points:
+
+| | 1997Q1 | 2025Q2 | 2025Q4 | 2026Q1 | Quarters moving over 0.01 |
+|---|---|---|---|---|---|
+| Quarterly splice, as issue #41 was written | +0.415 | +0.100 | −0.112 | −0.109 | 48 |
+| **Monthly splice (adopted here)** | +0.131 | +0.111 | −0.015 | +0.026 | 10 |
+
+- *Quarterly splice.* Drop every part quarter. German CPI then supplies all of
+  the euro area's growth into 1997Q1, and the United States leaves world CPI
+  for two quarters.
+- *Monthly splice.* German monthly growth fills October and November 1996 only.
+  October 2025 in the US series is interpolated. China leaves in 2025Q2, when
+  its months run out.
+
+**Why the monthly splice.** The reason is method, not results: it replaces only
+the missing months. The quarterly splice brings in a German rise into 1997Q1 (0.93%
+over December) that euro-area prices did not have (0.49%), and it drops a
+country with 25% of the weight because one month is missing. The choice was
+made before any artefact was regenerated on either version.
+
+**The interpolated value.** US CPI for October 2025 is set to 324.654, the log
+midpoint of September and November. The true value was never published, so
+nobody can check it. An error of 0.1% in that month would move the 2025Q4
+average by 0.03%, and world CPI growth by about 0.008 points.
+
+**What it changes.** No forecast figure moves by more than simulation noise. The
+published recipes were run on both datasets with 256 seeds
+(`results/data_vintage_comparison.md`). The mean change is 0.01pp or less for
+every CPI, GDP, Bank Rate and unemployment median and under 0.02pp for every
+68% band edge. Six of 163 numbers are clear of noise, and all six are small:
+the largest is world demand's share of UK GDP variance, up 0.24 points, a third of the
+noise in one run. The single published run moves more than that (731 accepted draws become
+652; the global share of UK CPI goes from 49.9% to 52.2%), because a new
+dataset gives a new set of accepted draws. On the published specification no
+forecast changes side of its 68% or 90% band. No verdict in
+`results/evaluation.json` changes. In the prior grid, 4 of 84
+tags change; each cell is one seed, so that may be noise.
+
+**Left out.** Dropping October 2025 without filling it (the quarterly splice);
+Germany's own index in place of HICP before 1997, which stays a stand-in for
+the area either way.
+
 ## 24 December 2026 (Opus 5.6; importance weights)
 
 ### Count the valid relabellings in the importance weights (corrected)

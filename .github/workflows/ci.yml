@@ -258,25 +258,3 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
-
-  # TEMPORARY, removed before this pull request is final.
-  temp-noise:
-    name: TEMP noise (seeds from ${{ matrix.first }})
-    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/full-quarters'
-    strategy:
-      fail-fast: false
-      matrix:
-        first: [0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240]
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: uv run python -W ignore scripts/compare_data_vintages.py --seeds ${{ matrix.first }} 16 --out part-${{ matrix.first }}.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: noise-${{ matrix.first }}
-          path: part-*.json

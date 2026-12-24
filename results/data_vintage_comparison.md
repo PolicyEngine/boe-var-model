@@ -6,6 +6,8 @@ Old: `data/vintages/2026-11-17/boe_var_data.csv`. New: `data/boe_var_data.csv`. 
 
 Means over 256 seeds, the same seeds on both datasets. The standard error is that of the change in the mean. "One run" is the standard deviation across seeds, the noise in any single published number. A change is marked "yes" when it is over three standard errors. That says the data moved the number, not that the move is large.
 
+6 of 163 numbers are clear of noise. The largest of those changes is 0.36 of one run's noise.
+
 ## Sampler
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
@@ -20,9 +22,21 @@ Means over 256 seeds, the same seeds on both datasets. The standard error is tha
 | UK GDP: global | 36.85 | 36.96 | +0.11 | 0.07 | 0.87 | no |
 | UK GDP: domestic | 39.30 | 39.14 | -0.16 | 0.08 | 1.00 | no |
 | UK GDP: unidentified | 23.85 | 23.91 | +0.06 | 0.08 | 1.06 | no |
+| UK GDP: World demand | 17.06 | 17.31 | +0.24 | 0.06 | 0.72 | yes |
+| UK GDP: World supply | 8.10 | 8.04 | -0.06 | 0.03 | 0.48 | no |
+| UK GDP: World energy | 11.69 | 11.61 | -0.08 | 0.05 | 0.63 | no |
+| UK GDP: UK demand | 11.73 | 11.68 | -0.05 | 0.06 | 0.78 | no |
+| UK GDP: UK supply | 17.34 | 17.29 | -0.05 | 0.07 | 0.94 | no |
+| UK GDP: UK monetary policy | 10.23 | 10.17 | -0.06 | 0.05 | 0.76 | no |
 | UK CPI: global | 51.52 | 51.48 | -0.05 | 0.07 | 1.11 | no |
 | UK CPI: domestic | 25.76 | 25.81 | +0.05 | 0.05 | 0.70 | no |
 | UK CPI: unidentified | 22.72 | 22.72 | -0.00 | 0.08 | 1.12 | no |
+| UK CPI: World demand | 25.69 | 25.71 | +0.02 | 0.07 | 1.03 | no |
+| UK CPI: World supply | 8.04 | 7.98 | -0.05 | 0.03 | 0.41 | no |
+| UK CPI: World energy | 17.80 | 17.78 | -0.01 | 0.07 | 0.95 | no |
+| UK CPI: UK demand | 7.50 | 7.44 | -0.06 | 0.04 | 0.51 | no |
+| UK CPI: UK supply | 10.88 | 11.01 | +0.14 | 0.04 | 0.58 | yes |
+| UK CPI: UK monetary policy | 7.38 | 7.36 | -0.03 | 0.04 | 0.53 | no |
 
 ## Median responses (%, Bank Rate in bp)
 
@@ -109,7 +123,7 @@ Means over 256 seeds, the same seeds on both datasets. The standard error is tha
 | Paper median inside the 90% set (%) | 93.47 | 93.36 | -0.11 | 0.06 | 0.84 | no |
 | Panels inside 90% throughout, of 48 | 40.09 | 39.96 | -0.13 | 0.08 | 0.99 | no |
 
-## Forecast (year on year, %; Bank Rate level, %)
+## Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
 |---|---|---|---|---|---|---|
@@ -117,38 +131,67 @@ Means over 256 seeds, the same seeds on both datasets. The standard error is tha
 | CPI 2026Q3, median | 2.94 | 2.94 | -0.00 | 0.00 | 0.02 | no |
 | GDP 2026Q3, median | 1.59 | 1.58 | -0.00 | 0.00 | 0.02 | no |
 | Bank Rate 2026Q3, median | 3.84 | 3.84 | +0.00 | 0.00 | 0.02 | no |
+| Unemployment 2026Q3, median | 4.87 | 4.87 | +0.00 | 0.00 | 0.00 | no |
 | CPI 2026Q3, 68% low | 2.48 | 2.47 | -0.00 | 0.00 | 0.03 | no |
 | CPI 2026Q3, 68% high | 3.41 | 3.41 | -0.00 | 0.00 | 0.03 | no |
+| GDP 2026Q3, 68% low | 1.04 | 1.04 | -0.00 | 0.00 | 0.03 | no |
+| GDP 2026Q3, 68% high | 2.14 | 2.14 | -0.00 | 0.00 | 0.03 | no |
 | CPI 2026Q4, median | 3.47 | 3.47 | +0.00 | 0.00 | 0.03 | no |
 | GDP 2026Q4, median | 1.89 | 1.89 | -0.00 | 0.00 | 0.04 | no |
 | Bank Rate 2026Q4, median | 3.89 | 3.90 | +0.00 | 0.00 | 0.03 | no |
+| Unemployment 2026Q4, median | 4.84 | 4.84 | +0.00 | 0.00 | 0.00 | no |
 | CPI 2026Q4, 68% low | 2.71 | 2.71 | -0.00 | 0.00 | 0.04 | no |
 | CPI 2026Q4, 68% high | 4.24 | 4.24 | -0.00 | 0.00 | 0.04 | no |
+| GDP 2026Q4, 68% low | 1.08 | 1.08 | -0.01 | 0.00 | 0.05 | no |
+| GDP 2026Q4, 68% high | 2.70 | 2.70 | -0.00 | 0.00 | 0.05 | no |
 | CPI 2027Q3, median | 3.37 | 3.37 | -0.00 | 0.01 | 0.06 | no |
 | GDP 2027Q3, median | 1.16 | 1.16 | +0.00 | 0.00 | 0.06 | no |
 | Bank Rate 2027Q3, median | 3.92 | 3.92 | +0.00 | 0.00 | 0.05 | no |
+| Unemployment 2027Q3, median | 4.84 | 4.84 | +0.00 | 0.00 | 0.01 | no |
 | CPI 2027Q3, 68% low | 2.02 | 2.03 | +0.00 | 0.01 | 0.08 | no |
 | CPI 2027Q3, 68% high | 4.75 | 4.76 | +0.01 | 0.01 | 0.08 | no |
+| GDP 2027Q3, 68% low | -0.04 | -0.05 | -0.00 | 0.01 | 0.07 | no |
+| GDP 2027Q3, 68% high | 2.38 | 2.38 | +0.00 | 0.01 | 0.07 | no |
 | CPI 2027Q4, median | 3.23 | 3.23 | +0.00 | 0.01 | 0.07 | no |
 | GDP 2027Q4, median | 1.15 | 1.15 | -0.00 | 0.00 | 0.06 | no |
 | Bank Rate 2027Q4, median | 3.91 | 3.91 | +0.01 | 0.00 | 0.06 | no |
+| Unemployment 2027Q4, median | 4.86 | 4.86 | +0.00 | 0.00 | 0.01 | no |
 | CPI 2027Q4, 68% low | 1.85 | 1.85 | +0.00 | 0.01 | 0.08 | no |
 | CPI 2027Q4, 68% high | 4.64 | 4.64 | +0.00 | 0.01 | 0.08 | no |
+| GDP 2027Q4, 68% low | -0.08 | -0.08 | -0.00 | 0.01 | 0.07 | no |
+| GDP 2027Q4, 68% high | 2.39 | 2.38 | -0.01 | 0.01 | 0.07 | no |
 | CPI 2028Q3, median | 3.08 | 3.08 | +0.01 | 0.01 | 0.08 | no |
 | GDP 2028Q3, median | 1.23 | 1.23 | +0.00 | 0.01 | 0.06 | no |
 | Bank Rate 2028Q3, median | 3.89 | 3.89 | +0.00 | 0.01 | 0.08 | no |
+| Unemployment 2028Q3, median | 4.89 | 4.89 | +0.00 | 0.00 | 0.02 | no |
 | CPI 2028Q3, 68% low | 1.66 | 1.67 | +0.01 | 0.01 | 0.08 | no |
 | CPI 2028Q3, 68% high | 4.53 | 4.53 | -0.00 | 0.01 | 0.09 | no |
+| GDP 2028Q3, 68% low | -0.05 | -0.05 | -0.00 | 0.01 | 0.08 | no |
+| GDP 2028Q3, 68% high | 2.53 | 2.53 | +0.00 | 0.01 | 0.08 | no |
 | CPI 2028Q4, median | 3.07 | 3.08 | +0.01 | 0.01 | 0.08 | no |
 | GDP 2028Q4, median | 1.26 | 1.26 | +0.00 | 0.00 | 0.06 | no |
 | Bank Rate 2028Q4, median | 3.88 | 3.89 | +0.00 | 0.01 | 0.08 | no |
+| Unemployment 2028Q4, median | 4.89 | 4.89 | +0.00 | 0.00 | 0.02 | no |
 | CPI 2028Q4, 68% low | 1.65 | 1.66 | +0.01 | 0.01 | 0.08 | no |
 | CPI 2028Q4, 68% high | 4.53 | 4.53 | +0.00 | 0.01 | 0.10 | no |
+| GDP 2028Q4, 68% low | -0.05 | -0.04 | +0.00 | 0.01 | 0.07 | no |
+| GDP 2028Q4, 68% high | 2.57 | 2.58 | +0.00 | 0.01 | 0.08 | no |
 | CPI 2029Q3, median | 3.08 | 3.08 | +0.01 | 0.01 | 0.08 | no |
 | GDP 2029Q3, median | 1.32 | 1.33 | +0.00 | 0.01 | 0.06 | no |
 | Bank Rate 2029Q3, median | 3.89 | 3.89 | +0.00 | 0.01 | 0.10 | no |
+| Unemployment 2029Q3, median | 4.91 | 4.91 | -0.00 | 0.00 | 0.03 | no |
 | CPI 2029Q3, 68% low | 1.63 | 1.64 | +0.01 | 0.01 | 0.09 | no |
 | CPI 2029Q3, 68% high | 4.55 | 4.57 | +0.02 | 0.01 | 0.10 | no |
+| GDP 2029Q3, 68% low | -0.02 | -0.02 | +0.00 | 0.01 | 0.08 | no |
+| GDP 2029Q3, 68% high | 2.68 | 2.68 | +0.01 | 0.01 | 0.08 | no |
+| CPI 2029Q4, median | 3.08 | 3.09 | +0.01 | 0.01 | 0.08 | no |
+| GDP 2029Q4, median | 1.35 | 1.34 | -0.00 | 0.01 | 0.06 | no |
+| Bank Rate 2029Q4, median | 3.89 | 3.90 | +0.00 | 0.01 | 0.11 | no |
+| Unemployment 2029Q4, median | 4.91 | 4.91 | -0.00 | 0.00 | 0.03 | no |
+| CPI 2029Q4, 68% low | 1.63 | 1.63 | +0.01 | 0.01 | 0.09 | no |
+| CPI 2029Q4, 68% high | 4.56 | 4.58 | +0.01 | 0.01 | 0.10 | no |
+| GDP 2029Q4, 68% low | -0.01 | -0.01 | +0.00 | 0.01 | 0.08 | no |
+| GDP 2029Q4, 68% high | 2.71 | 2.72 | +0.00 | 0.01 | 0.08 | no |
 
 ## Band coverage (%) (32 seeds)
 

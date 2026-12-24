@@ -26,8 +26,8 @@ sample: 431 accepted draws, ESS 181.0. Simple four-quarter rates.
 - **What changed from the run below:** the `world_cpi` column. The accepted
   draws differ, so the table moves by up to 0.14pp (GDP 2029Q3) on medians.
   That is simulation noise. Over 256 seeds on both datasets the mean change
-  is 0.01pp or less for every CPI, GDP and Bank Rate figure tested, and none
-  is clear of noise (`results/data_vintage_comparison.md`).
+  is 0.01pp or less for every CPI, GDP, Bank Rate and unemployment median and
+  under 0.02pp for every 68% band edge. None is clear of noise (`results/data_vintage_comparison.md`).
 - **Noise in any one run:** the standard deviation across seeds is about
   0.02pp in 2026Q3 and 0.06 to 0.08pp from 2027 for the CPI and GDP medians,
   and up to 0.10pp for the 68% edges.

@@ -5,9 +5,9 @@ posterior draws, 652 accepted, ESS 267.8; data to 2026Q2, estimation
 1992Q1–2025Q1; world CPI seasonally adjusted, see `data/README.md`).
 The numbers were updated on 24 December 2026, when the importance weights
 were corrected, and again the same day when world CPI was rebuilt on full
-quarters (`docs/decisions.md`). No verdict below changed. The world CPI
-rebuild moved nothing here by more than one run's simulation noise allows
-(`results/data_vintage_comparison.md`).
+quarters (`docs/decisions.md`). No verdict below changed. The figures
+moved because the accepted draws differ. Averaged over 256 seeds, no variance
+share here moves by more than 0.25 points (`results/data_vintage_comparison.md`).
 
 Comparison is qualitative: the paper publishes figures, not tables, so
 paper values below are approximate read-offs from its Figures 2–6

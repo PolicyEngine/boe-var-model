@@ -63,6 +63,72 @@
   },
   {
    "section": "Variance shares at one year (%)",
+   "name": "UK GDP: World demand",
+   "seeds": 256,
+   "old": 17.0625,
+   "new": 17.30645,
+   "change": 0.24395,
+   "se": 0.05583,
+   "one_run_sd": 0.72038,
+   "clear_of_noise": true
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK GDP: World supply",
+   "seeds": 256,
+   "old": 8.09508,
+   "new": 8.03967,
+   "change": -0.05542,
+   "se": 0.03378,
+   "one_run_sd": 0.48435,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK GDP: World energy",
+   "seeds": 256,
+   "old": 11.6923,
+   "new": 11.61072,
+   "change": -0.08158,
+   "se": 0.04629,
+   "one_run_sd": 0.62589,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK GDP: UK demand",
+   "seeds": 256,
+   "old": 11.73416,
+   "new": 11.67981,
+   "change": -0.05435,
+   "se": 0.05773,
+   "one_run_sd": 0.77816,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK GDP: UK supply",
+   "seeds": 256,
+   "old": 17.33656,
+   "new": 17.29035,
+   "change": -0.04621,
+   "se": 0.07064,
+   "one_run_sd": 0.94262,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK GDP: UK monetary policy",
+   "seeds": 256,
+   "old": 10.23032,
+   "new": 10.16591,
+   "change": -0.06441,
+   "se": 0.05272,
+   "one_run_sd": 0.76394,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
    "name": "UK CPI: global",
    "seeds": 256,
    "old": 51.523,
@@ -92,6 +158,72 @@
    "change": -0.00166,
    "se": 0.07696,
    "one_run_sd": 1.12313,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK CPI: World demand",
+   "seeds": 256,
+   "old": 25.69071,
+   "new": 25.71132,
+   "change": 0.02061,
+   "se": 0.06546,
+   "one_run_sd": 1.03306,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK CPI: World supply",
+   "seeds": 256,
+   "old": 8.03546,
+   "new": 7.9807,
+   "change": -0.05476,
+   "se": 0.02927,
+   "one_run_sd": 0.40507,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK CPI: World energy",
+   "seeds": 256,
+   "old": 17.79683,
+   "new": 17.78494,
+   "change": -0.01189,
+   "se": 0.07004,
+   "one_run_sd": 0.94921,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK CPI: UK demand",
+   "seeds": 256,
+   "old": 7.50368,
+   "new": 7.44204,
+   "change": -0.06165,
+   "se": 0.03644,
+   "one_run_sd": 0.50941,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK CPI: UK supply",
+   "seeds": 256,
+   "old": 10.87535,
+   "new": 11.01046,
+   "change": 0.13511,
+   "se": 0.0436,
+   "one_run_sd": 0.57813,
+   "clear_of_noise": true
+  },
+  {
+   "section": "Variance shares at one year (%)",
+   "name": "UK CPI: UK monetary policy",
+   "seeds": 256,
+   "old": 7.3813,
+   "new": 7.35553,
+   "change": -0.02578,
+   "se": 0.0352,
+   "one_run_sd": 0.53473,
    "clear_of_noise": false
   },
   {
@@ -188,7 +320,7 @@
    "seeds": 256,
    "old": 13.36592,
    "new": 13.40367,
-   "change": 0.03774,
+   "change": 0.03775,
    "se": 0.03611,
    "one_run_sd": 0.51435,
    "clear_of_noise": false
@@ -920,18 +1052,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Effective sample size, forecast run",
    "seeds": 256,
    "old": 171.68123,
    "new": 171.10986,
-   "change": -0.57137,
+   "change": -0.57136,
    "se": 1.00223,
    "one_run_sd": 15.81571,
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2026Q3, median",
    "seeds": 256,
    "old": 2.94248,
@@ -942,7 +1074,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "GDP 2026Q3, median",
    "seeds": 256,
    "old": 1.58761,
@@ -953,7 +1085,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Bank Rate 2026Q3, median",
    "seeds": 256,
    "old": 3.84204,
@@ -964,7 +1096,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2026Q3, median",
+   "seeds": 256,
+   "old": 4.8714,
+   "new": 4.87158,
+   "change": 0.00018,
+   "se": 9e-05,
+   "one_run_sd": 0.00119,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2026Q3, 68% low",
    "seeds": 256,
    "old": 2.47523,
@@ -975,7 +1118,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2026Q3, 68% high",
    "seeds": 256,
    "old": 3.41116,
@@ -986,7 +1129,29 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2026Q3, 68% low",
+   "seeds": 256,
+   "old": 1.04276,
+   "new": 1.04219,
+   "change": -0.00057,
+   "se": 0.00221,
+   "one_run_sd": 0.02952,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2026Q3, 68% high",
+   "seeds": 256,
+   "old": 2.13705,
+   "new": 2.13507,
+   "change": -0.00198,
+   "se": 0.00252,
+   "one_run_sd": 0.02954,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2026Q4, median",
    "seeds": 256,
    "old": 3.46952,
@@ -997,7 +1162,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "GDP 2026Q4, median",
    "seeds": 256,
    "old": 1.88894,
@@ -1008,7 +1173,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Bank Rate 2026Q4, median",
    "seeds": 256,
    "old": 3.89244,
@@ -1019,7 +1184,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2026Q4, median",
+   "seeds": 256,
+   "old": 4.84146,
+   "new": 4.84171,
+   "change": 0.00025,
+   "se": 0.00021,
+   "one_run_sd": 0.00288,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2026Q4, 68% low",
    "seeds": 256,
    "old": 2.71015,
@@ -1030,7 +1206,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2026Q4, 68% high",
    "seeds": 256,
    "old": 4.24169,
@@ -1041,7 +1217,29 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2026Q4, 68% low",
+   "seeds": 256,
+   "old": 1.08343,
+   "new": 1.07697,
+   "change": -0.00645,
+   "se": 0.00356,
+   "one_run_sd": 0.04567,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2026Q4, 68% high",
+   "seeds": 256,
+   "old": 2.70147,
+   "new": 2.70124,
+   "change": -0.00023,
+   "se": 0.00375,
+   "one_run_sd": 0.0473,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2027Q3, median",
    "seeds": 256,
    "old": 3.37287,
@@ -1052,7 +1250,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "GDP 2027Q3, median",
    "seeds": 256,
    "old": 1.15863,
@@ -1063,7 +1261,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Bank Rate 2027Q3, median",
    "seeds": 256,
    "old": 3.91656,
@@ -1074,7 +1272,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2027Q3, median",
+   "seeds": 256,
+   "old": 4.84224,
+   "new": 4.84274,
+   "change": 0.0005,
+   "se": 0.00074,
+   "one_run_sd": 0.0102,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2027Q3, 68% low",
    "seeds": 256,
    "old": 2.02364,
@@ -1085,7 +1294,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2027Q3, 68% high",
    "seeds": 256,
    "old": 4.74821,
@@ -1096,7 +1305,29 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2027Q3, 68% low",
+   "seeds": 256,
+   "old": -0.04134,
+   "new": -0.04622,
+   "change": -0.00488,
+   "se": 0.00533,
+   "one_run_sd": 0.07143,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2027Q3, 68% high",
+   "seeds": 256,
+   "old": 2.37864,
+   "new": 2.38037,
+   "change": 0.00173,
+   "se": 0.00547,
+   "one_run_sd": 0.06978,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2027Q4, median",
    "seeds": 256,
    "old": 3.22805,
@@ -1107,7 +1338,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "GDP 2027Q4, median",
    "seeds": 256,
    "old": 1.149,
@@ -1118,7 +1349,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Bank Rate 2027Q4, median",
    "seeds": 256,
    "old": 3.90718,
@@ -1129,7 +1360,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2027Q4, median",
+   "seeds": 256,
+   "old": 4.85503,
+   "new": 4.85564,
+   "change": 0.0006,
+   "se": 0.00092,
+   "one_run_sd": 0.01269,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2027Q4, 68% low",
    "seeds": 256,
    "old": 1.8464,
@@ -1140,7 +1382,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2027Q4, 68% high",
    "seeds": 256,
    "old": 4.64104,
@@ -1151,7 +1393,29 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2027Q4, 68% low",
+   "seeds": 256,
+   "old": -0.07622,
+   "new": -0.07937,
+   "change": -0.00315,
+   "se": 0.00535,
+   "one_run_sd": 0.07414,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2027Q4, 68% high",
+   "seeds": 256,
+   "old": 2.38901,
+   "new": 2.38245,
+   "change": -0.00656,
+   "se": 0.00621,
+   "one_run_sd": 0.06998,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2028Q3, median",
    "seeds": 256,
    "old": 3.07958,
@@ -1162,7 +1426,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "GDP 2028Q3, median",
    "seeds": 256,
    "old": 1.23201,
@@ -1173,7 +1437,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Bank Rate 2028Q3, median",
    "seeds": 256,
    "old": 3.88599,
@@ -1184,7 +1448,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2028Q3, median",
+   "seeds": 256,
+   "old": 4.88629,
+   "new": 4.88654,
+   "change": 0.00025,
+   "se": 0.00143,
+   "one_run_sd": 0.01989,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2028Q3, 68% low",
    "seeds": 256,
    "old": 1.65988,
@@ -1195,7 +1470,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2028Q3, 68% high",
    "seeds": 256,
    "old": 4.52983,
@@ -1206,7 +1481,29 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2028Q3, 68% low",
+   "seeds": 256,
+   "old": -0.05379,
+   "new": -0.05497,
+   "change": -0.00118,
+   "se": 0.00622,
+   "one_run_sd": 0.07539,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2028Q3, 68% high",
+   "seeds": 256,
+   "old": 2.53314,
+   "new": 2.53421,
+   "change": 0.00107,
+   "se": 0.00618,
+   "one_run_sd": 0.07948,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2028Q4, median",
    "seeds": 256,
    "old": 3.07098,
@@ -1217,7 +1514,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "GDP 2028Q4, median",
    "seeds": 256,
    "old": 1.26112,
@@ -1228,7 +1525,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Bank Rate 2028Q4, median",
    "seeds": 256,
    "old": 3.88489,
@@ -1239,7 +1536,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2028Q4, median",
+   "seeds": 256,
+   "old": 4.89331,
+   "new": 4.89342,
+   "change": 0.00011,
+   "se": 0.00158,
+   "one_run_sd": 0.02192,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2028Q4, 68% low",
    "seeds": 256,
    "old": 1.65358,
@@ -1250,7 +1558,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2028Q4, 68% high",
    "seeds": 256,
    "old": 4.5282,
@@ -1261,7 +1569,29 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2028Q4, 68% low",
+   "seeds": 256,
+   "old": -0.04534,
+   "new": -0.04256,
+   "change": 0.00278,
+   "se": 0.00618,
+   "one_run_sd": 0.07188,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2028Q4, 68% high",
+   "seeds": 256,
+   "old": 2.57312,
+   "new": 2.57726,
+   "change": 0.00414,
+   "se": 0.006,
+   "one_run_sd": 0.07934,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2029Q3, median",
    "seeds": 256,
    "old": 3.07691,
@@ -1272,7 +1602,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "GDP 2029Q3, median",
    "seeds": 256,
    "old": 1.32348,
@@ -1283,7 +1613,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "Bank Rate 2029Q3, median",
    "seeds": 256,
    "old": 3.89272,
@@ -1294,7 +1624,18 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2029Q3, median",
+   "seeds": 256,
+   "old": 4.90635,
+   "new": 4.90594,
+   "change": -0.00041,
+   "se": 0.00198,
+   "one_run_sd": 0.02799,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2029Q3, 68% low",
    "seeds": 256,
    "old": 1.63106,
@@ -1305,7 +1646,7 @@
    "clear_of_noise": false
   },
   {
-   "section": "Forecast (year on year, %; Bank Rate level, %)",
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
    "name": "CPI 2029Q3, 68% high",
    "seeds": 256,
    "old": 4.5528,
@@ -1313,6 +1654,116 @@
    "change": 0.01557,
    "se": 0.00711,
    "one_run_sd": 0.09687,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2029Q3, 68% low",
+   "seeds": 256,
+   "old": -0.02257,
+   "new": -0.01761,
+   "change": 0.00496,
+   "se": 0.00648,
+   "one_run_sd": 0.08336,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2029Q3, 68% high",
+   "seeds": 256,
+   "old": 2.67697,
+   "new": 2.68276,
+   "change": 0.00579,
+   "se": 0.00647,
+   "one_run_sd": 0.07771,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "CPI 2029Q4, median",
+   "seeds": 256,
+   "old": 3.08091,
+   "new": 3.08984,
+   "change": 0.00893,
+   "se": 0.00604,
+   "one_run_sd": 0.07749,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2029Q4, median",
+   "seeds": 256,
+   "old": 1.34641,
+   "new": 1.34239,
+   "change": -0.00402,
+   "se": 0.00523,
+   "one_run_sd": 0.06217,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Bank Rate 2029Q4, median",
+   "seeds": 256,
+   "old": 3.89267,
+   "new": 3.89737,
+   "change": 0.00469,
+   "se": 0.00811,
+   "one_run_sd": 0.10555,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "Unemployment 2029Q4, median",
+   "seeds": 256,
+   "old": 4.90825,
+   "new": 4.90798,
+   "change": -0.00026,
+   "se": 0.00213,
+   "one_run_sd": 0.03,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "CPI 2029Q4, 68% low",
+   "seeds": 256,
+   "old": 1.62806,
+   "new": 1.63461,
+   "change": 0.00655,
+   "se": 0.00706,
+   "one_run_sd": 0.09282,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "CPI 2029Q4, 68% high",
+   "seeds": 256,
+   "old": 4.5617,
+   "new": 4.57576,
+   "change": 0.01407,
+   "se": 0.00734,
+   "one_run_sd": 0.10039,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2029Q4, 68% low",
+   "seeds": 256,
+   "old": -0.01256,
+   "new": -0.01104,
+   "change": 0.00153,
+   "se": 0.00604,
+   "one_run_sd": 0.07878,
+   "clear_of_noise": false
+  },
+  {
+   "section": "Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)",
+   "name": "GDP 2029Q4, 68% high",
+   "seeds": 256,
+   "old": 2.71445,
+   "new": 2.71606,
+   "change": 0.0016,
+   "se": 0.00608,
+   "one_run_sd": 0.07543,
    "clear_of_noise": false
   },
   {
