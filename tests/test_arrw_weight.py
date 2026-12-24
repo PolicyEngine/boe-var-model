@@ -234,3 +234,123 @@ cat(sprintf("%.12f %.6e\n", lvf, jump))
     assert log_ve_f_py == pytest.approx(lvf_r, abs=1e-8)
     # Documented discontinuity of the C++ g_fh under FD perturbation.
     assert jump_r > 1e3
+
+
+def _full_jacobian_log_weight(draw_or_coefs, Q: np.ndarray) -> float:
+    """The implementation used until 24 December 2026, unchanged: central
+    differences of the whole g.f map, n(n+m) columns one at a time. Kept as
+    the reference for the faster one."""
+    if isinstance(draw_or_coefs, tuple):
+        B_coef, Sigma = draw_or_coefs
+        B_coef = np.asarray(B_coef, dtype=float)
+    else:
+        Sigma = draw_or_coefs.Sigma
+        Pi = getattr(draw_or_coefs, "Pi", None)
+        B_coef = np.zeros((0, K)) if Pi is None else np.asarray(Pi, float).T
+    Sigma = np.asarray(Sigma, dtype=float)
+    n = Sigma.shape[0]
+    m = B_coef.shape[0]
+
+    L = np.linalg.cholesky(Sigma)
+    A0 = np.linalg.solve(L.T, Q)          # inv(chol') @ Q
+    Aplus = B_coef @ A0
+    x = np.concatenate(
+        [A0.reshape(-1, order="F"), Aplus.reshape(-1, order="F")]
+    )
+
+    n_zeros = ident._n_zero_restrictions()
+    d = x.size                            # n(n+m)
+    gf0 = _g_fh(x, n, m)
+    # Dimension consistency (Arias et al. 2018): each w_j is a unit vector
+    # (one redundant coordinate), so the image manifold has dimension
+    # mn + n(n+1)/2 + sum_j (dim(w_j) - 1) which must equal dim(x) - #zeros.
+    # D_N is therefore tall (gf0.size x (d - n_zeros)) with full column rank,
+    # exactly as in bsvarSIGNs.
+    assert gf0.size - n == d - n_zeros, (gf0.size, n, d, n_zeros)
+
+    Dz = _num_jacobian(lambda v: ident._zero_fn(v, n, m), x)
+    Dgf = _num_jacobian(lambda v: _g_fh(v, n, m), x)
+    Nz = ident._null_qr(Dz, d)
+    DN = Dgf @ Nz
+
+    # A rank-deficient D_N gives log det = -inf and hence an INFINITE weight,
+    # which would then make `lw - lw.max()` NaN for every draw and silently
+    # destroy the whole weighted posterior. slogdet signals this by returning
+    # 0/-inf/NaN with a RuntimeWarning rather than raising, so check
+    # explicitly; identify() drops such draws.
+    with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+        sign, logdet_A0 = np.linalg.slogdet(A0)
+        sign_N, ld = np.linalg.slogdet(DN.T @ DN)
+    log_ve_f = -(2 * n + m + 1) * logdet_A0   # log|det A0| (sign dropped)
+    log_ve_gf = 0.5 * ld
+    out = log_ve_f - log_ve_gf
+    if not (np.isfinite(logdet_A0) and np.isfinite(ld) and sign_N > 0
+            and np.isfinite(out)):
+        raise np.linalg.LinAlgError(
+            "degenerate volume element in the Arias et al. (2018) importance "
+            "weight (rank-deficient D_N or singular A0)"
+        )
+    return float(out)
+
+
+def _posterior(n_draws, seed=20260812):
+    import pandas as pd
+
+    from boe_var.bvar import BVAR
+    from boe_var.data import load_data
+
+    df = load_data().loc[pd.Period("1992Q1", "Q"):pd.Period("2025Q1", "Q")]
+    covid = pd.period_range("2020Q1", "2021Q2", freq="Q")
+    dummies = np.array([[float(q == c) for c in covid] for q in df.index])
+    return BVAR(df.to_numpy(float), lags=4, dummies=dummies).sample_posterior(
+        n_draws, seed=seed)
+
+
+def test_identify_is_unchanged_by_the_faster_weight(monkeypatch):
+    """Same posterior and random stream under both implementations: the same
+    draws are accepted, with bit-identical impact matrices, and the generator
+    ends in the same state. The weights agree to finite-difference rounding:
+    the old code also differenced the lag-coefficient columns, whose
+    contribution is now exact."""
+    posterior = _posterior(250)
+    rng_new, rng_old = (np.random.default_rng(5) for _ in range(2))
+    new = ident.identify(posterior, rng=rng_new)
+    monkeypatch.setattr(ident, "log_importance_weight",
+                        _full_jacobian_log_weight)
+    old = ident.identify(posterior, rng=rng_old)
+    assert len(new) == len(old) >= 10
+    assert all(a[0] is b[0] for a, b in zip(new, old))
+    for a, b in zip(new, old):
+        np.testing.assert_array_equal(a[1], b[1])
+    assert rng_new.bit_generator.state == rng_old.bit_generator.state
+    np.testing.assert_allclose([a[2] for a in new], [b[2] for b in old],
+                               rtol=1e-6)
+
+
+@pytest.mark.parametrize("m", [0, 3])
+def test_batched_map_is_the_unbatched_map(m):
+    """The stacked evaluation returns g.f and z of each matrix."""
+    rng = np.random.default_rng(2)
+    stack = []
+    for _ in range(3):
+        _, Sigma, Q = _random_case(rng)
+        stack.append(np.linalg.solve(np.linalg.cholesky(Sigma).T, Q))
+    A0 = np.stack(stack)
+    tail = np.zeros(m * K)
+    x = [np.concatenate([a.reshape(-1, order="F"), tail]) for a in stack]
+    np.testing.assert_allclose(
+        ident._sigma_w_batch(A0), [_g_fh(v, K, m)[m * K:] for v in x],
+        rtol=1e-9, atol=1e-11)
+    np.testing.assert_allclose(
+        ident._zero_batch(A0), [ident._zero_fn(v, K, m) for v in x],
+        atol=1e-11)
+
+
+def test_weight_does_not_depend_on_the_lag_coefficients():
+    """The full-Jacobian weight gives the same value for any coefficients."""
+    rng = np.random.default_rng(4)
+    B_coef, Sigma, Q = _random_case(rng, m=5)
+    full = [_full_jacobian_log_weight((b, Sigma), Q)
+            for b in (B_coef, 10 * B_coef, np.zeros((0, K)))]
+    assert full == pytest.approx([log_importance_weight((B_coef, Sigma), Q)]
+                                 * 3, abs=1e-5)
