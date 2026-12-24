@@ -211,8 +211,8 @@ Explicit deviations of this replication:
 6. **Fewer accepted draws.** 731 accepted identification draws (ESS 302)
    versus the paper's 10,000; credible bands are correspondingly noisier.
 7. **Column-permutation search** is implemented only within groups of
-   shocks sharing identical zero-restriction patterns (see Section 5),
-   which is a conservative reading of the Chan et al. (2025) trick.
+   shocks sharing identical zero-restriction patterns (see Section 5), the
+   only relabelling that preserves the zero restrictions.
 8. **Data vintages.** The paper uses the vintages available for the August
    2024 Monetary Policy Report; we use current vintages, so revised data
    will differ, particularly for recent quarters.

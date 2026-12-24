@@ -23,6 +23,16 @@ def mod():
 
 
 @pytest.fixture(scope="module")
+def rep(mod):
+    sys.path.insert(0, str(REPO / "scripts"))
+    try:
+        import report_prior_sensitivity as m
+    finally:
+        sys.path.pop(0)
+    return m
+
+
+@pytest.fixture(scope="module")
 def report():
     return json.loads((RESULTS / "prior_sensitivity.json").read_text())
 
@@ -71,26 +81,66 @@ def test_variance_shares_add_up_in_every_cell(report):
                     abs=1e-5)
 
 
-def test_tags_and_text_follow_from_the_cells(mod, report):
-    assert report["statements"] == mod.tag_statements(report["cells"])
-    assert report["response_signs"] == mod.tag_signs(report["cells"])
+def test_tags_and_text_follow_from_the_cells(rep, report):
+    assert rep.retag(report) == report
     assert (RESULTS / "prior_sensitivity.md").read_text(encoding="utf-8") \
-        == mod.markdown(report)
+        == rep.markdown(report)
     # every statement describes the published run
     assert all(s["true_in_published_cell"] for s in report["statements"])
 
 
-def test_one_contrary_cell_is_enough_to_change_the_tag(mod, report):
+def test_margins_agree_with_the_statements(mod, rep, report):
+    """A margin is positive exactly where its statement is true."""
+    cells = report["cells"]
+    for (text, test), s in zip(mod.STATEMENTS, report["statements"],
+                               strict=True):
+        assert s["statement"] == text
+        for k, m in s["margins"].items():
+            assert (m["margin"] > 0) == bool(test(cells[k])), (text, k)
+            assert m["se"] > 0
+
+
+def test_standard_errors_match_simulation(rep):
+    """The factors for a mean, a median and a 68% edge, against repeated
+    normal samples."""
+    import numpy as np
+
+    n, reps = 300, 4000
+    x = np.random.default_rng(0).standard_normal((reps, n))
+    got = {"mean": x.mean(axis=1), "median": np.median(x, axis=1),
+           "lo68": np.quantile(x, 0.16, axis=1),
+           "hi68": np.quantile(x, 0.84, axis=1)}
+    cell, stats = {"ess": n}, {"lo68": -1.0, "hi68": 1.0}
+    for stat, v in got.items():
+        assert rep._se(cell, stats, stat) == pytest.approx(v.std(), rel=0.05)
+
+
+@pytest.mark.parametrize("z, expected, close", [
+    ((3, 4, 5), "holds across the grid", 0),
+    ((3, 4, 1.9), "not resolved by the simulation", 1),
+    ((3, 4, -1.9), "not resolved by the simulation", 1),
+    ((3, 1, -2.1), "depends on the prior", 1),
+    ((-3, -4, 1), "not resolved by the simulation", 1),
+    ((1, -1, 0.5), "not resolved by the simulation", 3)])
+def test_tag_rule(rep, z, expected, close):
+    label, cells = rep.tag(dict(enumerate(z)))
+    assert (label, len(cells)) == (expected, close)
+
+
+def test_one_contrary_cell_changes_the_tag(rep, report):
     cells = copy.deepcopy(report["cells"])
-    text = mod.STATEMENTS[0][0]
-    for c in cells.values():
-        for h in (4, 8, 20):
-            c["irf"]["uk_monpol"]["uk_gdp"][f"h{h}"]["median"] = -0.1
-    assert mod.tag_statements(cells)[0]["tag"] == mod.HOLDS
-    cells["lam1.04_mu5"]["irf"]["uk_monpol"]["uk_gdp"]["h8"]["median"] = 0.1
-    row = mod.tag_statements(cells)[0]
-    assert row["statement"] == text and row["tag"] == mod.DEPENDS
+    assert rep.tag_statements(cells)[0]["tag"] == rep.HOLDS
+    s = cells["lam1.04_mu5"]["irf"]["uk_monpol"]["uk_gdp"]["h8"]
+    for k in s:
+        s[k] += 0.3
+    row = rep.tag_statements(cells)[0]
+    assert row["tag"] == rep.DEPENDS
     assert row["false_in"] == ["lam1.04_mu5"]
+    # the same reversal inside the noise settles nothing
+    for k in s:
+        s[k] -= s["median"] - 0.001 if k != "median" else 0
+    s["median"] = 0.001
+    assert rep.tag_statements(cells)[0]["tag"] == rep.UNRESOLVED
 
 
 def test_restricted_impact_signs_are_marked_as_imposed(report):
