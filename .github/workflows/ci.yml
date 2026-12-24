@@ -274,7 +274,7 @@ jobs:
       - run: uv sync
       - run: |
           mkdir out
-          for a in A B C; do uv run python scripts/run_prior_tightness_evidence.py --forecast $a ${{ matrix.part }} --out out/$a-${{ matrix.part }}.json; done
+          for a in A B C A+theta B+theta C+theta; do uv run python scripts/run_prior_tightness_evidence.py --forecast $a ${{ matrix.part }} --out out/$a-${{ matrix.part }}.json; done
           uv run python scripts/run_prior_tightness_evidence.py --part ${{ matrix.part }} 16 --out out/part-${{ matrix.part }}.json
       - uses: actions/upload-artifact@v4
         with:

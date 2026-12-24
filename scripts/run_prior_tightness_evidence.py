@@ -61,6 +61,8 @@ class GLPDecayBVAR(BVAR):
         return Y, X
 
 
+# the forecast scripts use no dummy-initial-observation prior (theta None); the
+# structural run sets theta 1. "+theta" gives the forecasts the structural prior.
 ARMS = {"A": (BVAR, 0.2), "B": (GLPDecayBVAR, 0.2), "C": (GLPDecayBVAR, 0.42)}
 SEED_STEP = 1000  # seed i is the published seed + 1000 i, so seed 0 is it
 GROUPS = {"global": analysis.WORLD_SHOCKS, "domestic": analysis.UK_SHOCKS}
@@ -115,6 +117,30 @@ def one(arm: str, seed: int, draws: int = ref.DRAWS) -> dict:
         for h in ref.REPORT_HORIZONS:
             for s in ("median", "lo68", "hi68"):
                 out[f"{var}|1sd|h{h}|{s}"] = mp[var][s][h]
+    # the same per percentage point of Bank Rate, draw by draw: over the impact
+    # rise, and over the cumulative rise from quarter 0 to h (percent per
+    # percentage-point-quarter of extra Bank Rate)
+    j = SHOCKS.index("uk_monpol")
+    r = np.stack([analysis.irf(d, B, ref.HORIZONS)[:, j] for d, B in pairs])
+    rate = r[:, VARIABLES.index("bank_rate")]
+    path = np.cumsum(rate, axis=1)
+    out["cumulative_rate_not_positive|h8"] = float(w[path[:, 8] <= 0].sum())
+    out["cumulative_rate_not_positive|h20"] = float(w[path[:, 20] <= 0].sum())
+    # path can be near zero or negative on a draw, so the ratio of medians is
+    # given as well as the draw-by-draw ratio
+    total = analysis.aggregate(path, weights=w)["median"]
+    for var in TARGETS:
+        y = r[:, VARIABLES.index(var)]
+        for h in (8, 20):
+            out[f"cumulative_rate|h{h}"] = float(total[h])
+            out[f"{var}|pp_quarter_medians|h{h}"] = float(
+                mp[var]["median"][h] / total[h])
+        for h in (8, 20):
+            for name, x in (("100bp_by_draw", rate[:, 0]),
+                            ("pp_quarter", path[:, h])):
+                b = analysis.aggregate(y[:, h] / x, weights=w)
+                for s in ("median", "lo68", "hi68"):
+                    out[f"{var}|{name}|h{h}|{s}"] = float(b[s])
     return out
 
 
@@ -190,8 +216,9 @@ def forecast(arm: str, seed_index: int) -> dict:
 
     import boe_var.evaluation as evaluation
 
-    cls, lam = ARMS[arm]
-    cov.BVAR = evaluation.BVAR = functools.partial(cls, lam=lam)
+    cls, lam = ARMS[arm[0]]
+    theta = ref.HYPER["theta"] if arm.endswith("+theta") else None
+    cov.BVAR = evaluation.BVAR = functools.partial(cls, lam=lam, theta=theta)
     df = load_data()
     record: dict = {}
     yoy: dict = {}
@@ -240,7 +267,8 @@ def forecast(arm: str, seed_index: int) -> dict:
 def forecast_summary(paths: list[str]) -> None:
     import build_evaluation as ev
 
-    runs = {a: {} for a in ARMS}
+    names = [a + t for t in ("", "+theta") for a in ARMS]
+    runs: dict = {a: {} for a in names}
     for path in paths:
         with open(path) as f:
             r = json.load(f)
@@ -265,11 +293,12 @@ def forecast_summary(paths: list[str]) -> None:
         print(a, "90% width / A", w.round(3), round(float(w.mean()), 3))
     rng = np.random.default_rng(0)
     T = len(crps["A"])
-    for a in "BC":
-        def ratio(idx, a=a):
+    for a, base in [(a, "A") for a in names[1:]] + [("C", "B"), ("C+theta",
+                                                                 "B+theta")]:
+        def ratio(idx, a=a, base=base):
             # variable by horizon, then averaged, as lambda_sensitivity does
             return (crps[a][idx].mean(axis=0)
-                    / crps["A"][idx].mean(axis=0)).mean(axis=0)
+                    / crps[base][idx].mean(axis=0)).mean(axis=0)
         point = ratio(np.arange(T))
         blocks = -(-T // ev.BLOCK)
         boot = []
@@ -280,15 +309,15 @@ def forecast_summary(paths: list[str]) -> None:
             boot.append([*r, r.mean()])
         lo, hi = np.percentile(boot, [5, 95], axis=0)
         one_seed = [np.mean([np.mean(np.mean(r["crps"], axis=0)[:, j]
-                                     / np.mean(runs["A"][i]["crps"],
+                                     / np.mean(runs[base][i]["crps"],
                                                axis=0)[:, j])
                              for j in range(len(VARIABLES))])
                     for i, r in runs[a].items()]
         for j, name in enumerate([*VARIABLES, "average"]):
             p_ = point[j] if j < len(VARIABLES) else point.mean()
-            print(f"CRPS {a}/A {name}: {p_:.3f} "
+            print(f"CRPS {a}/{base} {name}: {p_:.3f} "
                   f"[{lo[j]:.3f}, {hi[j]:.3f}]")
-        print(f"CRPS {a}/A average, one seed: {min(one_seed):.4f} to "
+        print(f"CRPS {a}/{base} average, one seed: {min(one_seed):.4f} to "
               f"{max(one_seed):.4f}")
 
 
