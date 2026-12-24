@@ -258,3 +258,37 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
+
+  # TEMPORARY, removed before this pull request is final.
+  temp-seeds:
+    name: TEMP seeds ${{ matrix.i }}
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/seed-stable-tests'
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: |
+          git fetch -q --depth 1 origin vahid/full-quarters
+          git show FETCH_HEAD:data/boe_var_data.csv > new.csv
+          I=${{ matrix.i }}
+          uv run python -W ignore tmpjobs/conv.py 1500 $((I*16+1)) 16 > conv-$I.txt
+          uv run python -W ignore tmpjobs/conv.py 100000 $((I*4+1)) 4 >> conv-$I.txt
+          uv run python -W ignore tmpjobs/conv.py 100000 $((I*4+1)) 4 new.csv > convnew-$I.txt
+          uv run python -W ignore tmpjobs/fc.py $((I*4))
+          uv run python scripts/scan_test_seeds.py --offsets $((I*12+1)) 12 --out scan-$I.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seeds-${{ matrix.i }}
+          path: |
+            conv*-*.txt
+            fc-*.json
+            scan-*.json
