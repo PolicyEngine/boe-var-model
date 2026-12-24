@@ -50,6 +50,10 @@ jobs:
       # per-PR hard gate rather than the nightly job.
       - name: Fast structural + stress tests
         run: uv run pytest -q -m "not calibration and not slow"
+      # results/evaluation.json is built from the committed results and read
+      # by PolicyEngine/macro. A result changed without rebuilding it fails.
+      - name: Evaluation file is up to date
+        run: uv run python scripts/build_evaluation.py --check
 
   slow-validation:
     name: Slow validation (high-draw, weighted) -- invariants HARD GATE
