@@ -15,11 +15,12 @@ wrong lag decay. Its optimum, λ = 1.02 to 1.04, is retired.
 **The error (issue #57).** Brignone and Piffer say "we follow Giannone et al.
 (2015)" (p. 10). In that prior the variance of a lag coefficient falls with the
 square of the lag (ECB Working Paper 1494, p. 11), so its standard deviation is
-λ/lag. `src/boe_var/bvar.py` uses λ/lag², which shrinks distant lags much
-harder. This is an implementation error against the method the paper cites, not a
-choice we made.
+λ/lag. The pandemic-prior paper that Brignone and Piffer also follow has the same
+decay (Cascaldi-Garcia, IFDP 1352, equation 3). `src/boe_var/bvar.py` uses
+λ/lag², which shrinks distant lags much harder. This is an implementation error
+against the method the paper cites, not a choice we made.
 
-**The three priors**
+**The three priors** (a fourth, D, is below)
 
 | | Lag decay (standard deviation) | λ | Log marginal likelihood |
 |---|---|---|---|
@@ -32,7 +33,8 @@ Correcting the decay alone gains 47.5. Moving λ to its optimum adds 16.5.
 **In short**
 
 - **The data favour the corrected decay clearly.**
-- **C forecasts worse than B**: 6.5% worse on average CRPS.
+- **C forecasts worse than B**: 6.5% worse on average CRPS, 3.2% without the
+  2020Q2 origin.
 - **B forecasts slightly worse than A**: 2.4%, mainly from Bank Rate, world GDP
   and the exchange rate.
 - **The policy shock moves UK CPI more**: by half as much again under B, and
@@ -136,6 +138,16 @@ CRPS ratios, below 1 is better. Brackets are 90% ranges from resampling blocks o
 | UK GDP | 1.00 (0.98 to 1.07) | 1.04 (0.99 to 1.17) | 1.04 (1.00 to 1.11) |
 | **Average** | **1.02 (1.01 to 1.08)** | **1.09 (1.06 to 1.18)** | **1.065 (1.03 to 1.11)** |
 
+**One origin matters a lot.** Forecasts made in 2020Q2, at the trough, carry much
+of each gap. The directions hold whichever single origin is left out, but the
+sizes shrink:
+
+| Average CRPS | All 50 origins | Without 2020Q2 |
+|---|---|---|
+| B against A | 1.024 | 1.009 |
+| C against A | 1.094 | 1.043 |
+| C against B | 1.065 | 1.032 |
+
 C's λ was chosen on data to 2025Q1, so it has seen most of the outturns it is
 scored on. That helps C, and it still loses to B.
 
@@ -170,27 +182,82 @@ better on held-out data, and passes one more check. The gain is small and the
 prior is not the one we say we use. The paper gives no value for λ and no word
 on how it was set, so neither 0.2 nor 0.42 can be called its setting.
 
-**Recommendation: B, for both uses.** It rests on the held-out forecasts of B
-against C. C is 6.5% worse on average CRPS, worse on seven of eight variables, and
-has a lower RMSE than the random walk on 18 of 64 forecasts against 35. λ = 0.2 is also the value
-the cited method starts from (the mode of its prior on λ, p. 13). The optimum is
-less firm than it looks: it is 0.35 on data to 2011Q4, 0.30 to 2019Q4 and 0.42 to
-2025Q1.
+**Recommendation: B, for both uses, with the scales left as they are.** It rests
+on the held-out forecasts of B against C. C is worse on average CRPS (6.5%, or 3.2%
+without 2020Q2), worse on seven of eight variables, and has a lower RMSE than the
+random walk on 18 of 64 forecasts against 35. λ = 0.2 is also the value the cited
+method starts from (the mode of its prior on λ, p. 13). The optimum is less firm
+than it looks: it is 0.35 on data to 2011Q4, 0.30 to 2019Q4 and 0.42 to 2025Q1.
+D (below) is not an error fix and forecasts worse than B.
 
-**A known difference that stays.** The cited method also estimates the scale of
-each variable, ψ, as a hyperparameter (pp. 11 and 13). We fix the scales at the
-residual standard deviations of an AR(1) for each variable, Covid quarters
-included. That inflates them for world GDP (1.28 against 0.47 with the Covid
-dummies) and UK GDP (2.52 against 0.55). With the smaller scales and the corrected
-decay the optimum is 0.32, and the gain over λ = 0.2 is 8.7. The structural and
-forecast results were not measured with other scales.
+**Should the scales also leave out the Covid quarters? (prior D)**
+
+Each variable's scale is the residual standard deviation of an AR(1) on the whole
+sample, Covid quarters included. That raises it to 1.28 from 0.47 for world GDP
+and to 2.52 from 0.55 for UK GDP. D is B with the scales estimated without 2020Q1
+to 2021Q2, the quarters that already have dummies.
+
+| | B | D |
+|---|---|---|
+| Log marginal likelihood | −1717.8 | −1711.0 |
+| Accepted draws / effective sample size | 607 / 238 | 725 / 298 |
+| UK GDP, global / domestic share | 34.9% / 41.1% | 37.7% (23 to 52) / 39.5% (20 to 57) |
+| UK CPI, global / domestic share | 51.1% / 26.4% | 49.1% (33 to 64) / 29.0% (15 to 42) |
+| Paper medians inside our 68% / 90% set | 96% / 100% | 93% / 99% |
+| One s.d.: Bank Rate, bp, impact / 1 / 2 / 5 years | 8.2 / 9.8 / 6.5 / 2.7 | 8.2 / 7.0 / 3.4 / 1.6 |
+| One s.d.: UK CPI after 2 / 5 years, % | −0.25 / −0.30 | −0.30 (−0.44 to −0.16) / −0.34 (−0.50 to −0.16) |
+| One s.d.: UK GDP after 2 / 5 years, % | −0.12 / −0.12 | −0.13 (−0.30 to 0.02) / −0.12 (−0.28 to 0.05) |
+| Per point-quarter: UK CPI after 2 / 5 years, % | −0.31 / −0.24 | −0.51 / −0.39 |
+| Per 100bp: UK CPI after 2 / 5 years, % | −3.08 / −3.70 | −3.73 / −4.11 |
+| Per 100bp: UK GDP after 2 / 5 years, % | −1.52 / −1.53 | −1.57 / −1.43 |
+| 90% / 68% coverage, raw | 0.779 / 0.619 | 0.782 / 0.611 |
+| 90% coverage, split sample | 0.843 | 0.846 |
+| RMSE below the random walk with drift, of 64 | 35, none significant | 18, none significant |
+| Average CRPS against A | 1.02 | 1.12 (1.04 to 1.29) |
+
+The same 256 and 16 seeds; brackets are 68% bands, and a 90% range for CRPS.
+
+- **Forecasts: D is 9% worse than B** on average CRPS (range 0% to 20%): Bank
+  Rate 32%, world GDP 19%, the exchange rate 17%, UK GDP 6%. UK CPI is level.
+  **Most of this is one origin, 2020Q2.** Without it D is 1.6% worse. Before
+  2020 the two priors are the same.
+  With θ = 1 the average is the same.
+- **Verdicts: D gives the same six as A.** The global share of UK GDP passes, in
+  all 256 seeds (38.2% at the published seed). That is not a reason to choose it:
+  picking a prior to pass a held-out check would spoil the check.
+
+**D is a preference, not a correction.** What the sources do:
+
+- **Giannone, Lenza and Primiceri** (written before Covid) estimate the scales as
+  hyperparameters (pp. 11 and 13), so they have no rule for these quarters.
+- **Brignone and Piffer** use the pandemic prior of Cascaldi-Garcia (2022) (p. 10,
+  PDF page 12). They do not say how the scales treat the Covid quarters.
+- **Cascaldi-Garcia** (IFDP 1352, PDF page 7) says the scales "can be calibrated"
+  from univariate autoregressions with p lags, and does not mention the Covid
+  quarters. His published code (`pandemicpriors.m`) runs them on the whole sample
+  with no dummies. So A, B and C treat Covid as the method the paper cites does,
+  apart from using one lag where he uses p.
+
+The choice is ours, because the paper is silent. There is a sensible argument for
+D: the dummies remove those quarters from the model, so they should not set its
+scales.
+
+**Are the marginal likelihoods comparable?** Yes. A, B, C and D are proper priors
+on the same data, with the same loose prior on the constant and the dummies, so
+the difference is an ordinary log Bayes factor. It says D fits better than B by
+6.8. One caution: every version takes its scales from the data it is scored on,
+so the levels are flattered, and the comparison of B with D is less clean than
+that of A with B, which share their scales. The marginal likelihood and the
+held-out forecasts point opposite ways here. Estimating the scales, as the cited
+method does, was not measured. Neither was D at its own optimum, λ = 0.32, where
+the gain over λ = 0.2 is 8.7.
 
 **What changing would involve.** `bvar.py` is in every `code_version` hash, so
 every committed result would be regenerated, and macro would need a new pin.
 
-Runs: GitHub Actions run 51668815880; `scripts/run_prior_tightness_evidence.py`.
+Runs: GitHub Actions runs 51668815880 (A, B, C) and 51672090503 (D); `scripts/run_prior_tightness_evidence.py`.
 
-**Decision needed.** Keep A, or move to B or C; and whether the change covers
+**Decision needed.** Keep A, or move to B, C or D; and whether the change covers
 the forecasts as well as the structural run.
 
 ## 24 December 2026 (Opus 5.6; the statistic behind the variance-share checks)

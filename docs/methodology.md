@@ -230,7 +230,8 @@ Explicit deviations of this replication:
    by 0.02pp or less between the two. Two more differences from GLP: our prior
    standard deviation falls with the square of the lag, not with the lag (issue
    #57), and we fix each variable's scale at its AR(1) residual standard
-   deviation, where they estimate it.
+   deviation on the whole sample, Covid quarters included, where they
+   estimate it.
 6. **Fewer accepted draws.** 652 accepted identification draws (ESS 268)
    versus the paper's 10,000; credible bands are correspondingly noisier.
 7. **Column-permutation search** is implemented only within groups of

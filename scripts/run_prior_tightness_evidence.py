@@ -291,6 +291,7 @@ def forecast(arm: str, seed_index: int) -> dict:
 
 def forecast_summary(paths: list[str]) -> None:
     import build_evaluation as ev
+    import run_coverage_evaluation as cov
 
     names = [a + t for t in ("", "+theta") for a in ARMS]
     runs: dict = {a: {} for a in names}
@@ -342,6 +343,11 @@ def forecast_summary(paths: list[str]) -> None:
             p_ = point[j] if j < len(VARIABLES) else point.mean()
             print(f"CRPS {a}/{base} {name}: {p_:.3f} "
                   f"[{lo[j]:.3f}, {hi[j]:.3f}]")
+        out = [(ratio(np.arange(T) != i).mean(), i) for i in range(T)]
+        first = load_data().index[cov.FIRST_ORIGIN]
+        (lo1, i), (hi1, j) = min(out), max(out)
+        print(f"CRPS {a}/{base} average, leaving out one origin: {lo1:.3f} "
+              f"(without {first + i}) to {hi1:.3f} (without {first + j})")
         print(f"CRPS {a}/{base} average, one seed: {min(one_seed):.4f} to "
               f"{max(one_seed):.4f}")
 
