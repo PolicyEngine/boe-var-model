@@ -5,7 +5,7 @@ Re-runs the published structural specification at several priors over many
 seeds, so that a difference between priors can be told from simulation noise.
 Evidence only: it writes nothing under results/ and changes no published run.
 
-    python scripts/run_prior_tightness_evidence.py --part 0 16 --seeds 128 \
+    python scripts/run_prior_tightness_evidence.py --part 0 16 --seeds 256 \
         --out part-0.json
     python scripts/run_prior_tightness_evidence.py --summary part-*.json
     python scripts/run_prior_tightness_evidence.py --optimum
@@ -15,10 +15,11 @@ The arms:
 * ``published``: lam 0.2, the published prior.
 * ``optimum``: lam 1.02, which maximises the marginal likelihood on the
   current data with everything else held at the published setting.
-* ``glp_decay``: the lag decay of Giannone, Lenza and Primiceri (2015), whose
-  prior variance falls with the square of the lag. The published code squares
-  the lag in the prior standard deviation, so its variance falls with the
-  fourth power. lam 0.42 maximises the marginal likelihood with that decay.
+* ``glp_decay``: a prior variance that falls with the square of the lag, which
+  we understand to be the choice of Giannone, Lenza and Primiceri (2015); not
+  checked against their text. The published code squares the lag in the prior
+  standard deviation, so its variance falls with the fourth power. lam 0.42
+  maximises the marginal likelihood with the slower decay.
 """
 
 from __future__ import annotations
@@ -116,7 +117,7 @@ def optimum() -> None:
     from scipy.optimize import minimize_scalar
 
     for name, cls in (("published lag decay", BVAR),
-                      ("GLP (2015) lag decay", GLPDecayBVAR)):
+                      ("slower lag decay", GLPDecayBVAR)):
         def lml(lam, cls=cls):
             return model_for(cls, lam).log_marginal_likelihood()
         r = minimize_scalar(lambda x: -lml(x), bounds=(0.05, 5),
@@ -168,7 +169,7 @@ def summary(paths: list[str]) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--part", type=int, nargs=2, metavar=("I", "N"))
-    p.add_argument("--seeds", type=int, default=128)
+    p.add_argument("--seeds", type=int, default=256)
     p.add_argument("--draws", type=int, default=ref.DRAWS)
     p.add_argument("--out")
     p.add_argument("--summary", nargs="+")
