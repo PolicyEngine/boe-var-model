@@ -4,108 +4,194 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
-## 24 December 2026 (Opus 5.6; evidence on the prior tightness)
+## 24 December 2026 (Opus 5.6; the Minnesota prior: lag decay and tightness)
 
-### λ = 0.2 or the marginal-likelihood optimum (decision open, for Vahid)
+### Correct the lag decay, and at which tightness (decision open, for Vahid)
 
-**Nothing published changes here.** This adds the missing facts to the decision
-left open on 25 November (below): on today's data and importance weights, for
-the structural run only.
+**Nothing published changes here.** This replaces the question left open on
+25 November (below). That question asked about λ alone, on a prior with the
+wrong lag decay. Its optimum, λ = 1.02 to 1.04, is retired.
 
-**In short.** The data prefer a looser prior by a wide margin. It roughly
-doubles the effect of a rate rise on UK CPI. It also turns one evaluation check,
-the global share of UK GDP variance, from a pass into a likely fail. The paper
-does not say which tightness it used.
+**The error (issue #57).** Brignone and Piffer say "we follow Giannone et al.
+(2015)" (p. 10). In that prior the variance of a lag coefficient falls with the
+square of the lag (ECB Working Paper 1494, p. 11), so its standard deviation is
+λ/lag. `src/boe_var/bvar.py` uses λ/lag², which shrinks distant lags much
+harder. This is an implementation error against the method the paper cites, not a
+choice we made.
 
-**The optimum.** λ = 1.02, with μ and θ at their published value of 1. The log
-marginal likelihood is −1695.2, against −1765.3 at λ = 0.2: a gap of 70. Moving
-μ and θ as well (λ 1.03, μ 0.71, θ 0.86) adds only 0.4.
+**The three priors**
 
-**The runs.** 10,000 posterior draws per run, 256 seeds per prior, the same
-seeds for both. The first is the published seed. Figures are averages over
-seeds; brackets give the standard deviation of one run. With 256 seeds the
-standard error of a difference is about 0.1 points on a share and 0.02 on a
-+100bp effect. GitHub Actions run 51664588065;
-`scripts/run_prior_tightness_evidence.py`.
+| | Lag decay (standard deviation) | λ | Log marginal likelihood |
+|---|---|---|---|
+| A, published | λ/lag² | 0.2 | −1765.3 |
+| B, decay corrected | λ/lag | 0.2 | −1717.8 |
+| C, decay corrected, λ at its optimum | λ/lag | 0.42 | −1701.3 |
 
-| | λ = 0.2 (published) | λ = 1.02 (optimum) |
-|---|---|---|
-| Log marginal likelihood | −1765.3 | −1695.2 |
-| Accepted draws | 685 (25) | 609 (23) |
-| Effective sample size | 280 (21) | 221 (21) |
-| UK GDP, global share, with 68% band | 36.9% (0.9), 22 to 51 | 34.1% (0.8), 21 to 47 |
-| UK GDP, domestic share, with 68% band | 39.0% (0.9), 20 to 56 | 42.6% (1.2), 23 to 60 |
-| UK CPI, global share, with 68% band | 51.7% (1.0), 34 to 67 | 51.8% (1.2), 34 to 68 |
-| UK CPI, domestic share, with 68% band | 25.8% (0.7), 13 to 38 | 26.2% (0.8), 14 to 38 |
-| Paper medians inside our 68% / 90% set | 79% / 93% | 98% / 100% |
-| +100bp, UK GDP after two / five years | −1.64 / −1.78 | −1.78 / −1.56 |
-| +100bp, UK CPI after two / five years | −1.84 / −2.33 | −4.15 / −4.79 |
-| UK GDP: UK supply, demand, policy | 17.4, 11.5, 10.1 | 19.1, 13.4, 10.1 |
-| UK CPI: UK supply, demand, policy | 11.0, 7.4, 7.4 | 9.9, 6.3, 10.1 |
+Correcting the decay alone gains 47.5. Moving λ to its optimum adds 16.5.
 
-Shares are posterior means, four quarters ahead. The +100bp effects are percent
-of the level: the median response divided by the median rise in Bank Rate on
-impact. One run's standard deviation on them is 0.15 to 0.19 at λ = 0.2 and
-0.26 to 0.34 at the optimum.
+**In short**
 
-- **UK GDP.** The order of the three UK shocks does not change: supply, demand,
-  policy.
-- **UK CPI.** At λ = 0.2 supply is first, and demand and policy are level. At
-  the optimum policy and supply are level (policy is first in 148 of 256 runs)
-  and demand is last.
-- **The paper's medians.** Part of the rise in the share inside our sets is
-  mechanical, because a looser prior can widen them. It is not a reason to change.
+- **The data favour the corrected decay clearly.**
+- **C forecasts worse than B**: 6.5% worse on average CRPS.
+- **B forecasts slightly worse than A**: 2.4%, mainly from Bank Rate, world GDP
+  and the exchange rate.
+- **The policy shock moves UK CPI more**: by half as much again under B, and
+  nearly double under C.
+- **One evaluation check gets worse under B and C**: the global share of UK GDP.
 
-**The six evaluation verdicts**, if only the structural run moved and the
-forecasts stayed at λ = 0.2:
+**Structural results.** 10,000 posterior draws per run and 256 seeds per prior,
+the first being the published seed. Figures are averages over seeds; brackets
+give the standard deviation of one run. The standard error of a difference is
+about 0.1 points on a share. Shares are posterior means, four quarters ahead.
 
-| Check | Now | At the optimum |
-|---|---|---|
-| RMSE against a random walk | Fail | Fail (forecast run, unchanged) |
-| 90% coverage, raw | Fail | Fail (forecast run, unchanged) |
-| 68% coverage, raw | Pass | Pass (forecast run, unchanged) |
-| 90% coverage, split sample | Pass | Pass (forecast run, unchanged) |
-| Global share of UK GDP, 40% ± 5 points | Pass, 37.7%; 253 of 256 seeds pass | **Worse.** The average, 34.1%, fails; 36 of 256 seeds pass |
-| Global share of UK CPI, 50% ± 5 points | Pass, 52.2%; all 256 seeds pass | Pass; 255 of 256 seeds pass |
+| | A | B | C |
+|---|---|---|---|
+| Accepted draws | 685 (25) | 607 (24) | 613 (22) |
+| Effective sample size | 280 (21) | 238 (20) | 226 (20) |
+| UK GDP, global share, with 68% band | 36.9% (0.9), 22 to 51 | 34.9% (0.9), 21 to 48 | 33.7% (0.9), 20 to 46 |
+| UK GDP, domestic share, with 68% band | 39.0% (0.9), 20 to 56 | 41.1% (1.1), 22 to 59 | 43.2% (1.2), 23 to 61 |
+| UK CPI, global share, with 68% band | 51.7% (1.0), 34 to 67 | 51.1% (1.2), 34 to 67 | 50.7% (1.2), 34 to 67 |
+| UK CPI, domestic share, with 68% band | 25.8% (0.7), 13 to 38 | 26.4% (0.8), 13 to 39 | 27.2% (0.9), 14 to 39 |
+| UK GDP: supply, demand, policy | 17.4, 11.5, 10.1 | 18.7, 12.6, 9.8 | 19.1, 13.7, 10.3 |
+| UK CPI: supply, demand, policy | 11.0, 7.4, 7.4 | 10.6, 6.9, 8.9 | 10.2, 6.7, 10.4 |
+| Paper medians inside our 68% / 90% set | 79% / 93% | 96% / 100% | 98% / 100% |
 
-**The published seed would hide this.** At λ = 1.02 it gives 35.4% for UK GDP,
-which passes. That is one of the 36. A change should be scored as a fail.
+The order of the UK shocks for UK GDP is supply, demand, policy under all three.
+For UK CPI, policy moves up from level with demand (A), to second (B), to level
+with supply (C).
 
-**For changing.** The marginal likelihood, and the method the paper cites. The
-paper follows Giannone, Lenza and Primiceri (2015), who let the data set the
-tightness. We fixed it by convention. A gap of 70 log points is far beyond
-anything a reasonable prior view of λ would offset. Closeness to the paper is
-not part of this case.
+**The policy shock: is the CPI effect really larger?** Yes. The response of CPI
+itself grows; a smaller rise in Bank Rate explains less of it. One-standard-
+deviation shock, median and 68% band:
 
-**Against changing.** The strongest argument is that the same change makes
-forecasts worse out of sample. In `results/lambda_sensitivity.md`, at λ = 1.04,
-the average CRPS over eight variables is 10% worse and Bank Rate is 37% worse,
-though UK CPI is 8% better. The marginal likelihood is itself a measure of
-one-quarter-ahead fit within the model, so a prior that wins on it and loses on
-held-out forecasts may be making up for something else. Changing only the
-structural run would also leave two priors in one published model. Three more
-points:
+| | A | B | C |
+|---|---|---|---|
+| Bank Rate, bp: impact / 1 / 2 / 5 years | 8.9 / 9.3 / 7.8 / 5.0 | 8.2 / 9.8 / 6.5 / 2.7 | 7.5 / 8.9 / 3.9 / 1.7 |
+| UK CPI after 2 years, % | −0.16 (−0.29 to −0.06) | −0.25 (−0.40 to −0.11) | −0.31 (−0.48 to −0.15) |
+| UK CPI after 5 years, % | −0.21 (−0.35 to −0.07) | −0.30 (−0.49 to −0.12) | −0.36 (−0.56 to −0.16) |
+| UK GDP after 2 years, % | −0.15 (−0.28 to −0.04) | −0.12 (−0.29 to 0.03) | −0.14 (−0.32 to 0.04) |
+| UK GDP after 5 years, % | −0.16 (−0.30 to −0.03) | −0.12 (−0.29 to 0.04) | −0.11 (−0.30 to 0.08) |
 
-- **The paper does not say what it used.** It names the priors (Section 2) and
-  gives no value for the tightness and no word on how it was set. So 1.02 cannot
-  be called the paper's setting.
-- **The value 1.02 depends on our other choices.** Our prior standard deviation
-  falls with the square of the lag. We understand the cited paper has the
-  variance do so, a slower decay; we could not open its text today to
-  confirm. With the slower decay the optimum is 0.42 and the gap over
-  λ = 0.2 is 16.5 points, not 70. On data to 2019Q4 our own decay gives an
-  optimum of 0.71, with a gap of 36.
-- **The estimates get noisier.** Fewer draws are effective (221 against 280).
+At two years the CPI response is 53% larger under B and 93% larger under C. Bank
+Rate rises 9% and 16% less on impact. Under B and C the 68% band for UK GDP
+includes zero from one year on; under A it does not.
 
-**The results do not hang on that number.** The slower decay at λ = 0.42 was run
-on the same seeds. It gives +100bp effects on UK CPI of −4.24 and −4.81, and a
-global share of UK GDP of 33.7% (17 of 256 seeds pass). So the larger CPI effect
-and the failed check come with either version. The published decay still has the
-higher marginal likelihood at its optimum (−1695.2 against −1701.3).
+Per point-quarter: the median response over the median cumulative rise in Bank
+Rate up to that quarter (one point-quarter is Bank Rate 1 point higher for one
+quarter).
 
-**Decision needed.** Keep λ = 0.2 everywhere; move only the structural run; or
-move both. Checking the lag decay against Giannone, Lenza and Primiceri first
-would settle which optimum to use.
+| | A | B | C |
+|---|---|---|---|
+| UK CPI after 2 / 5 years, % | −0.20 / −0.13 | −0.31 / −0.24 | −0.44 / −0.37 |
+| UK GDP after 2 / 5 years, % | −0.18 / −0.10 | −0.16 / −0.10 | −0.19 / −0.11 |
+
+Draw by draw this measure is unstable. By five years the cumulative rise in Bank
+Rate is zero or negative on 11% (A), 21% (B) and 29% (C) of the posterior weight,
+and the 68% range for CPI under B and C then includes zero.
+
+Per 100bp on impact, in percent of the level. First the ratio of medians, which
+is how the published figures are scaled; in brackets the 68% range of the ratio
+taken draw by draw:
+
+| | A | B | C |
+|---|---|---|---|
+| UK CPI after 2 years | −1.84 (−6.1 to −0.6) | −3.08 (−8.8 to −1.2) | −4.24 (−11.1 to −1.9) |
+| UK CPI after 5 years | −2.33 (−6.7 to −0.8) | −3.70 (−9.4 to −1.5) | −4.81 (−11.6 to −2.2) |
+| UK GDP after 2 years | −1.64 (−5.6 to −0.4) | −1.52 (−6.0 to 0.3) | −1.84 (−7.8 to 0.5) |
+| UK GDP after 5 years | −1.78 (−5.8 to −0.3) | −1.53 (−6.1 to 0.5) | −1.49 (−7.1 to 1.1) |
+
+**Against outside figures.** The paper's own medians, read off its Figure 3 and
+scaled the same way, give about −4.3% and −5.2% for UK CPI after two and five
+years. So the correction moves the policy shock towards the paper. It also moves
+it further from the Bank's 1999 illustration: inflation 0.2 to 0.4 points lower
+after Bank Rate is 1 point higher for a year. That is a different experiment, so
+the comparison is loose. **Neither is a reason for the change.**
+
+**Held-out forecasts.** The committed coverage and rolling evaluations, with only
+the prior changed: 50 origins, 1 to 8 quarters ahead, averages over 16 seeds.
+Prior A at the committed seed reproduces the committed figures.
+
+| | A | B | C |
+|---|---|---|---|
+| 90% coverage, raw | 0.765 | 0.779 | 0.783 |
+| 68% coverage, raw | 0.616 | 0.619 | 0.604 |
+| 90% coverage, raw, year on year | 0.771 | 0.787 | 0.792 |
+| 90% coverage, split sample | 0.826 | 0.843 | 0.846 |
+| Width of the 90% band against A | 1.00 | 1.10 | 1.20 |
+| RMSE below the random walk with drift, of 64 | 47 | 35 | 18 |
+| of which significant (q below 0.05) | 0 | 0 | 0 |
+
+CRPS ratios, below 1 is better. Brackets are 90% ranges from resampling blocks of
+12 origins. There are only about four such blocks, so read them as rough.
+
+| CRPS | B against A | C against A | C against B |
+|---|---|---|---|
+| World GDP | 1.05 (1.01 to 1.14) | 1.20 (1.07 to 1.42) | 1.14 (1.05 to 1.26) |
+| World CPI | 0.98 (0.92 to 1.10) | 1.00 (0.89 to 1.17) | 1.02 (0.97 to 1.08) |
+| Oil price | 1.02 (0.97 to 1.06) | 1.05 (0.97 to 1.10) | 1.02 (1.00 to 1.04) |
+| Bank Rate | 1.14 (1.08 to 1.42) | 1.34 (1.19 to 1.88) | 1.18 (1.08 to 1.38) |
+| Exchange rate | 1.06 (1.00 to 1.18) | 1.17 (0.98 to 1.61) | 1.11 (0.98 to 1.37) |
+| UK CPI | 0.93 (0.89 to 0.97) | 0.92 (0.87 to 0.96) | 1.00 (0.97 to 1.00) |
+| CPI energy | 1.02 (0.97 to 1.04) | 1.03 (0.96 to 1.06) | 1.01 (0.98 to 1.02) |
+| UK GDP | 1.00 (0.98 to 1.07) | 1.04 (0.99 to 1.17) | 1.04 (1.00 to 1.11) |
+| **Average** | **1.02 (1.01 to 1.08)** | **1.09 (1.06 to 1.18)** | **1.065 (1.03 to 1.11)** |
+
+C's λ was chosen on data to 2025Q1, so it has seen most of the outturns it is
+scored on. That helps C, and it still loses to B.
+
+**One prior for both uses.** The published model already has two priors. The
+structural runs set θ = 1 (the dummy-initial-observation prior); the forecast,
+coverage, rolling and hosted runs leave it off. So "changing only the structural
+run would leave two priors" is a weak objection. The held-out runs were repeated
+with θ = 1. It makes no visible difference: average CRPS against A is 1.00 for A,
+1.02 for B and 1.09 for C, and no verdict changes. One prior could serve both.
+
+**The six evaluation verdicts**
+
+| Check | A | B | C |
+|---|---|---|---|
+| RMSE against a random walk (32 of 64 needed) | Fail, 0 | Fail, 0 | Fail, 0 |
+| 90% coverage, raw | Fail, 0.766 | Fail, 0.781 | Fail, 0.782 |
+| 68% coverage, raw | Pass, 0.617 | Pass, 0.621 | Pass, 0.605 |
+| 90% coverage, split sample | Pass, 0.825 | Pass, 0.843 | Pass, 0.848 |
+| Global share of UK GDP, 40% ± 5 points | Pass, 37.7% | **Fail, 34.1%** | **Fail, 33.6%** |
+| Global share of UK CPI, 50% ± 5 points | Pass, 52.2% | Pass, 51.3% | Pass, 50.8% |
+
+Values are at the committed seeds. The verdicts are the same whether the prior
+changes everywhere or in the structural run only; in the second case the first
+four rows keep A's values. The UK GDP failure under B is narrow: the average over
+seeds is 34.9%, and 103 of 256 seeds pass. Under C 17 pass, and under A 253.
+
+**For correcting the decay.** It is the prior the paper says it follows. The
+marginal likelihood rises by 47.5 with λ untouched.
+
+**Against.** The strongest argument is that today's prior forecasts slightly
+better on held-out data, and passes one more check. The gain is small and the
+prior is not the one we say we use. The paper gives no value for λ and no word
+on how it was set, so neither 0.2 nor 0.42 can be called its setting.
+
+**Recommendation: B, for both uses.** It rests on the held-out forecasts of B
+against C. C is 6.5% worse on average CRPS, worse on seven of eight variables, and
+has a lower RMSE than the random walk on 18 of 64 forecasts against 35. λ = 0.2 is also the value
+the cited method starts from (the mode of its prior on λ, p. 13). The optimum is
+less firm than it looks: it is 0.35 on data to 2011Q4, 0.30 to 2019Q4 and 0.42 to
+2025Q1.
+
+**A known difference that stays.** The cited method also estimates the scale of
+each variable, ψ, as a hyperparameter (pp. 11 and 13). We fix the scales at the
+residual standard deviations of an AR(1) for each variable, Covid quarters
+included. That inflates them for world GDP (1.28 against 0.47 with the Covid
+dummies) and UK GDP (2.52 against 0.55). With the smaller scales and the corrected
+decay the optimum is 0.32, and the gain over λ = 0.2 is 8.7. The structural and
+forecast results were not measured with other scales.
+
+**What changing would involve.** `bvar.py` is in every `code_version` hash, so
+every committed result would be regenerated, and macro would need a new pin.
+
+Runs: GitHub Actions run 51668815880; `scripts/run_prior_tightness_evidence.py`.
+
+**Decision needed.** Keep A, or move to B or C; and whether the change covers
+the forecasts as well as the structural run.
 
 ## 24 December 2026 (Opus 5.6; the statistic behind the variance-share checks)
 
@@ -386,8 +472,8 @@ the sets.
 - It does not close the gap entirely, and the world series are still
   proxies.
 
-**Decision needed (not taken here; newer figures in the entry of 24 December
-2026).** Whether to move the published
+**Decision needed (replaced by the entry of 24 December 2026 on the lag decay;
+the optimum quoted here is for the wrong decay).** Whether to move the published
 replication, and the forecasts built on the same prior, from λ = 0.2 to the
 marginal-likelihood optimum. For: consistent with the method the paper
 cites, closer to its figures, and a higher marginal likelihood. Against: it changes every

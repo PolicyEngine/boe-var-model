@@ -72,12 +72,13 @@ TARGETS = {"uk_gdp": 0.40, "cpisa": 0.50}  # paper; tolerance 0.05 absolute
 STATS = ("mean", "lo68", "hi68")
 
 
-def model_for(cls, lam: float) -> BVAR:
+def model_for(cls, lam: float, end: str = ref.EST_END) -> BVAR:
     df = load_data()
     df = df.loc[(df.index >= pd.Period(ref.EST_START, "Q"))
-                & (df.index <= pd.Period(ref.EST_END, "Q"))]
-    return cls(df.to_numpy(float), lags=ref.LAGS,
-               dummies=ref.covid_dummies(df.index), **(ref.HYPER | {"lam": lam}))
+                & (df.index <= pd.Period(end, "Q"))]
+    dummies = ref.covid_dummies(df.index) if end > "2020" else None
+    return cls(df.to_numpy(float), lags=ref.LAGS, dummies=dummies,
+               **(ref.HYPER | {"lam": lam}))
 
 
 def one(arm: str, seed: int, draws: int = ref.DRAWS) -> dict:
@@ -144,17 +145,36 @@ def one(arm: str, seed: int, draws: int = ref.DRAWS) -> dict:
     return out
 
 
+class CovidFreeScales(GLPDecayBVAR):
+    """Also takes the AR(1) scales with the six Covid quarters dummied out."""
+
+    def _prior_dummies(self, s):
+        y, p = self.y, self.k * self.lags + 1
+        D = self.dummies[1:]
+        scales = []
+        for i in range(self.k):
+            Z = np.column_stack([np.ones(len(y) - 1), y[:-1, i], D])
+            e = y[1:, i] - Z @ np.linalg.lstsq(Z, y[1:, i], rcond=None)[0]
+            scales.append(np.sqrt(e @ e / (len(e) - Z.shape[1])))
+        assert self.m - p == D.shape[1]
+        return super()._prior_dummies(np.array(scales))
+
+
 def optimum() -> None:
     from scipy.optimize import minimize_scalar
 
-    for name, cls in (("lam / lag^2", BVAR),
-                      ("lam / lag", GLPDecayBVAR)):
-        def lml(lam, cls=cls):
-            return model_for(cls, lam).log_marginal_likelihood()
+    for name, cls, end in (
+            ("lam / lag^2", BVAR, ref.EST_END),
+            ("lam / lag", GLPDecayBVAR, ref.EST_END),
+            ("lam / lag", GLPDecayBVAR, "2019Q4"),
+            ("lam / lag", GLPDecayBVAR, "2011Q4"),
+            ("lam / lag, Covid-free scales", CovidFreeScales, ref.EST_END)):
+        def lml(lam, cls=cls, end=end):
+            return model_for(cls, lam, end).log_marginal_likelihood()
         r = minimize_scalar(lambda x: -lml(x), bounds=(0.05, 5),
                             method="bounded", options={"xatol": 1e-4})
-        print(f"{name}: lam {r.x:.3f}, log marginal likelihood {-r.fun:.1f}; "
-              f"at lam 0.2 {lml(0.2):.1f}")
+        print(f"{name}, to {end}: lam {r.x:.3f}, log marginal likelihood "
+              f"{-r.fun:.1f}; at lam 0.2 {lml(0.2):.1f}")
 
 
 def order(row: dict, var: str) -> str:
