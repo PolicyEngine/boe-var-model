@@ -7,6 +7,7 @@ sees different random numbers. A test that passes in some runs and fails in
 others is testing luck, or pins a number that belongs to one seed.
 
     python scripts/scan_test_seeds.py --offsets 1 12 --out part.json
+    python scripts/scan_test_seeds.py --offsets 1 40 --tests tests/test_bvar.py
     python scripts/scan_test_seeds.py --assemble part-*.json
 """
 
@@ -54,7 +55,7 @@ RESULTS: dict = {}
 
 # --- driver ------------------------------------------------------------------
 
-def run(offset: int) -> dict:
+def run(offset: int, tests: list[str]) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "r.json"
         env = os.environ | {
@@ -62,7 +63,7 @@ def run(offset: int) -> dict:
             "PYTHONPATH": str(HERE)}
         subprocess.run(
             [sys.executable, "-m", "pytest", "-q", "--runslow",
-             "-p", "scan_test_seeds", "-p", "no:cacheprovider"],
+             "-p", "scan_test_seeds", "-p", "no:cacheprovider", *tests],
             cwd=HERE.parent, env=env, stdout=subprocess.DEVNULL, check=False)
         return json.loads(out.read_text())
 
@@ -70,13 +71,14 @@ def run(offset: int) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--offsets", nargs=2, type=int, metavar=("FIRST", "COUNT"))
+    p.add_argument("--tests", nargs="+", default=[])
     p.add_argument("--out", default="part.json")
     p.add_argument("--assemble", nargs="+")
     a = p.parse_args()
     if a.offsets:
         first, count = a.offsets
         Path(a.out).write_text(json.dumps(
-            {str(k): run(k) for k in range(first, first + count)}))
+            {str(k): run(k, a.tests) for k in range(first, first + count)}))
         return
     runs = {}
     for f in a.assemble:

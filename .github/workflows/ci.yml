@@ -277,8 +277,7 @@ jobs:
       - run: uv sync
       - run: |
           I=${{ matrix.i }}
-          uv run python -W ignore tmpjobs/fc.py $((I*4))
-          uv run python scripts/scan_test_seeds.py --offsets $((I*12+1)) 12 --out scan-$I.json
+          uv run python scripts/scan_test_seeds.py --offsets $((I*6+1001)) 6 --out scan-$I.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

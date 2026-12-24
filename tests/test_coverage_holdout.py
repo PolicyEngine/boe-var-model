@@ -42,7 +42,7 @@ def _synthetic(n_o=400, H=2, k=2, true_sd=2.0, seed=0):
 
 
 def test_under_covering_bands_are_repaired_out_of_sample():
-    out = holdout_calibration(_synthetic())
+    out = holdout_calibration(_synthetic(n_o=1600))
     for lv in ("68", "90"):
         nominal = out[lv]["nominal"]
         raw = out[lv]["raw"]["mean"]
@@ -56,8 +56,8 @@ def test_in_sample_is_optimistic_when_the_error_scale_shifts():
     """A calibration fitted on calm origins and applied to a volatile spell is
     exactly what an in-sample check cannot see: in-sample says nominal,
     rolling-origin shows the shortfall."""
-    S = _synthetic(n_o=200, true_sd=1.0, seed=1)
-    later = _synthetic(n_o=100, true_sd=3.0, seed=2)
+    S = _synthetic(n_o=800, true_sd=1.0, seed=1)
+    later = _synthetic(n_o=400, true_sd=3.0, seed=2)
     S = {lv: np.concatenate([S[lv], later[lv]]) for lv in S}
     out = holdout_calibration(S)
     r = out["68"]
@@ -154,7 +154,7 @@ def _fat_tailed(n_o=600, H=2, k=2, seed=0):
 
 def test_conformal_fixes_fat_tails_where_the_gaussian_factor_cannot():
     m = _conf()
-    S = _fat_tailed()
+    S = _fat_tailed(n_o=2400)
     K90, _ = m.conformal_rolling_factors(S[90], 0.9)
     G90 = m.gaussian_rolling_factors(S[90], 90)
     ok = ~np.isnan(K90)
@@ -166,7 +166,7 @@ def test_conformal_fixes_fat_tails_where_the_gaussian_factor_cannot():
 
 def test_conformal_repairs_gaussian_under_coverage_too():
     m = _conf()
-    S = _synthetic()
+    S = _synthetic(n_o=1600)
     for lv in (68, 90):
         K, _ = m.conformal_rolling_factors(S[lv], lv / 100.0)
         ok = ~np.isnan(K)
