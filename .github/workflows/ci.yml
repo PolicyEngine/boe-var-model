@@ -36,8 +36,7 @@ jobs:
       #   3. FEVD shares sum to 1 (and each lies in [0, 1]) on EVERY draw
       #   4. the historical decomposition reconstructs the observed data on
       #      EVERY accepted draw
-      #   plus the global FEVD shares sitting inside the paper's stated band
-      #   (UK CPI is over its ceiling: a strict expected failure),
+      #   plus the global FEVD shares sitting inside the paper's stated band,
       #   and the numerical stress suite (tests/test_stress.py).
       # Excludes only `slow` (the weighted high-draw *magnitude* benchmark,
       # re-run nightly in slow-validation) and `calibration` (Monte-Carlo

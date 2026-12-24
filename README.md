@@ -58,6 +58,7 @@ writeup of the method and of where this replication deviates from the paper.
 │   ├── extract_paper_irf_medians.py # paper Figs 2-3 medians from the PDF's vector drawing (needs PyMuPDF)
 │   ├── run_irf_reference.py # results/irf_reference.json, results/irf_vs_paper.md (issue #11)
 │   ├── score_2026q3.py     # stored 2026Q3 forecasts vs first outturns -> results/score_2026q3.md
+│   ├── run_global_share_seeds.py # results/global_share_seeds.{json,md}: how often the variance-share tests pass, seed by seed
 │   ├── compare_data_vintages.py # two datasets, many seeds -> results/data_vintage_comparison.md
 │   ├── compare_ecb_seasonal.py # world CPI adjustment vs the ECB's -> results/ecb_seasonal_check.md
 │   ├── check_coverage_determinism.py # rerun coverage, compare with the committed file (CI, manual)
@@ -114,6 +115,8 @@ See `RESOURCES.md` for the full annotated list (method papers, data sources).
   UK-trade-weighted world GDP and world CPI series, which are not published.
   We proxy them with weighted aggregates from OECD/IMF sources, so global
   blocks will not match the paper exactly.
+- US CPI for October 2025 was never published and is interpolated
+  (`data/README.md`).
 - **No official replication package exists.** The Bank has not released code
   or data for MTP No. 3; this replication is reconstructed from the paper's
   description and standard references, and can only be validated
