@@ -139,7 +139,7 @@ def raw_series() -> dict[str, pd.Series]:
     2026Q2; Chinese GDP annual to 2023; the OECD US CPI to 2025Q1; Japanese
     CPI to 2021Q2 with annual inflation to 2025; Chinese CPI from January
     1993 to April 2025. Euro-area HICP starts in January 1997 here, not
-    December 1996 (see test_a_part_quarter_is_averaged...).
+    December 1996 (see test_hicp_from_december_1996...).
     """
     cn_years = pd.period_range("1988", "2023", freq="Y")
     jp_years = pd.period_range("1988", "2025", freq="Y")
@@ -284,24 +284,13 @@ def test_fred_quarterly_averages_months_and_passes_quarters_through(dd):
         pd.Period("2020Q1", "Q"): 7.0, pd.Period("2020Q2", "Q"): 9.0}
 
 
-def test_a_part_quarter_is_averaged_from_the_months_it_has(dd):
-    """Records current behaviour; it is not an endorsement.
-
-    ``fred_quarterly`` and the ONS monthly averaging take the mean of
-    whatever months a quarter has. A quarter with one month is that month.
-    In the 6 Nov 2026 vintage this is live in two places: China's CPI ends
-    in April 2025, so its 2025Q2 value is April alone, and euro-area HICP
-    starts in December 1996, so the 1996Q4 value the German backcast is
-    linked to is December alone. ``scripts/compare_ecb_seasonal.py`` guards
-    against this (it keeps only quarters with three months); the build does
-    not.
-    """
+def test_a_part_quarter_is_dropped(dd):
+    """A monthly series gives a value only for quarters with three months."""
     (dd.RAW / "m.csv").write_text(
-        "observation_date,X\n2025-01-01,10\n2025-02-01,20\n2025-03-01,30\n"
-        "2025-04-01,100\n")
-    out = dd.fred_quarterly("m.csv")
-    assert out.loc["2025Q1"] == 20.0
-    assert out.loc["2025Q2"] == 100.0     # April only
+        "observation_date,X\n2024-12-01,5\n2025-01-01,10\n2025-02-01,20\n"
+        "2025-03-01,30\n2025-04-01,100\n")
+    assert dd.fred_quarterly("m.csv").to_dict() == {
+        pd.Period("2025Q1", "Q"): 20.0}
 
 
 # ---------------------------------------------------------------- transforms
@@ -638,23 +627,18 @@ def test_world_cpi_japan_follows_annual_inflation_after_2021q2(built):
 def test_world_cpi_us_leg_is_spliced_to_bls_growth_after_2025q1(built):
     """The OECD US series ends in 2025Q1. From 2025Q2 the US leg grows with
     CPIAUCSL (three times its monthly rate), linked at 2025Q1. China's last
-    month is April 2025, so its 2025Q2 'quarter' is April over the 2025Q1
-    average (see test_a_part_quarter_is_averaged_from_the_months_it_has)."""
+    month is April 2025, so China has left by 2025Q2."""
     _, df, _ = built
     jp = np.log(1 + JP_ANNUAL_PCT / 100) / 4
-    r = G_CN_CPI_M
-    # April over the January-March mean: e^{2r} * 3 / (1 + 2 cosh r).
-    cn_april_only = 2 * r + np.log(3 / (1 + 2 * np.cosh(r)))
     assert _g(df, "world_cpi", "2025Q1") == pytest.approx(_weighted(ERA3, {
-        "us": G_US_CPI_OECD, "ea": 3 * G_EA_CPI_M, "jp": jp, "cn": 3 * r}))
+        "us": G_US_CPI_OECD, "ea": 3 * G_EA_CPI_M, "jp": jp,
+        "cn": 3 * G_CN_CPI_M}))
     assert _g(df, "world_cpi", "2025Q2") == pytest.approx(_weighted(ERA3, {
-        "us": 3 * G_US_CPI_BLS_M, "ea": 3 * G_EA_CPI_M, "jp": jp,
-        "cn": cn_april_only}))
-    assert cn_april_only == pytest.approx(2 * r, abs=1e-5)   # not 3r
+        "us": 3 * G_US_CPI_BLS_M, "ea": 3 * G_EA_CPI_M, "jp": jp}))
 
 
 def test_world_cpi_china_then_japan_drop_out_at_the_end(built):
-    """As in the 6 Nov 2026 vintage: China leaves world CPI after 2025Q2,
+    """As in the 6 Nov 2026 vintage: China leaves world CPI from 2025Q2,
     and Japan after 2025Q4 (annual inflation ends in 2025). The weights are
     renormalised each time."""
     _, df, _ = built
@@ -683,26 +667,19 @@ def test_v1_proxies_are_two_sevenths_us_and_five_sevenths_euro_area(built):
 
 # ------------------------------------------- build(): the edge of the sample
 
-def test_the_shortest_series_sets_the_last_quarter(dd):
-    """UK GDP for a quarter arrives after most other series. If it ends a
-    quarter early, so does the dataset."""
+def test_a_series_that_ends_a_quarter_early_stops_the_build(dd):
+    """The documented coverage must be complete, last quarter included."""
     write_raw(dd.RAW, ons_abmi=_growing(_q("1988Q1", "2026Q1"), G_UK_GDP, 4e5))
-    df, _ = dd.build()
-    assert str(df.index[-1]) == "2026Q1"
+    with pytest.raises(AssertionError, match="required window incomplete"):
+        dd.build()
 
 
 def test_a_series_that_ends_a_month_early_drops_the_whole_quarter(dd):
-    """No: it does not. This records current behaviour.
-
-    UK CPI to August 2026 gives a 2026Q3 value from two months. The dataset
-    does not show it only because another series (here, as in the 6 Nov 2026
-    vintage, euro-area and Japanese GDP) ends in 2026Q2 and the script caps
-    the sample at 2026Q2.
-    """
-    write_raw(dd.RAW, ons_d7bt=_growing(_m("1988-01", "2026-08"), G_UK_CPI_M,
+    """UK CPI to May 2026 has no 2026Q2 value, so the build stops."""
+    write_raw(dd.RAW, ons_d7bt=_growing(_m("1988-01", "2026-05"), G_UK_CPI_M,
                                         50.0))
-    df, _ = dd.build()
-    assert str(df.index[-1]) == "2026Q2"
+    with pytest.raises(AssertionError, match="required window incomplete"):
+        dd.build()
 
 
 def test_the_sample_is_capped_at_2026q2_even_when_every_series_runs_on(dd):
@@ -741,14 +718,39 @@ def test_a_late_start_trims_the_sample_and_fails_the_window_check(dd):
         dd.build()
 
 
-def test_the_window_check_stops_at_2023q2_not_at_the_estimation_end(dd):
-    """Records current behaviour. data/README.md says the script asserts
-    that 1992Q1-2025Q1 (the estimation window) is complete; the assertion
-    in the script covers 1992Q1-2023Q2. A dataset that ends in 2024Q4 still
-    builds."""
+def test_the_window_check_covers_the_estimation_window(dd):
+    """A dataset that ends in 2024Q4 misses the end of the estimation window
+    (2025Q1) and must not build."""
     write_raw(dd.RAW, ons_abmi=_growing(_q("1988Q1", "2024Q4"), G_UK_GDP, 4e5))
+    with pytest.raises(AssertionError, match="required window incomplete"):
+        dd.build()
+
+
+def test_hicp_from_december_1996_takes_growth_into_1997q1_from_germany(dd):
+    """The real HICP file starts in December 1996. That month alone is not a
+    quarter, so the leg starts in 1997Q1 and the German backcast supplies
+    growth into it."""
+    write_raw(dd.RAW, fred_CP0000EZ19M086NEST=_growing(
+        _m("1996-12", "2026-09"), G_EA_CPI_M, 70.0))
     df, _ = dd.build()
-    assert str(df.index[-1]) == "2024Q4"
+    assert _g(df, "world_cpi", "1997Q1") == pytest.approx(_weighted(ERA1, {
+        "us": G_US_CPI_OECD, "jp": G_JP_CPI, "cn": 3 * G_CN_CPI_M,
+        "ea": 3 * G_DE_CPI_M}))
+
+
+def test_a_missing_month_drops_the_us_leg_for_two_quarters(dd):
+    """October 2025 is blank in CPIAUCSL (6 Nov 2026 vintage). Under the
+    three-month rule the US leg has no 2025Q4 level, so it leaves world CPI
+    growth in 2025Q4 and in 2026Q1."""
+    us = _growing(_m("1988-01", "2026-09"), G_US_CPI_BLS_M, 115.0)
+    write_raw(dd.RAW, fred_CPIAUCSL=us.drop(pd.Period("2025-10", "M")))
+    df, _ = dd.build()
+    ea, jp = 3 * G_EA_CPI_M, np.log(1 + JP_ANNUAL_PCT / 100) / 4
+    assert _g(df, "world_cpi", "2025Q4") == pytest.approx(
+        _weighted(ERA3, {"ea": ea, "jp": jp}))
+    assert _g(df, "world_cpi", "2026Q1") == pytest.approx(ea)
+    assert _g(df, "world_cpi", "2026Q2") == pytest.approx(
+        _weighted(ERA3, {"us": 3 * G_US_CPI_BLS_M, "ea": ea}))
 
 
 # ------------------------------------------------------- finalise and main

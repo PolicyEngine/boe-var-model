@@ -258,3 +258,21 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
+
+  # TEMPORARY, removed before this pull request is final.
+  temp-sizing:
+    name: TEMP sizing (${{ matrix.script }})
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/full-quarters'
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [impact, essn]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run python temp_sizing/${{ matrix.script }}.py
