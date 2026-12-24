@@ -259,51 +259,12 @@ jobs:
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
 
-  # TEMPORARY, removed before this pull request is final: regenerate every
-  # artefact on the new data, the prior grid, and the noise comparison.
-  temp-artefacts:
-    name: TEMP ${{ matrix.name }} (${{ matrix.os }})
+  # TEMPORARY, removed before this pull request is final: the results stamped
+  # with the identification code, on the new data.
+  temp-stamped:
+    name: TEMP stamped results
     if: github.event_name == 'pull_request' && github.head_ref == 'vahid/full-quarters'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
-        name: [replication, forecasts, coverage, by-origin, rolling, lambda, covid, satellite]
-        include:
-          - {name: replication, cmd: "uv run python scripts/run_irf_reference.py && uv run python scripts/run_replication.py --draws 10000 --accepted 10000"}
-          - {name: forecasts, cmd: "uv run python scripts/run_forecast_revision.py --draws 6000 && uv run python scripts/run_external_comparison.py > results/external_q3.txt && uv run python scripts/run_external_comparison.py --quarters 2026Q3,2026Q4,2027Q3,2027Q4,2028Q3,2028Q4,2029Q3,2029Q4 > results/external_all.txt"}
-          - {name: coverage, cmd: "uv run python scripts/run_coverage_evaluation.py"}
-          - {name: by-origin, cmd: "uv run python scripts/run_coverage_by_origin.py"}
-          - {name: rolling, cmd: "uv run python scripts/run_rolling_evaluation.py"}
-          - {name: lambda, cmd: "uv run python scripts/run_lambda_sensitivity.py"}
-          - {name: covid, cmd: "uv run python scripts/run_covid_volatility_evaluation.py"}
-          - {name: satellite, cmd: "uv run python scripts/run_satellite_validation.py && uv run python scripts/compare_ecb_seasonal.py"}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    env:
-      MPLBACKEND: Agg
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: ${{ matrix.cmd }}
-      - run: mkdir out && git add -A results src && git diff --cached --name-only | xargs tar cf - | tar xf - -C out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: art-${{ matrix.name }}-${{ matrix.os }}
-          path: out/
-
-  temp-prior-grid:
-    name: TEMP prior grid (lam ${{ matrix.lam }}, mu ${{ matrix.mu }})
-    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/full-quarters'
-    strategy:
-      fail-fast: false
-      matrix:
-        lam: ["0.2", "0.5", "1.04"]
-        mu: ["0.3", "0.5", "1", "5"]
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -311,29 +272,14 @@ jobs:
           ref: ${{ github.head_ref }}
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
-      - run: uv run python scripts/run_prior_sensitivity.py --cell ${{ matrix.lam }} ${{ matrix.mu }} --out-dir cells
+      - run: |
+          mkdir -p out
+          uv run python scripts/run_irf_reference.py
+          for l in 0.2 0.5 1.04; do for m in 0.3 0.5 1 5; do
+            uv run python scripts/run_prior_sensitivity.py --cell $l $m --out-dir out/cells
+          done; done
+          cp results/irf_reference.json results/irf_vs_paper.md out/
       - uses: actions/upload-artifact@v4
         with:
-          name: cell-${{ matrix.lam }}-${{ matrix.mu }}
-          path: cells/
-
-  temp-noise:
-    name: TEMP noise (seeds from ${{ matrix.first }})
-    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/full-quarters'
-    strategy:
-      fail-fast: false
-      matrix:
-        first: [0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240]
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: uv run python -W ignore scripts/compare_data_vintages.py --seeds ${{ matrix.first }} 16 --out part-${{ matrix.first }}.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: noise-${{ matrix.first }}
-          path: part-*.json
+          name: stamped
+          path: out/
