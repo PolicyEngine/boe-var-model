@@ -21,6 +21,7 @@ uses lam / lag^2.
 * ``B``: lam / lag with lam 0.2.
 * ``C``: lam / lag with lam 0.42, which maximises the marginal likelihood of
   the structural specification under that decay.
+* ``D``: B, with each variable's scale taken without the Covid quarters.
 """
 
 from __future__ import annotations
@@ -61,9 +62,26 @@ class GLPDecayBVAR(BVAR):
         return Y, X
 
 
+class CovidFreeScalesBVAR(GLPDecayBVAR):
+    """Also takes each AR(1) scale without the quarters that have a dummy."""
+
+    def _prior_dummies(self, s):
+        if self.dummies is not None:
+            y = self.y
+            s = np.empty(self.k)
+            for i in range(self.k):
+                Z = np.column_stack([np.ones(len(y) - 1), y[:-1, i],
+                                     self.dummies[1:]])
+                b, _, rank, _ = np.linalg.lstsq(Z, y[1:, i], rcond=None)
+                e = y[1:, i] - Z @ b
+                s[i] = np.sqrt(e @ e / (len(e) - rank))
+        return super()._prior_dummies(s)
+
+
 # the forecast scripts use no dummy-initial-observation prior (theta None); the
 # structural run sets theta 1. "+theta" gives the forecasts the structural prior.
-ARMS = {"A": (BVAR, 0.2), "B": (GLPDecayBVAR, 0.2), "C": (GLPDecayBVAR, 0.42)}
+ARMS = {"A": (BVAR, 0.2), "B": (GLPDecayBVAR, 0.2), "C": (GLPDecayBVAR, 0.42),
+        "D": (CovidFreeScalesBVAR, 0.2)}
 SEED_STEP = 1000  # seed i is the published seed + 1000 i, so seed 0 is it
 GROUPS = {"global": analysis.WORLD_SHOCKS, "domestic": analysis.UK_SHOCKS}
 SINGLES = {s: [SHOCKS.index(s)] for s in ("uk_demand", "uk_supply",
@@ -145,21 +163,6 @@ def one(arm: str, seed: int, draws: int = ref.DRAWS) -> dict:
     return out
 
 
-class CovidFreeScales(GLPDecayBVAR):
-    """Also takes the AR(1) scales with the six Covid quarters dummied out."""
-
-    def _prior_dummies(self, s):
-        y, p = self.y, self.k * self.lags + 1
-        D = self.dummies[1:]
-        scales = []
-        for i in range(self.k):
-            Z = np.column_stack([np.ones(len(y) - 1), y[:-1, i], D])
-            e = y[1:, i] - Z @ np.linalg.lstsq(Z, y[1:, i], rcond=None)[0]
-            scales.append(np.sqrt(e @ e / (len(e) - Z.shape[1])))
-        assert self.m - p == D.shape[1]
-        return super()._prior_dummies(np.array(scales))
-
-
 def optimum() -> None:
     from scipy.optimize import minimize_scalar
 
@@ -168,7 +171,8 @@ def optimum() -> None:
             ("lam / lag", GLPDecayBVAR, ref.EST_END),
             ("lam / lag", GLPDecayBVAR, "2019Q4"),
             ("lam / lag", GLPDecayBVAR, "2011Q4"),
-            ("lam / lag, Covid-free scales", CovidFreeScales, ref.EST_END)):
+            ("lam / lag, Covid-free scales", CovidFreeScalesBVAR,
+             ref.EST_END)):
         def lml(lam, cls=cls, end=end):
             return model_for(cls, lam, end).log_marginal_likelihood()
         r = minimize_scalar(lambda x: -lml(x), bounds=(0.05, 5),
@@ -196,12 +200,13 @@ def summary(paths: list[str]) -> None:
              for k in rows[a][first]} for a in ARMS}
     print("| Quantity | " + " | ".join(
         f"{a}: average (one-seed sd), published seed" for a in ARMS)
-        + " | B − A (standard error) | C − A (standard error) |")
-    print("|---" * (len(ARMS) + 3) + "|")
+        + "".join(f" | {a} − A (standard error)" for a in list(ARMS)[1:])
+        + " |")
+    print("|---" * 2 * len(ARMS) + "|")
     for k in x["A"]:
         cells = [f"{v[k].mean():.4f} ({v[k].std(ddof=1):.4f}), "
                  f"{rows[a][first][k]:.4f}" for a, v in x.items()]
-        for a in "BC":
+        for a in list(ARMS)[1:]:
             d = x[a][k] - x["A"][k]
             cells.append(f"{d.mean():+.4f} "
                          f"({d.std(ddof=1) / len(d) ** .5:.4f})")
@@ -313,8 +318,8 @@ def forecast_summary(paths: list[str]) -> None:
         print(a, "90% width / A", w.round(3), round(float(w.mean()), 3))
     rng = np.random.default_rng(0)
     T = len(crps["A"])
-    for a, base in [(a, "A") for a in names[1:]] + [("C", "B"), ("C+theta",
-                                                                 "B+theta")]:
+    for a, base in [(a, "A") for a in names[1:]] + [
+            (x + t, "B" + t) for x in "CD" for t in ("", "+theta")]:
         def ratio(idx, a=a, base=base):
             # variable by horizon, then averaged, as lambda_sensitivity does
             return (crps[a][idx].mean(axis=0)
@@ -347,6 +352,7 @@ def main() -> None:
     p.add_argument("--seeds", type=int, default=256)
     p.add_argument("--draws", type=int, default=ref.DRAWS)
     p.add_argument("--out")
+    p.add_argument("--arms", nargs="+", choices=list(ARMS), default=list(ARMS))
     p.add_argument("--summary", nargs="+")
     p.add_argument("--optimum", action="store_true")
     p.add_argument("--forecast", nargs=2, metavar=("PRIOR", "SEED_INDEX"))
@@ -367,7 +373,8 @@ def main() -> None:
         p.error("--part needs --out")
     i, n = a.part
     seeds = [ref.SEED + SEED_STEP * j for j in range(i, a.seeds, n)]
-    out = {arm: {str(s): one(arm, s, a.draws) for s in seeds} for arm in ARMS}
+    out = {arm: {str(s): one(arm, s, a.draws) for s in seeds}
+           for arm in a.arms}
     with open(a.out, "w") as f:
         json.dump(out, f)
 
