@@ -15,7 +15,7 @@ replication fidelity.
 | 4. Dummy-initial-observation prior | Done | `BVAR(theta=...)`; θ = 1 in `run_replication.py` |
 | 5. Marginal-likelihood hyperparameters | Available, not used for the committed run | `bvar.optimize_hyperparameters`, `run_replication.py --optimize-hyper` |
 | 6. Separate φ for the Covid dummies | Open (equivalent at the default φ = 0.001) | `BVAR(eps_const=...)` covers constant and dummies together |
-| 7. Lag-decay exponent as a parameter | Open (1/l² hard-coded) | `bvar.py` |
+| 7. Lag decay | Open: ours is faster than GLP's (issue #57) | `bvar.py` |
 | 8. Covid component in the historical decomposition | Done | `analysis.hd_median(..., dummies=)`; black bars in `fig6` |
 
 The text below is the original review (July 2026), kept as written.
@@ -73,9 +73,13 @@ reports monetary policy as the largest domestic CPI contributor).
    `docs/methodology.md` §7.4 overstates the deviation. A separate φ knob (with
    optional marginal-likelihood grid, à la `OptimalPhi.m`) matches it exactly.
 
-7. **Parameterize the lag-decay exponent** (we hardcode 1/l²; GLP use 2, BEAR
-   defaults to 1 with range [1,2]) and optionally δ < 1 own-lag prior mean for
-   Bank Rate (BEAR default ar = 0.8). Low priority.
+7. **Correct the lag decay.** (Corrected 24 December 2026; the original note
+   read "we hardcode 1/l²; GLP use 2" as agreement.) GLP's 2 is the exponent on
+   the prior *variance*, so their standard deviation is λ/l (ECB Working Paper
+   1494, p. 11). We hard-code a *standard deviation* of λ/l². See issue #57 and
+   `docs/decisions.md`. Also, optionally, δ < 1 own-lag prior mean for
+   Bank Rate (BEAR default ar = 0.8), which is low
+   priority.
 
 8. **Historical decomposition: report Covid-dummy contributions as an explicit
    separate component** (VAR-Toolbox `compute_HD.m` pattern), like the black
