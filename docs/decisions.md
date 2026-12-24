@@ -276,7 +276,8 @@ below has the current ones, which read the same.
 medians. They now ask about the posterior mean of the group share: the shocks'
 share of total variance on each accepted draw, then averaged. The UK GDP and
 UK CPI checks both use it, on pull requests and nightly. The pull-request
-check gates. The nightly one is report only: its step does not fail the build.
+check gates. A nightly failure fails the nightly run (it was report only until
+later the same day).
 
 **Why.** It is the statistic the paper's Figure 4 plots ("the mean of the sum
 of the decomposition into each identified shock", Section 3.2), and its "around
