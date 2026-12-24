@@ -61,8 +61,8 @@ averages 256 seeds on the new prior (PR #55).
 - **The effect of Bank Rate on UK CPI is larger and very uncertain.** Per 100bp
   on impact, the 68% range taken draw by draw is −8.8% to −1.2% after two years
   and −9.4% to −1.5% after five.
-- **The effect on UK GDP is no longer clear.** Its 68% band includes zero from one
-  year on. Before, it did not.
+- **The effect on UK GDP is no longer clear.** Its 68% band includes zero from two
+  quarters after the shock. Before, it did not.
 - **Without the Covid dummies the model forecasts much worse.** UK GDP eight
   quarters ahead has 1.62 times a random walk's RMSE, against 1.05 before. The
   published forecasts use the dummies. The unemployment satellite's evaluation
@@ -79,7 +79,7 @@ or skipped, so the pull request's own checks stay red until each is decided.
 | Test | Requires | Now |
 |---|---|---|
 | `test_the_tested_statistic_passes_for_every_seed` | average UK GDP share at least 4 one-seed standard deviations (2.6 points) inside its 33% to 58% band | 1.9 points; all 192 seeds are still inside the band |
-| `test_a_uk_rate_shock_barely_moves_world_gdp` | world GDP moves less than UK GDP on 80% of draws | 79.4% |
+| `test_a_uk_rate_shock_barely_moves_world_gdp` | world GDP moves less than UK GDP on 80% of draws | 79.4%; averaged over 32 seeds 79.6%, and 11 of them pass |
 | `test_monetary_policy_persistence_gap` | Bank Rate after five years above 0.4 of its impact rise | 0.30 (the paper: under 0.15) |
 | `test_published_spec_needs_wider_gdp_bands_than_the_headline_spec` | wider UK GDP bands with Covid dummies at 6 of 8 horizons | 4 |
 | `test_conformal_68_band_is_no_better_than_the_gaussian_factor` | conformal coverage at most 0.005 above the Gaussian's | 0.708 against 0.689 (target 0.68) |
