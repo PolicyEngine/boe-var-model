@@ -50,6 +50,8 @@ writeup of the method and of where this replication deviates from the paper.
 │   ├── run_common_sv_evaluation.py, run_variable_sv_evaluation.py # opt-in SV, held out (outputs not committed; see docs/band_decision.md)
 │   ├── run_satellite_validation.py # results/unemployment_satellite_validation.json
 │   ├── run_lambda_sensitivity.py # results/lambda_sensitivity.{json,md}: accuracy and coverage at other prior tightness (report only)
+│   ├── run_prior_sensitivity.py # results/prior_sensitivity.{json,md}: impulse responses and variance shares over a 3 × 4 prior grid (report only)
+│   ├── report_prior_sensitivity.py # tags those results, allowing for simulation noise
 │   ├── run_coverage_by_origin.py # results/coverage_by_origin.json: band scores per forecast origin
 │   ├── build_evaluation.py # results/evaluation.json: benchmark rows read by PolicyEngine/macro (--check in CI)
 │   ├── run_external_comparison.py # numbers in results/forecast_vs_boe_obr.md
@@ -199,11 +201,21 @@ Read these before quoting a forecast, a band or an impulse response.
   median leaves the 90% set involve a world series that is a proxy here
   (four world CPI, one world GDP).
   Re-running with the paper's own sample end (2023Q2) or with two lags
-  does not close the gap. Loosening the Minnesota prior from λ = 0.2 to
-  the marginal-likelihood optimum (λ = 1.04) does close much of it: Bank
-  Rate is 1.1bp higher after five years and UK CPI 0.35% lower
-  (`docs/decisions.md`, 25 November 2026). It does not forecast better
-  on average, though (PR #39). The published run still uses λ = 0.2.
+  does not close the gap (`docs/decisions.md`, 25 November 2026; those runs
+  used the importance weights from before the 24 December correction).
+  Loosening the Minnesota prior from λ = 0.2 to the marginal-likelihood
+  optimum (λ = 1.04) does close much of it: Bank Rate is 1.7bp higher after
+  five years and UK CPI 0.35% lower (`results/prior_sensitivity.md`). It does
+  not forecast better on average, though (PR #39). The published run still
+  uses λ = 0.2.
+- **Some structural conclusions depend on the prior.** Over 12 priors (λ
+  0.2 to 1.04, μ 0.3 to 5) the median UK GDP response 20 quarters after a
+  world supply shock splits 6 and 6 by sign, three of them within simulation
+  noise of zero, so its sign should not be quoted. The falls in UK GDP and UK
+  CPI after a monetary-policy tightening hold in all 12, clear of simulation
+  noise. The global share of UK CPI variance is within 5 points of 50% in all
+  12, but two cells are within noise of that limit, so the grid does not
+  settle it (`results/prior_sensitivity.md`).
 - **Year-on-year rates are log differences.** `forecast.py` computes YoY as
   a difference of 100·log levels, about x²/200 below the simple rates the
   BoE and OBR publish (0.04pp at 2.8%). The external comparison
