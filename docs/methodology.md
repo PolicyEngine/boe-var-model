@@ -181,7 +181,11 @@ sample, or about two minutes for the full-sample and pre-Covid runs. They give
 about 7,000 accepted draws. The command is
 `python scripts/run_external_comparison.py --draws 100000`. The noise figures
 come from a one-off GitHub Actions run (51596601833) and are not stored in the
-repository.
+repository. **They were measured on the prior before issue #57.** On the
+corrected prior fewer draws are accepted and the noise at 6,000 draws is higher:
+up to 0.11pp for CPI, 0.09pp for GDP and 0.13pp for Bank Rate (256 seeds,
+`results/data_vintage_comparison.md`). So 100,000 may leave no margin, and has
+not been remeasured.
 
 ## 6. Outputs and what they mean
 

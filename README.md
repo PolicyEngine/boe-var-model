@@ -200,8 +200,8 @@ Read these before quoting a forecast, a band or an impulse response.
   tightening raises Bank Rate by 8.5bp on impact and lowers UK CPI by 0.27%
   after two years and 0.31% after five. Scaled to 100bp on impact that is
   −3.1% and −3.7%. Taken draw by draw, averaged over 256 seeds, the 68%
-  ranges are −8.8% to −1.2% and −9.4% to −1.5% (PR #55). For UK GDP the 68%
-  band includes zero from two quarters on. The correction of issue #57 made the
+  ranges are −8.8% to −1.2% and −9.4% to −1.5% (PR #55). In the published run the 68% band for UK GDP
+  includes zero from two quarters on. The correction of issue #57 made the
   CPI effect larger and the GDP effect less certain.
 - **Impulse responses in prices are smaller than the paper's, and the policy
   rate is somewhat more persistent.** The paper gives its impulse responses only

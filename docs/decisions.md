@@ -79,7 +79,7 @@ or skipped, so the pull request's own checks stay red until each is decided.
 | Test | Requires | Now |
 |---|---|---|
 | `test_the_tested_statistic_passes_for_every_seed` | average UK GDP share at least 4 one-seed standard deviations (2.6 points) inside its 33% to 58% band | 1.9 points; all 192 seeds are still inside the band |
-| `test_a_uk_rate_shock_barely_moves_world_gdp` | world GDP moves less than UK GDP on 80% of draws | 79.4%; averaged over 32 seeds 79.6%, and 11 of them pass |
+| `test_a_uk_rate_shock_barely_moves_world_gdp` | world GDP moves less than UK GDP on 80% of draws | 79.4%; averaged over 32 seeds 79.6%, and 11 of them pass (run 51686569954, at 3bd8352) |
 | `test_monetary_policy_persistence_gap` | Bank Rate after five years above 0.4 of its impact rise | 0.30 (the paper: under 0.15) |
 | `test_published_spec_needs_wider_gdp_bands_than_the_headline_spec` | wider UK GDP bands with Covid dummies at 6 of 8 horizons | 4 |
 | `test_conformal_68_band_is_no_better_than_the_gaussian_factor` | conformal coverage at most 0.005 above the Gaussian's | 0.708 against 0.689 (target 0.68) |
