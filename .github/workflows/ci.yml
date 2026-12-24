@@ -258,25 +258,3 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
-
-  # TEMPORARY, removed before this pull request is final.
-  temp-fast:
-    name: TEMP fast weights
-    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/fast-weights'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: |
-          for l in 0.2 0.5 1.04; do for m in 0.3 0.5 1 5; do
-            uv run python scripts/run_prior_sensitivity.py --cell $l $m --out-dir cells
-          done; done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cells-fast
-          path: cells/
-      - run: uv run python temp_fast/compare.py 4500 2000 4500 6000 10000
