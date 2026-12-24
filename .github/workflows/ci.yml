@@ -36,7 +36,8 @@ jobs:
       #   3. FEVD shares sum to 1 (and each lies in [0, 1]) on EVERY draw
       #   4. the historical decomposition reconstructs the observed data on
       #      EVERY accepted draw
-      #   plus the global FEVD shares sitting inside the paper's stated band,
+      #   plus the global FEVD shares sitting inside the paper's stated band
+      #   (UK CPI is over its ceiling: a strict expected failure),
       #   and the numerical stress suite (tests/test_stress.py).
       # Excludes only `slow` (the weighted high-draw *magnitude* benchmark,
       # re-run nightly in slow-validation) and `calibration` (Monte-Carlo
@@ -258,31 +259,3 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
-
-  # TEMPORARY, removed before this pull request is final.
-  temp-seeds:
-    name: TEMP seeds ${{ matrix.i }}
-    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/seed-stable-tests'
-    strategy:
-      fail-fast: false
-      matrix:
-        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: |
-          I=${{ matrix.i }}
-          uv run python scripts/scan_test_seeds.py --offsets $((I*6+1001)) 6 --out scan-$I.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: seeds-${{ matrix.i }}
-          path: |
-            conv*-*.txt
-            fc-*.json
-            scan-*.json
