@@ -460,3 +460,26 @@ def test_forecast_evaluations_do_not_use_identification(monkeypatch):
         monkeypatch.setattr(ident, name, broken)
     for a, b in zip(before, results()):
         np.testing.assert_array_equal(a, b)
+
+
+@pytest.mark.parametrize("script", [
+    "run_coverage_evaluation", "run_coverage_by_origin",
+    "run_lambda_sensitivity", "run_covid_volatility_evaluation",
+    "run_satellite_validation"])
+def test_reduced_form_scripts_never_name_the_identification_code(script):
+    """Their committed results cannot depend on the importance weights."""
+    import ast
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / f"{script}.py"
+    used = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Name):
+            used.add(node.id)
+        elif isinstance(node, ast.Attribute):
+            used.add(node.attr)
+        elif isinstance(node, ast.ImportFrom):
+            used.update([node.module or "", *(a.name for a in node.names)])
+    assert not used & {"identify", "identification", "boe_var.identification",
+                       "permutation_search", "log_importance_weight",
+                       "count_relabellings"}

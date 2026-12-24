@@ -122,7 +122,9 @@ series as the response variable: world CPI after the world demand, world
 supply, UK supply and UK monetary-policy shocks, and world GDP after the UK
 supply shock. That is an association. It has not been shown that the proxies
 cause those gaps: the same PR finds that a looser prior closes much of the
-distance on the same data. What can be said is that the world block is the
+distance on the same data. (With the corrected importance weights of 24 December 2026 there are eight
+such panels; the added one is UK CPI after the world demand shock.) What can
+be said is that the world block is the
 part of the model where the inputs are known to differ from the paper's.
 
 ## Closer published series
