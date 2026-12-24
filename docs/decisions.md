@@ -6,7 +6,10 @@ Newest first. `docs/band_decision.md` is the longer note for the 90% band
 
 ## 24 December 2026 (Opus 5.6; full quarters in world CPI, issue #41)
 
-### Average monthly data over full quarters only (proposed; Vahid decides)
+### Average monthly data over full quarters only (adopted)
+
+**Vahid approved this rule on 24 December 2026**, including the interpolated
+October 2025 value.
 
 **The problem.** World CPI treated three part quarters as whole ones: 1996Q4
 for the euro area (December alone), 2025Q4 for the United States (October was
@@ -54,6 +57,30 @@ tags change; each cell is one seed, so that may be noise.
 **Left out.** Dropping October 2025 without filling it (the quarterly splice);
 Germany's own index in place of HICP before 1997, which stays a stand-in for
 the area either way.
+
+## 24 December 2026 (Opus 5.6; seed-dependent checks)
+
+### The UK CPI variance-share gate (corrected)
+
+**The pull-request gate on the global share of UK CPI variance was passing by
+luck.** The gate asks that the share (renormalised sum of per-shock medians,
+four quarters, sample to 2023Q2, no importance weights) is between 0.30 and
+0.60. At 600 draws it failed for 129 of 192 seeds. With enough draws the share
+is 0.622, above the ceiling. The ceiling is unchanged and is now a strict
+expected failure; the floor still gates, and a pin at 0.622 ± 0.025 catches a
+rise. With the importance weights the same statistic is 0.601, on the ceiling,
+so the check passes or fails by seed. Neither is a published number: the
+published global share of UK CPI is the posterior mean, 49.9%
+(`results/summary.md`; 52.2% on the full-quarter world CPI of the entry above).
+
+**Where the counts come from.** None of these outputs is stored in the
+repository.
+
+- 129 of 192 seeds: GitHub Actions run 51596601833, with
+  `scripts/scan_test_seeds.py`. All 129 failures were UK CPI over the ceiling.
+- 0.601: run 51594563298, the mean of 52 seeds at 100,000 draws.
+- No failure of the corrected gate in 96 other seeds: run 51602179341.
+- 0.622: a local run, not Actions, the mean of 8 seeds at 20,000 draws.
 
 ## 24 December 2026 (Opus 5.6; importance weights)
 

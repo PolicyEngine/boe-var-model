@@ -12,9 +12,9 @@ draw, for any size and sign:
     gives twice the path.
 
 The shape checks after that are properties of the fitted posterior, stated
-as posterior probabilities with thresholds well inside the measured values
-(measured on the fast ``identified`` fixture, 43 accepted draws: 0.88, 0.84,
-0.95, 0.79). They pin what the model says. They are NOT a numerical
+as posterior probabilities with thresholds well inside the converged values
+(0.81 and 0.87, 0.81, 0.90, 0.73 on the ``identified_many`` fixture, where one
+seed has a standard deviation of about 0.01). They pin what the model says. They are NOT a numerical
 validation against Brignone & Piffer (2025) Figures 2-3, which needs the
 authors' numbers (issue #11).
 """
@@ -86,8 +86,8 @@ def test_a_rate_rise_of_given_size_scales_exactly(setup):
 
 
 @pytest.fixture(scope="module")
-def mp_irfs(identified):
-    return np.stack([irf(d, B, H)[:, MP, :] for d, B in identified.pairs])
+def mp_irfs(identified_many):
+    return np.stack([irf(d, B, H)[:, MP, :] for d, B in identified_many.pairs])
 
 
 def test_bank_rate_response_is_persistent_but_decays(mp_irfs):
@@ -130,8 +130,8 @@ WORLD_ENERGY = SHOCK_NAMES.index("World energy")
 def test_mp_shock_lowers_energy_and_world_cpi_but_not_significantly(mp_irfs):
     """Paper p.11: a UK monetary policy shock "generates a negative response
     of CPI energy and World CPI, though not particularly significant".
-    Measured at h=1/4/8: P(<0) world CPI 0.84/0.79/0.72, CPI energy
-    0.60/0.67/0.67, so the sign is right and the 90% set still spans zero."""
+    Measured at h=1/4/8: P(<0) world CPI 0.79/0.78/0.77, CPI energy
+    0.63/0.66/0.68, so the sign is right and the 90% set still spans zero."""
     for var in (WORLD_CPI, CPI_ENERGY):
         for h in (1, 4, 8):
             r = mp_irfs[:, var, h]
@@ -139,12 +139,12 @@ def test_mp_shock_lowers_energy_and_world_cpi_but_not_significantly(mp_irfs):
             assert (r > 0).mean() >= 0.05, ("90% set excludes zero", var, h)
 
 
-def test_bank_rate_does_not_significantly_respond_to_world_energy(identified):
+def test_bank_rate_does_not_significantly_respond_to_world_energy(identified_many):
     """Paper p.11: under the expansionary world energy shock, "Bank Rate,
     which is left unconstrained, does not significantly respond". The 68%
-    credible set straddles zero at h=0..8 (measured 16th pct -0.011 to
-    -0.064, 84th 0.091 to 0.131)."""
+    credible set straddles zero at h=0..8 (16th percentile at most
+    -0.038, 84th at least 0.117)."""
     br = np.stack([irf(d, B, 9)[BANK_RATE, WORLD_ENERGY, :]
-                   for d, B in identified.pairs])
+                   for d, B in identified_many.pairs])
     lo, hi = np.percentile(br, [16, 84], axis=0)
     assert (lo < 0).all() and (hi > 0).all(), (lo, hi)

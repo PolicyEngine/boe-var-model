@@ -156,6 +156,26 @@ accepted out of 10,000 posterior draws (ESS 268, `results/summary.md`).
 One rotation is tried per posterior draw, so the accepted count follows
 from `--draws`; `--accepted` only sets a floor on the posterior draws.
 
+**Recommended draws for the next forecast comparison in this repository
+(`results/forecast_vs_boe_obr.md`): 100,000** (a recommendation, not yet used;
+archived rounds stay as they are). This does not change the hosted tool or new
+PolicyEngine/macro rounds, which use 10,000 draws by default for speed; by the
+same scaling their medians carry about 0.06pp of simulation noise for CPI,
+0.05pp for GDP and 0.08pp for Bank Rate. At the 6,000 draws used here so far,
+one run's medians carry a simulation noise of up to 0.08pp
+for CPI, 0.07pp for GDP and 0.10pp for Bank Rate (standard deviation over 64
+seeds, horizons to 2029Q4). At 60,000 draws CPI and GDP are under 0.03pp at
+every horizon, but Bank Rate is still 0.034pp. At 80,000 all three are, with
+Bank Rate at 0.029pp, so 100,000 leaves a small margin. The 68% band edges
+stay noisier: up to 0.040pp at 80,000, for Bank Rate. On a GitHub Actions
+runner 80,000 draws take 48 seconds on average (83 at most) and 120,000 take
+72 (123 at most), so 100,000 take about one minute for each estimation
+sample, or about two minutes for the full-sample and pre-Covid runs. They give
+about 7,000 accepted draws. The command is
+`python scripts/run_external_comparison.py --draws 100000`. The noise figures
+come from a one-off GitHub Actions run (51596601833) and are not stored in the
+repository.
+
 ## 6. Outputs and what they mean
 
 - **Impulse responses (Figs. 2–3):** dynamic response of each variable to a

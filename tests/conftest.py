@@ -99,6 +99,14 @@ def identified():
 
 
 @pytest.fixture(scope="session")
+def identified_many():
+    """The same unweighted SVAR from 40,000 posterior draws, about 2,900
+    accepted (session-cached, ~10 s). For checks on magnitudes: with the ~45
+    accepted draws of ``identified`` their result depends on the seed."""
+    return _build_identified(compute_weights=False, n_draws=40_000)
+
+
+@pytest.fixture(scope="session")
 def identified_weighted():
     """Heavy, importance-WEIGHTED, high-draw identified SVAR (session-cached).
 
