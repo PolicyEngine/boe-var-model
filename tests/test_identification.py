@@ -358,3 +358,105 @@ def test_identify_diagnostics_and_weak_inference_warnings(rng):
     # ESS-only warning.
     msgs = weak_inference_warnings(150, 40.0, 1000)
     assert len(msgs) == 1 and "ESS" in msgs[0]
+
+
+# ---------------------------------------------------------------------------
+# Several valid relabellings: the permutation step needs a weight
+# ---------------------------------------------------------------------------
+
+
+def _global_shock_looks_identified(B):
+    """Column 3 (unidentified global) fits demand or energy, up to sign."""
+    col = B[:, ident.SHOCKS.index("unident_global")]
+    return any(all(f * s * col[v] > 0 for v, s in SIGN_RESTRICTIONS[shock])
+               for shock in ("world_demand", "world_energy") for f in (1, -1))
+
+
+def test_relabelling_weight_matches_plain_rejection_sampling(monkeypatch):
+    """The permutation search must target the same distribution as drawing a
+    rotation and keeping it only if it satisfies the signs as drawn.
+
+    Sigma is made up and fixed. Only world demand and world energy carry
+    signs, so plain rejection keeps enough draws. The statistic is the share
+    of draws whose unidentified global shock looks like one of those two:
+    exactly the draws with a second valid relabelling. Runs through
+    ``identify``, with the zero-restriction weight switched off because plain
+    rejection does not have it either.
+    """
+    signs = {k: v if k in ("world_demand", "world_energy") else []
+             for k, v in SIGN_RESTRICTIONS.items()}
+    monkeypatch.setattr(ident, "SIGN_RESTRICTIONS", signs)
+    monkeypatch.setattr(ident, "log_importance_weight", lambda d, Q: 0.0)
+    demand = np.array([1, 1, 0.5, 0, 0, 1, 1, 1.0])
+    energy = np.array([1, -1, -1, 0, 0, -1, -1, 1.0])
+    Sigma = (0.36 * np.eye(K) + 1.5 * np.outer(demand, demand)
+             + 1.5 * np.outer(energy, energy))
+    n = 8000
+    L = np.linalg.cholesky(Sigma)
+    rng = np.random.default_rng(1)
+    plain = []
+    for _ in range(n):
+        B = check_signs(L @ draw_Q(Sigma, rng), signs)
+        if B is not None:
+            plain.append(_global_shock_looks_identified(B))
+    out = identify([SimpleNamespace(Sigma=Sigma)] * n,
+                   rng=np.random.default_rng(2))
+    hit = np.array([_global_shock_looks_identified(B) for _, B, _ in out],
+                   dtype=float)
+    w = np.array([w for _, _, w in out])
+
+    target = np.mean(plain)
+    se = np.sqrt(target * (1 - target) / len(plain)
+                 + np.average((hit - target) ** 2, weights=w) / ident.ess(w))
+    assert abs(np.average(hit, weights=w) - target) < 3 * se
+    # without the count, the same draws miss by far more than sampling noise
+    assert abs(hit.mean() - target) > 8 * se
+
+
+def test_count_relabellings_on_known_matrices(rng):
+    B = satisfying_B(rng)
+    demand, energy = B[:, 0].copy(), B[:, 1].copy()
+    # a UK column always fits one of the three UK shocks
+    B[[3, 5, 7], 7] = [1.0, 1.0, 1.0]
+    B[:, 3] = 0.05 * np.array([1, -1, 1, 1, 1, 1, -1, 1.0])   # fits neither
+    assert ident.count_relabellings(B) == 2
+    for col in (demand, -energy):
+        B[:, 3] = col
+        assert ident.count_relabellings(B) == 4
+        shuffled = shuffle_within_blocks(B, rng)
+        assert ident.count_relabellings(shuffled) == 4
+
+
+def test_forecast_evaluations_do_not_use_identification(monkeypatch):
+    """Coverage and rolling accuracy score the reduced-form VAR. They must
+    run, and give the same numbers, when every identification function is
+    unusable, so a change in the weights cannot move them."""
+    import importlib
+    import sys
+    from pathlib import Path
+
+    from boe_var.data import load_data
+    from boe_var.evaluation import rolling_origin_evaluation
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    try:
+        cov = importlib.import_module("run_coverage_evaluation")
+    finally:
+        sys.path.pop(0)
+    y = load_data().to_numpy(float)
+
+    def results():
+        hits, _ = cov.run_coverage(y, first_origin=126, n_draws=20)
+        roll = rolling_origin_evaluation(y, horizons=8, first_origin=126)
+        return hits[90], np.array([r["bvar_rmse"] for r in roll["horizons"]])
+
+    before = results()
+
+    def broken(*args, **kwargs):
+        raise AssertionError("identification was called")
+
+    for name in ("identify", "draw_Q", "permutation_search", "check_signs",
+                 "count_relabellings", "log_importance_weight"):
+        monkeypatch.setattr(ident, name, broken)
+    for a, b in zip(before, results()):
+        np.testing.assert_array_equal(a, b)

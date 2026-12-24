@@ -45,8 +45,11 @@ The text below is the original review (July 2026), kept as written.
    {world_demand, world_energy, unident_global} and
    {uk_demand, uk_supply, uk_monpol, unident_uk} (world_supply fixed) —
    for a sign-satisfying assignment before rejecting (Algorithm 1 +
-   Proposition 1; no extra weights needed for the permutation step;
-   ~2³·3!·2⁴·4! ≈ 18k equivalent draws per Q).
+   Proposition 1; ~2³·3!·2⁴·4! ≈ 18k equivalent draws per Q). When several
+   relabelings are valid one is kept at random, so the draw's weight must be
+   multiplied by their number (`identification.count_relabellings`). This
+   note said until 24 December 2026 that no extra weight was needed; that was
+   wrong.
 
 After 1–3, re-check the UK monetary-policy FEVD share of CPI — items 1 and 2
 are the two candidate mechanisms for our discrepancy with the paper (which
