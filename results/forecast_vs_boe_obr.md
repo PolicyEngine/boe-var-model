@@ -29,7 +29,13 @@ four-quarter rates.
   Bank Rate, 0.57pp lower in 2028Q3 and 0.79pp lower in 2029Q3. CPI is 0.17pp
   higher in 2027Q3 and 0.40pp lower in 2029Q3. The 68% bands are wider from
   2027 on.
-- **Noise in any one run:** #NOISE#
+- **Averaged over 256 seeds**, which removes the noise, the correction lowers
+  Bank Rate by 0.37pp in 2028Q3 and 0.61pp in 2029Q3, raises CPI by 0.29pp in
+  2027Q3 and lowers it by 0.25pp in 2029Q3
+  (`results/data_vintage_comparison.md` before and after issue #57).
+- **Noise in any one run:** the standard deviation across seeds is about
+  0.02pp in 2026Q3 and 0.07 to 0.11pp from 2027Q3 for the CPI and GDP medians,
+  up to 0.13pp for Bank Rate and up to 0.12pp for the 68% edges.
 - The Q4 medians for 2026 / 2027 / 2028 / 2029 are CPI 3.55 / 3.39 / 2.90 /
   2.84, GDP 2.02 / 0.96 / 1.19 / 1.47 and unemployment 4.83 / 4.85 / 4.92 /
   4.91. Every BoE November central figure for CPI, GDP and unemployment is
@@ -61,7 +67,9 @@ sample: 431 accepted draws, ESS 181.0. Simple four-quarter rates.
   draws differ, so the table moves by up to 0.14pp (GDP 2029Q3) on medians.
   That is simulation noise. Over 256 seeds on both datasets the mean change
   is 0.01pp or less for every CPI, GDP, Bank Rate and unemployment median and
-  under 0.02pp for every 68% band edge. None is clear of noise (`results/data_vintage_comparison.md`).
+  under 0.02pp for every 68% band edge. None is clear of noise
+  (`results/data_vintage_comparison.md`, since rerun on the corrected prior:
+  still none is clear of noise, and medians change by up to 0.02pp).
 - **Noise in any one run:** the standard deviation across seeds is about
   0.02pp in 2026Q3 and 0.06 to 0.08pp from 2027 for the CPI and GDP medians,
   and up to 0.10pp for the 68% edges.

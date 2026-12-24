@@ -4,6 +4,113 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
+## 25 December 2026 (Opus 5.6; the lag decay of the prior, issue #57)
+
+### Correct the lag decay, keep λ = 0.2 (adopted)
+
+**Vahid chose this option**: correct the decay, for the structural run and the
+forecasts, and keep λ = 0.2. The scales and each run's θ setting stay as they
+were. The comparison he chose from, with two alternatives, is in PR #55.
+
+**The error.** Brignone and Piffer say they "follow Giannone et al. (2015)"
+(p. 10). In that prior the *variance* of a lag coefficient falls with the square
+of the lag (ECB Working Paper 1494, p. 11), so its standard deviation is
+λ s_i / (l s_j). Our code had l² in the standard deviation. That shrank distant
+lags much too hard. It was a coding mistake, not a choice. A test now pins the
+standard deviation itself, the ratio of scales across variables and the decay
+over four lags (`tests/test_bvar.py`); the old code fails it. An audit of the
+rest of the prior found no other error of this kind. It found two smaller points,
+in issue #59. One of them, two missing degrees of freedom, would move every
+result slightly when it is fixed.
+
+**Published run, old and new.** Seed 20260812, 10,000 draws. The last column
+averages 256 seeds on the new prior (PR #55).
+
+| | Old | New | New, average over seeds |
+|---|---|---|---|
+| Log marginal likelihood | −1765.3 | −1717.8 | same in every run |
+| Accepted draws / effective sample size | 652 / 268 | 586 / 237 | 607 / 238 |
+| Global share of UK GDP, one year | 37.7% | 34.1% | 34.9% |
+| Global share of UK CPI, one year | 52.2% | 51.3% | 51.1% |
+| Domestic share of UK GDP / UK CPI | 39.6% / 25.1% | 41.8% / 26.4% | 41.1% / 26.4% |
+| Policy shock, Bank Rate: impact / 1 / 2 / 5 years, bp | 8.5 / 8.4 / 7.2 / 4.8 | 8.5 / 9.3 / 6.2 / 2.6 | 8.2 / 9.8 / 6.5 / 2.7 |
+| Policy shock, UK CPI after 2 / 5 years | −0.16% / −0.21% | −0.27% / −0.31% | −0.25% / −0.30% |
+| Policy shock, UK GDP after 2 / 5 years | −0.14% / −0.16% | −0.13% / −0.12% | −0.12% / −0.12% |
+| Per 100bp on impact, UK CPI after 2 / 5 years | −1.9% / −2.5% | −3.1% / −3.7% | −3.1% / −3.7% |
+| Per 100bp on impact, UK GDP after 2 / 5 years | −1.7% / −1.9% | −1.5% / −1.5% | −1.5% / −1.5% |
+| Paper's medians inside our 68% / 90% set | 77% / 92% | 96% / 100% | 96% / 100% |
+
+**Held-out forecasts, committed seed**
+
+| | Old | New |
+|---|---|---|
+| 90% coverage, raw | 0.766 | 0.781 |
+| 68% coverage, raw | 0.617 | 0.621 |
+| 90% coverage, split sample | 0.825 | 0.843 |
+| RMSE below the random walk with drift, of 64 | 47, none significant | 35, none significant |
+
+**What it costs**
+
+- **Forecasts are slightly worse.** Average CRPS is 2.4% higher over 16 seeds, or
+  0.9% without the forecasts made in 2020Q2. Bank Rate is 14% worse; UK CPI is 7%
+  better.
+- **The global share of UK GDP now fails its check**, 40% plus or minus 5 points,
+  at the published seed (34.1%). It is a narrow miss: the average over seeds is
+  34.9%, and 103 of 256 seeds would pass. We report the published seed and did not
+  look for one that passes. The other five verdicts do not change.
+- **The effect of Bank Rate on UK CPI is larger and very uncertain.** Per 100bp
+  on impact, the 68% range taken draw by draw is −8.8% to −1.2% after two years
+  and −9.4% to −1.5% after five.
+- **The effect on UK GDP is no longer clear.** Its 68% band includes zero from one
+  year on. Before, it did not.
+- **Without the Covid dummies the model forecasts much worse.** UK GDP eight
+  quarters ahead has 1.62 times a random walk's RMSE, against 1.05 before. The
+  published forecasts use the dummies. The unemployment satellite's evaluation
+  does not, and its error past four quarters rises from 1.4 to 2.0 times
+  no-change. On all targets, Covid included, it is now worse than no-change one
+  quarter ahead too (1.06 against 0.99). PR #55 did not measure these two.
+
+**What did not change.** No threshold, evaluation rule or check. No archived
+forecast round and no data vintage.
+
+**Checks that now fail.** Seven tests fail on the new results. None has been loosened
+or skipped, so the pull request's own checks stay red until each is decided.
+
+| Test | Requires | Now |
+|---|---|---|
+| `test_the_tested_statistic_passes_for_every_seed` | average UK GDP share at least 4 one-seed standard deviations (2.6 points) inside its 33% to 58% band | 1.9 points; all 192 seeds are still inside the band |
+| `test_a_uk_rate_shock_barely_moves_world_gdp` | world GDP moves less than UK GDP on 80% of draws | 79.4% |
+| `test_monetary_policy_persistence_gap` | Bank Rate after five years above 0.4 of its impact rise | 0.30 (the paper: under 0.15) |
+| `test_published_spec_needs_wider_gdp_bands_than_the_headline_spec` | wider UK GDP bands with Covid dummies at 6 of 8 horizons | 4 |
+| `test_conformal_68_band_is_no_better_than_the_gaussian_factor` | conformal coverage at most 0.005 above the Gaussian's | 0.708 against 0.689 (target 0.68) |
+| `test_tags_and_text_follow_from_the_cells` | all statements in the prior grid true of the published run | 3 are false |
+| `test_no_forecast_figure_is_clear_of_simulation_noise` | the world CPI change of 24 December moves no forecast median by 0.015pp or more | 0.018pp; none is clear of noise |
+
+The third to seventh pin findings that were true on the old prior and are not now.
+The first two are checks on the model.
+
+**Seed checks on the global shares** (`results/global_share_seeds.md`, sample to
+2023Q2). Pull-request check: 37.3% for UK GDP
+and 53.8% for UK CPI (39.4% and 53.8% before). Nightly check: 34.9% and 52.0%
+(37.0% and 52.4% before). All 192 seeds pass both. The nightly UK GDP average is
+now 1.9 points above the floor of its band.
+
+**The two datasets compared again** (`results/data_vintage_comparison.md`). 256 seeds, both files
+on the new prior. 7 of 163 numbers are clear of noise, none of them a forecast,
+and the largest is a third of one run's noise. The mean change in a forecast
+median is now up to 0.018pp (CPI in 2027Q3) and up to 0.024pp for a 68% band
+edge; on the old prior these were 0.01pp or less and under 0.02pp. This file uses seeds
+0 to 255 and gives 34.8% for the UK GDP share, with 113 seeds inside 35% to 45%.
+PR #55 used other seeds, starting from the published one: 34.9% and 103.
+
+**Runs.** GitHub Actions run 51682850289, at commit c90ef4c. The model code, the
+data and every script that draws are unchanged since that commit.
+
+**Not regenerated.** `results/score_2026q3.md`, the stored forecasts it scores and
+the archived rounds: they record what was published at the time.
+`results/ecb_seasonal_check.md` and `data/vintages/world_cpi_rule_comparison.csv`: they
+do not use the prior. Earlier entries in this file keep the figures of their day.
+
 ## 24 December 2026 (Opus 5.6; the statistic behind the variance-share checks)
 
 ### Test the global shares on the paper's statistic (adopted)
@@ -40,7 +147,9 @@ nightly shares inside their bands, and only the pin notices.
 
 **A pass is not luck.** Over seeds 1 to 192, both checks pass every time; seed
 1 is the test's own. From
-`results/global_share_seeds.md`, on the full-quarter world CPI data:
+`results/global_share_seeds.md`, on the full-quarter world CPI data and the
+prior before issue #57 (the file has since been rerun; new figures are in the
+entry of 25 December):
 
 | Global share, average over seeds | UK GDP | UK CPI | Seeds inside the bands |
 |---|---|---|---|
@@ -96,6 +205,11 @@ made before any artefact was regenerated on either version.
 midpoint of September and November. The true value was never published, so
 nobody can check it. An error of 0.1% in that month would move the 2025Q4
 average by 0.03%, and world CPI growth by about 0.008 points.
+
+**Note, 25 December 2026.** Figures here are on the prior before issue #57. The
+files they cite have since been rerun on the corrected prior. Still no forecast
+figure is clear of noise, but the mean changes are a little larger (entry of
+25 December).
 
 **What it changes.** No forecast figure moves by more than simulation noise. The
 published recipes were run on both datasets with 256 seeds
