@@ -465,25 +465,25 @@ class TestBandScaleFactorDerivation:
                 "recorded in the same file")
 
     def test_published_spec_needs_wider_gdp_bands_than_the_headline_spec(self):
-        """The finding this block exists to record.
+        """Why the published fans use the published specification's factors.
 
-        Calibration factors applied to the site's fan charts were derived from
-        the headline (no-Covid-dummy) coverage. Dummying out the pandemic
-        shrinks Sigma, so the published GDP bands are narrower and cover less
-        than the ones that were measured: the correct factor is LARGER at
-        every horizon. Using the headline factor therefore over-narrows the
-        published GDP fan.
+        They were once derived from the headline (no-Covid-dummy) coverage,
+        which was too narrow for UK GDP at most horizons. Since the lag decay
+        was corrected (issue #57) the published 68% factor is larger at one,
+        two, three and five quarters, the same at six to eight, and smaller
+        at four, by one outturn in 50.
         """
         art = _load("coverage_evaluation.json")
         if "band_scale_factors" not in art:
             pytest.skip("artifact predates the published factor block")
         head = art["band_scale_factors"]["headline"]["68"]
         prod = art["band_scale_factors"]["production_spec"]["68"]
-        bigger = sum(prod[f"h{h}"]["uk_gdp"] > head[f"h{h}"]["uk_gdp"]
-                     for h in range(1, 9))
-        assert bigger >= 6, (
-            "the published specification no longer needs wider UK GDP bands "
-            "than the headline specification; the recorded reading is stale")
+        sign = [int(np.sign(prod[f"h{h}"]["uk_gdp"] - head[f"h{h}"]["uk_gdp"]))
+                for h in range(1, 9)]
+        assert sign == [1, 1, 1, -1, 1, 0, 0, 0], (
+            "the horizons at which the published specification needs wider UK "
+            "GDP bands than the headline one changed; the recorded reading is "
+            "stale")
 
     def test_factor_precision_is_not_mistaken_for_accuracy(self):
         """Coverage is measured on 49 OVERLAPPING origins, so a per-(variable,

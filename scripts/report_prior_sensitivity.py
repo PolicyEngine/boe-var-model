@@ -39,6 +39,30 @@ sys.path.insert(0, HERE)
 
 import run_prior_sensitivity as rps  # noqa: E402
 
+# Three statements stopped describing the published run when the lag decay of
+# the prior was corrected (issue #57). They are restated here as what is true
+# now, not in run_prior_sensitivity.py: that file is part of the code version
+# stamped on the cells. The report lists the old wording.
+RESTATED = {
+    "The 68% set for that UK GDP response excludes zero at quarter 8": (
+        "The 68% set for that UK GDP response contains zero at quarter 8",
+        lambda c: rps._m(c, "uk_monpol", "uk_gdp", 8, "lo68") < 0
+        < rps._m(c, "uk_monpol", "uk_gdp", 8, "hi68")),
+    "Bank Rate is still more than half its impact rise 20 quarters after a "
+    "monetary-policy tightening (ratio of medians)": (
+        "Bank Rate is less than half its impact rise 20 quarters after a "
+        "monetary-policy tightening (ratio of medians)",
+        lambda c: rps._m(c, "uk_monpol", "bank_rate", 20)
+        < 0.5 * rps._m(c, "uk_monpol", "bank_rate", 0)),
+    "Global shocks' share of UK GDP variance after four quarters is within "
+    "5 points of the paper's 40%": (
+        "Global shocks' share of UK GDP variance after four quarters is more "
+        "than 5 points from the paper's 40%",
+        lambda c: abs(rps._f(c, "uk_gdp", "global") - 0.40) > 0.05),
+}
+rps.STATEMENTS[:] = [RESTATED.get(s[0], s) for s in rps.STATEMENTS]
+assert all(s in rps.STATEMENTS for s in RESTATED.values())
+
 HOLDS, DEPENDS = rps.HOLDS, rps.DEPENDS
 UNRESOLVED = "not resolved by the simulation"
 CLOSE = 2.0
@@ -73,6 +97,10 @@ def _within(x, centre, width):
     return width - abs(x[0] - centre), x[1]
 
 
+def _not(margin):
+    return -margin[0], margin[1]
+
+
 def _z(margin):
     m, se = margin
     return m / se if se > 0 else math.copysign(math.inf, m)
@@ -91,17 +119,18 @@ def _any(*margins):
 MARGINS = [
     lambda c: _all(*(_below(_irf(c, "uk_monpol", "uk_gdp", h))
                      for h in (4, 8, 20))),
-    lambda c: _below(_irf(c, "uk_monpol", "uk_gdp", 8, "hi68")),
+    lambda c: _all(_below(_irf(c, "uk_monpol", "uk_gdp", 8, "lo68")),
+                   _irf(c, "uk_monpol", "uk_gdp", 8, "hi68")),
     lambda c: _all(*(_below(_irf(c, "uk_monpol", "cpisa", h))
                      for h in (4, 8, 20))),
     lambda c: _below(_irf(c, "uk_monpol", "cpisa", 20, "hi68")),
-    lambda c: _exceeds(_irf(c, "uk_monpol", "bank_rate", 20),
-                       _irf(c, "uk_monpol", "bank_rate", 0), 0.5),
+    lambda c: _not(_exceeds(_irf(c, "uk_monpol", "bank_rate", 20),
+                            _irf(c, "uk_monpol", "bank_rate", 0), 0.5)),
     lambda c: _irf(c, "world_supply", "uk_gdp", 4),
     lambda c: _below(_irf(c, "world_supply", "uk_gdp", 20)),
     lambda c: _all(_below(_irf(c, "world_supply", "uk_gdp", 20, "lo68")),
                    _irf(c, "world_supply", "uk_gdp", 20, "hi68")),
-    lambda c: _within(_share(c, "uk_gdp", "global"), 0.40, 0.05),
+    lambda c: _not(_within(_share(c, "uk_gdp", "global"), 0.40, 0.05)),
     lambda c: _within(_share(c, "cpisa", "global"), 0.50, 0.05),
     lambda c: _exceeds(_share(c, "cpisa", "global"),
                        _share(c, "cpisa", "domestic")),
@@ -191,13 +220,11 @@ def markdown(r: dict) -> str:
         L.append(f"| {s['statement']} | {s['cells_true']} of {n} | {_span(s)} "
                  f"| {s['cells_within_2se']} | {s['clear_true']} / "
                  f"{s['clear_false']} | {s['tag']} |")
-    untrue = [s["statement"] for s in r["statements"]
-              if not s["true_in_published_cell"]]
-    if untrue:
-        L += ["", "The statements were written for the run published before "
-              "the lag decay of the prior was corrected (issue #57). "
-              f"{len(untrue)} are not true of the published run now:", ""]
-        L += [f"- {s}." for s in untrue]
+    L += ["", "The statements were written for the run published before the "
+          "lag decay of the prior was corrected (issue #57). Three stopped "
+          "being true of the published run and are restated above as what is "
+          "true now. They used to read:", ""]
+    L += [f"- {s}." for s in RESTATED]
     signs = r["response_signs"]
     free = [s for s in signs if not s["imposed"]]
     count = {t: sum(s["tag"] == t for s in free)

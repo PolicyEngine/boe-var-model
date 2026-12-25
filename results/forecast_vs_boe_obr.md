@@ -25,6 +25,11 @@ four-quarter rates.
 | 2028Q3 | 2.96 | 1.27-4.67 | 1.09 | -0.36-2.52 | 3.38 | 4.91 (4.15-5.70 / 3.63-6.19) | 0.00 |
 | 2029Q3 | 2.77 | 1.17-4.59 | 1.43 | 0.02-2.93 | 3.15 | 4.92 (3.97-5.94 / 3.25-6.59) | 0.08 |
 
+- **Bank Rate: treat this path with caution.** On held-out data the corrected
+  model forecasts Bank Rate worse than no change beyond one quarter: its RMSE is
+  0.99, 1.16 and 1.07 times a random walk's at one, four and eight quarters. On
+  the old prior it was 0.87, 0.99 and 0.99 (`results/rolling_evaluation.json`,
+  `production_spec`).
 - **What changed from the run below:** the prior only. The largest move is
   Bank Rate, 0.57pp lower in 2028Q3 and 0.79pp lower in 2029Q3. CPI is 0.17pp
   higher in 2027Q3 and 0.40pp lower in 2029Q3. The 68% bands are wider from
@@ -167,6 +172,11 @@ below is the units correction, not Monte Carlo noise. Unemployment, Bank Rate,
 the energy contribution (to two decimals) and the MP-shock scaling are unchanged.
 
 ## vs the BoE November 2026 MPR central projection (19 November 2026)
+
+**The SVAR figures in this section are superseded.** The current ones are in
+"Current run (25 December 2026, lag decay of the prior corrected)" at the top,
+with the Q4 medians. The largest change is Bank Rate: 3.84 / 3.64 / 3.36 / 3.15 at
+the end of 2026 / 2027 / 2028 / 2029, not the 3.9 to 4.0 below.
 
 **Note, 24 December 2026.** The SVAR columns below use the importance weights
 from before the correction and are kept as written. With the corrected

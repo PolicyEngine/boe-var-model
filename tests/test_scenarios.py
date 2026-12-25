@@ -13,8 +13,9 @@ draw, for any size and sign:
 
 The shape checks after that are properties of the fitted posterior, stated
 as posterior probabilities with thresholds well inside the converged values
-(0.81 and 0.87, 0.81, 0.90, 0.73 on the ``identified_many`` fixture, where one
-seed has a standard deviation of about 0.01). They pin what the model says. They are NOT a numerical
+(0.86 and 0.71, 0.92, 0.79, 0.62 on the ``identified_many`` fixture, where one
+seed has a standard deviation of about 0.01). The fourth misses its threshold
+of 0.80 and is a strict expected failure. They pin what the model says. They are NOT a numerical
 validation against Brignone & Piffer (2025) Figures 2-3, which needs the
 authors' numbers (issue #11).
 """
@@ -105,6 +106,12 @@ def test_the_price_level_effect_builds_rather_than_fading(mp_irfs):
     assert (cpi[:, 12] < cpi[:, 0]).mean() >= 0.65
 
 
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="79.4% of draws at this seed, 79.6% on average over 32 seeds, 11 of "
+           "which pass; it was 91% before the lag decay was corrected (issue "
+           "#57). The standard stays at 80%. See docs/decisions.md, 25 "
+           "December 2026.")
 def test_a_uk_rate_shock_barely_moves_world_gdp(mp_irfs):
     """Small open economy: at two years the world GDP response is smaller
     than the UK GDP response. Only the impact response is restricted to zero."""

@@ -19,19 +19,19 @@ The standard errors are approximate: sd/√ESS for a mean, 1.25·sd/√ESS for a
 | Statement | True in | Smallest margin (SE) | Cells within 2 SE | Clearly true / false | Tag |
 |---|---|---|---|---|---|
 | A monetary-policy tightening leaves UK GDP lower at quarters 4, 8 and 20 (median) | 12 of 12 | 6.3 | 0 | 12 / 0 | holds across the grid |
-| The 68% set for that UK GDP response excludes zero at quarter 8 | 3 of 12 | 0.2 | 6 | 1 / 5 | depends on the prior |
+| The 68% set for that UK GDP response contains zero at quarter 8 | 9 of 12 | 0.2 | 6 | 5 / 1 | depends on the prior |
 | A monetary-policy tightening leaves UK CPI lower at quarters 4, 8 and 20 (median) | 12 of 12 | 15.3 | 0 | 12 / 0 | holds across the grid |
 | The 68% set for that UK CPI response excludes zero at quarter 20 | 12 of 12 | 4.0 | 0 | 12 / 0 | holds across the grid |
-| Bank Rate is still more than half its impact rise 20 quarters after a monetary-policy tightening (ratio of medians) | 2 of 12 | 0.6 | 2 | 1 / 9 | depends on the prior |
+| Bank Rate is less than half its impact rise 20 quarters after a monetary-policy tightening (ratio of medians) | 10 of 12 | 0.6 | 2 | 9 / 1 | depends on the prior |
 | UK GDP is higher 4 quarters after a positive world supply shock (median) | 12 of 12 | 8.7 | 0 | 12 / 0 | holds across the grid |
 | UK GDP is lower 20 quarters after a positive world supply shock (median) | 4 of 12 | 0.6 | 1 | 3 / 8 | depends on the prior |
 | The 68% set for UK GDP 20 quarters after a world supply shock contains zero | 10 of 12 | 0.2 | 3 | 9 / 0 | not resolved by the simulation |
-| Global shocks' share of UK GDP variance after four quarters is within 5 points of the paper's 40% | 4 of 12 | 0.2 | 4 | 3 / 5 | depends on the prior |
+| Global shocks' share of UK GDP variance after four quarters is more than 5 points from the paper's 40% | 8 of 12 | 0.2 | 4 | 5 / 3 | depends on the prior |
 | Global shocks' share of UK CPI variance after four quarters is within 5 points of the paper's 50% | 12 of 12 | 1.9 | 1 | 11 / 0 | not resolved by the simulation |
 | Global shocks explain more of UK CPI variance than domestic shocks after four quarters | 12 of 12 | 8.2 | 0 | 12 / 0 | holds across the grid |
 | Monetary policy is not the largest identified domestic source of UK GDP variance after four quarters | 12 of 12 | 2.1 | 0 | 12 / 0 | holds across the grid |
 
-The statements were written for the run published before the lag decay of the prior was corrected (issue #57). 3 are not true of the published run now:
+The statements were written for the run published before the lag decay of the prior was corrected (issue #57). Three stopped being true of the published run and are restated above as what is true now. They used to read:
 
 - The 68% set for that UK GDP response excludes zero at quarter 8.
 - Bank Rate is still more than half its impact rise 20 quarters after a monetary-policy tightening (ratio of medians).
