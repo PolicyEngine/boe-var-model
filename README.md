@@ -234,7 +234,9 @@ Read these before quoting a forecast, a band or an impulse response.
   used the earlier prior and importance weights).
   The marginal likelihood peaks at λ = 0.42. A looser prior, λ = 0.5, gives a
   UK CPI fall of 0.40% after five years (`results/prior_sensitivity.md`), but
-  its CRPS is 8.5% worse on average (`results/lambda_sensitivity.md`). The
+  its CRPS is 8.5% worse on average (`results/lambda_sensitivity.md`). Tighter
+  values help the average held-out error slightly but make UK CPI forecasts
+  about 13% worse (`results/tightness_split.md`). The
   published run uses λ = 0.2.
 - **Some structural conclusions depend on the prior.** Over 12 priors (λ
   0.2 to 1.04, μ 0.3 to 5) the median UK GDP response 20 quarters after a
