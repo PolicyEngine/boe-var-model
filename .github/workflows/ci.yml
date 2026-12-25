@@ -104,8 +104,8 @@ jobs:
           uv run python scripts/run_irf_reference.py --check --out-json out/irf_reference.json --out-md out/irf_vs_paper.md
       # Report only: the same run with one setting changed at a time, to
       # show what does and does not explain the gap to the paper's figures:
-      # the paper's own sample end, a looser Minnesota prior (the marginal-
-      # likelihood optimum) and two lags. Nothing is compared; the files are
+      # the paper's own sample end, a much looser Minnesota prior and two
+      # lags. Nothing is compared; the files are
       # uploaded.
       - name: Sensitivity runs
         if: always()

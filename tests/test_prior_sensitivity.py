@@ -53,10 +53,10 @@ def test_grid_and_settings(mod, report):
 
 def test_published_cell_reproduces_the_committed_run(mod, report):
     base = report["cells"]["lam0.2_mu1"]
-    assert base["accepted"] == 652
+    assert base["accepted"] == 586
     assert mod.difference_from_reference(base) < mod.CHECK_TOL
     assert base["irf"]["world_supply"]["uk_gdp"]["h20"]["median"] \
-        == pytest.approx(-0.11, abs=0.005)
+        == pytest.approx(-0.04, abs=0.005)
 
 
 def test_published_cell_has_the_committed_variance_shares(report):

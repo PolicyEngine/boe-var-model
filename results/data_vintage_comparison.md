@@ -6,197 +6,197 @@ Old: `data/vintages/2026-11-17/boe_var_data.csv`. New: `data/boe_var_data.csv`. 
 
 Means over 256 seeds, the same seeds on both datasets. The standard error is that of the change in the mean. "One run" is the standard deviation across seeds, the noise in any single published number. A change is marked "yes" when it is over three standard errors. That says the data moved the number, not that the move is large.
 
-6 of 163 numbers are clear of noise. The largest of those changes is 0.36 of one run's noise.
+7 of 163 numbers are clear of noise. The largest of those changes is 0.34 of one run's noise.
 
 ## Sampler
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
 |---|---|---|---|---|---|---|
-| Accepted draws of 10,000 | 694.22 | 685.13 | -9.09 | 1.78 | 25.39 | yes |
-| Effective sample size | 284.52 | 280.67 | -3.85 | 1.41 | 20.18 | no |
+| Accepted draws of 10,000 | 613.41 | 606.84 | -6.57 | 1.67 | 24.93 | yes |
+| Effective sample size | 238.14 | 236.79 | -1.35 | 1.43 | 19.75 | no |
 
 ## Variance shares at one year (%)
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
 |---|---|---|---|---|---|---|
-| UK GDP: global | 36.85 | 36.96 | +0.11 | 0.07 | 0.87 | no |
-| UK GDP: domestic | 39.30 | 39.14 | -0.16 | 0.08 | 1.00 | no |
-| UK GDP: unidentified | 23.85 | 23.91 | +0.06 | 0.08 | 1.06 | no |
-| UK GDP: World demand | 17.06 | 17.31 | +0.24 | 0.06 | 0.72 | yes |
-| UK GDP: World supply | 8.10 | 8.04 | -0.06 | 0.03 | 0.48 | no |
-| UK GDP: World energy | 11.69 | 11.61 | -0.08 | 0.05 | 0.63 | no |
-| UK GDP: UK demand | 11.73 | 11.68 | -0.05 | 0.06 | 0.78 | no |
-| UK GDP: UK supply | 17.34 | 17.29 | -0.05 | 0.07 | 0.94 | no |
-| UK GDP: UK monetary policy | 10.23 | 10.17 | -0.06 | 0.05 | 0.76 | no |
-| UK CPI: global | 51.52 | 51.48 | -0.05 | 0.07 | 1.11 | no |
-| UK CPI: domestic | 25.76 | 25.81 | +0.05 | 0.05 | 0.70 | no |
-| UK CPI: unidentified | 22.72 | 22.72 | -0.00 | 0.08 | 1.12 | no |
-| UK CPI: World demand | 25.69 | 25.71 | +0.02 | 0.07 | 1.03 | no |
-| UK CPI: World supply | 8.04 | 7.98 | -0.05 | 0.03 | 0.41 | no |
-| UK CPI: World energy | 17.80 | 17.78 | -0.01 | 0.07 | 0.95 | no |
-| UK CPI: UK demand | 7.50 | 7.44 | -0.06 | 0.04 | 0.51 | no |
-| UK CPI: UK supply | 10.88 | 11.01 | +0.14 | 0.04 | 0.58 | yes |
-| UK CPI: UK monetary policy | 7.38 | 7.36 | -0.03 | 0.04 | 0.53 | no |
+| UK GDP: global | 34.67 | 34.83 | +0.15 | 0.07 | 0.91 | no |
+| UK GDP: domestic | 41.41 | 41.23 | -0.18 | 0.08 | 1.20 | no |
+| UK GDP: unidentified | 23.92 | 23.95 | +0.03 | 0.08 | 1.19 | no |
+| UK GDP: World demand | 15.87 | 16.12 | +0.26 | 0.05 | 0.76 | yes |
+| UK GDP: World supply | 8.63 | 8.57 | -0.06 | 0.04 | 0.53 | no |
+| UK GDP: World energy | 10.18 | 10.14 | -0.04 | 0.05 | 0.62 | no |
+| UK GDP: UK demand | 12.72 | 12.70 | -0.02 | 0.07 | 0.88 | no |
+| UK GDP: UK supply | 18.87 | 18.76 | -0.10 | 0.08 | 1.17 | no |
+| UK GDP: UK monetary policy | 9.83 | 9.76 | -0.06 | 0.05 | 0.77 | no |
+| UK CPI: global | 51.07 | 51.08 | +0.01 | 0.08 | 1.13 | no |
+| UK CPI: domestic | 26.51 | 26.35 | -0.15 | 0.06 | 0.88 | no |
+| UK CPI: unidentified | 22.42 | 22.57 | +0.15 | 0.08 | 1.05 | no |
+| UK CPI: World demand | 27.14 | 27.19 | +0.05 | 0.08 | 1.04 | no |
+| UK CPI: World supply | 6.64 | 6.61 | -0.03 | 0.03 | 0.39 | no |
+| UK CPI: World energy | 17.29 | 17.28 | -0.01 | 0.06 | 0.84 | no |
+| UK CPI: UK demand | 7.07 | 6.98 | -0.09 | 0.04 | 0.51 | no |
+| UK CPI: UK supply | 10.54 | 10.59 | +0.05 | 0.05 | 0.66 | no |
+| UK CPI: UK monetary policy | 8.89 | 8.78 | -0.11 | 0.04 | 0.60 | no |
 
 ## Median responses (%, Bank Rate in bp)
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
 |---|---|---|---|---|---|---|
-| World demand to UK GDP, h=0 | 0.217 | 0.218 | +0.001 | 0.001 | 0.007 | no |
-| World demand to UK GDP, h=4 | 0.157 | 0.159 | +0.002 | 0.001 | 0.008 | no |
-| World demand to UK GDP, h=8 | 0.067 | 0.069 | +0.001 | 0.001 | 0.011 | no |
-| World demand to UK GDP, h=20 | -0.075 | -0.072 | +0.004 | 0.001 | 0.017 | no |
-| World demand to UK CPI, h=0 | 0.187 | 0.187 | +0.000 | 0.000 | 0.007 | no |
-| World demand to UK CPI, h=4 | 0.356 | 0.356 | -0.000 | 0.001 | 0.012 | no |
-| World demand to UK CPI, h=8 | 0.361 | 0.361 | +0.000 | 0.001 | 0.013 | no |
-| World demand to UK CPI, h=20 | 0.338 | 0.337 | -0.001 | 0.001 | 0.017 | no |
-| World demand to Bank Rate, h=0 | 13.366 | 13.404 | +0.038 | 0.036 | 0.514 | no |
-| World demand to Bank Rate, h=4 | 21.672 | 21.687 | +0.016 | 0.048 | 0.672 | no |
-| World demand to Bank Rate, h=8 | 18.034 | 18.075 | +0.041 | 0.049 | 0.660 | no |
-| World demand to Bank Rate, h=20 | 10.544 | 10.587 | +0.043 | 0.047 | 0.648 | no |
-| World supply to UK GDP, h=0 | 0.118 | 0.118 | -0.001 | 0.001 | 0.007 | no |
-| World supply to UK GDP, h=4 | 0.089 | 0.087 | -0.001 | 0.001 | 0.008 | no |
-| World supply to UK GDP, h=8 | 0.018 | 0.016 | -0.001 | 0.001 | 0.010 | no |
-| World supply to UK GDP, h=20 | -0.111 | -0.111 | -0.000 | 0.001 | 0.014 | no |
-| World supply to UK CPI, h=0 | -0.132 | -0.131 | +0.001 | 0.000 | 0.004 | no |
-| World supply to UK CPI, h=4 | -0.153 | -0.152 | +0.001 | 0.000 | 0.007 | no |
-| World supply to UK CPI, h=8 | -0.147 | -0.147 | +0.000 | 0.001 | 0.008 | no |
-| World supply to UK CPI, h=20 | -0.128 | -0.129 | -0.001 | 0.001 | 0.013 | no |
-| World supply to Bank Rate, h=0 | 4.543 | 4.659 | +0.116 | 0.043 | 0.620 | no |
-| World supply to Bank Rate, h=4 | 3.282 | 3.383 | +0.101 | 0.053 | 0.772 | no |
-| World supply to Bank Rate, h=8 | 0.893 | 1.013 | +0.120 | 0.050 | 0.699 | no |
-| World supply to Bank Rate, h=20 | -2.355 | -2.274 | +0.081 | 0.049 | 0.649 | no |
-| World energy to UK GDP, h=0 | 0.120 | 0.120 | -0.000 | 0.001 | 0.007 | no |
-| World energy to UK GDP, h=4 | 0.220 | 0.220 | -0.001 | 0.001 | 0.007 | no |
-| World energy to UK GDP, h=8 | 0.303 | 0.302 | -0.000 | 0.001 | 0.008 | no |
-| World energy to UK GDP, h=20 | 0.443 | 0.443 | +0.001 | 0.001 | 0.013 | no |
-| World energy to UK CPI, h=0 | -0.135 | -0.135 | +0.000 | 0.001 | 0.007 | no |
-| World energy to UK CPI, h=4 | -0.287 | -0.288 | -0.001 | 0.001 | 0.012 | no |
-| World energy to UK CPI, h=8 | -0.320 | -0.321 | -0.000 | 0.001 | 0.013 | no |
-| World energy to UK CPI, h=20 | -0.382 | -0.381 | +0.000 | 0.001 | 0.015 | no |
-| World energy to Bank Rate, h=0 | 3.978 | 3.950 | -0.028 | 0.046 | 0.633 | no |
-| World energy to Bank Rate, h=4 | 2.286 | 2.129 | -0.156 | 0.062 | 0.844 | no |
-| World energy to Bank Rate, h=8 | 3.563 | 3.422 | -0.141 | 0.058 | 0.799 | no |
-| World energy to Bank Rate, h=20 | 5.037 | 4.996 | -0.041 | 0.046 | 0.654 | no |
-| UK demand to UK GDP, h=0 | 0.142 | 0.141 | -0.001 | 0.001 | 0.009 | no |
-| UK demand to UK GDP, h=4 | 0.134 | 0.134 | -0.001 | 0.001 | 0.010 | no |
-| UK demand to UK GDP, h=8 | 0.114 | 0.113 | -0.001 | 0.001 | 0.010 | no |
-| UK demand to UK GDP, h=20 | 0.103 | 0.102 | -0.000 | 0.001 | 0.011 | no |
-| UK demand to UK CPI, h=0 | 0.108 | 0.107 | -0.001 | 0.000 | 0.008 | no |
-| UK demand to UK CPI, h=4 | 0.124 | 0.123 | -0.001 | 0.001 | 0.010 | no |
-| UK demand to UK CPI, h=8 | 0.110 | 0.110 | -0.001 | 0.001 | 0.010 | no |
-| UK demand to UK CPI, h=20 | 0.071 | 0.071 | -0.000 | 0.001 | 0.012 | no |
-| UK demand to Bank Rate, h=0 | 11.068 | 11.053 | -0.015 | 0.046 | 0.634 | no |
-| UK demand to Bank Rate, h=4 | 14.519 | 14.455 | -0.064 | 0.055 | 0.733 | no |
-| UK demand to Bank Rate, h=8 | 12.789 | 12.732 | -0.058 | 0.047 | 0.634 | no |
-| UK demand to Bank Rate, h=20 | 8.844 | 8.801 | -0.043 | 0.037 | 0.498 | no |
-| UK supply to UK GDP, h=0 | 0.185 | 0.185 | -0.000 | 0.001 | 0.010 | no |
-| UK supply to UK GDP, h=4 | 0.211 | 0.211 | -0.000 | 0.001 | 0.011 | no |
-| UK supply to UK GDP, h=8 | 0.216 | 0.216 | +0.000 | 0.001 | 0.011 | no |
-| UK supply to UK GDP, h=20 | 0.224 | 0.224 | -0.000 | 0.001 | 0.011 | no |
-| UK supply to UK CPI, h=0 | -0.140 | -0.141 | -0.002 | 0.000 | 0.007 | yes |
-| UK supply to UK CPI, h=4 | -0.185 | -0.187 | -0.002 | 0.001 | 0.009 | no |
-| UK supply to UK CPI, h=8 | -0.191 | -0.193 | -0.002 | 0.001 | 0.010 | yes |
-| UK supply to UK CPI, h=20 | -0.199 | -0.201 | -0.002 | 0.001 | 0.012 | no |
-| UK supply to Bank Rate, h=0 | -0.627 | -0.679 | -0.053 | 0.061 | 0.915 | no |
-| UK supply to Bank Rate, h=4 | -1.524 | -1.528 | -0.004 | 0.074 | 1.075 | no |
-| UK supply to Bank Rate, h=8 | -1.662 | -1.655 | +0.008 | 0.066 | 0.942 | no |
-| UK supply to Bank Rate, h=20 | -1.611 | -1.579 | +0.032 | 0.045 | 0.635 | no |
-| UK monetary policy to UK GDP, h=0 | -0.132 | -0.132 | +0.001 | 0.001 | 0.010 | no |
-| UK monetary policy to UK GDP, h=4 | -0.131 | -0.131 | +0.000 | 0.001 | 0.010 | no |
-| UK monetary policy to UK GDP, h=8 | -0.146 | -0.145 | +0.001 | 0.001 | 0.011 | no |
-| UK monetary policy to UK GDP, h=20 | -0.159 | -0.159 | +0.000 | 0.001 | 0.011 | no |
-| UK monetary policy to UK CPI, h=0 | -0.097 | -0.097 | +0.000 | 0.000 | 0.007 | no |
-| UK monetary policy to UK CPI, h=4 | -0.144 | -0.143 | +0.000 | 0.001 | 0.010 | no |
-| UK monetary policy to UK CPI, h=8 | -0.163 | -0.163 | -0.000 | 0.001 | 0.010 | no |
-| UK monetary policy to UK CPI, h=20 | -0.207 | -0.207 | -0.000 | 0.001 | 0.011 | no |
-| UK monetary policy to Bank Rate, h=0 | 8.986 | 9.057 | +0.070 | 0.042 | 0.581 | no |
-| UK monetary policy to Bank Rate, h=4 | 9.341 | 9.464 | +0.123 | 0.051 | 0.703 | no |
-| UK monetary policy to Bank Rate, h=8 | 7.868 | 7.962 | +0.094 | 0.045 | 0.616 | no |
-| UK monetary policy to Bank Rate, h=20 | 5.046 | 5.098 | +0.052 | 0.033 | 0.434 | no |
+| World demand to UK GDP, h=0 | 0.190 | 0.191 | +0.002 | 0.001 | 0.007 | yes |
+| World demand to UK GDP, h=4 | 0.151 | 0.154 | +0.003 | 0.001 | 0.011 | yes |
+| World demand to UK GDP, h=8 | 0.011 | 0.014 | +0.003 | 0.001 | 0.014 | no |
+| World demand to UK GDP, h=20 | -0.111 | -0.109 | +0.002 | 0.002 | 0.020 | no |
+| World demand to UK CPI, h=0 | 0.158 | 0.159 | +0.000 | 0.000 | 0.006 | no |
+| World demand to UK CPI, h=4 | 0.445 | 0.445 | +0.000 | 0.001 | 0.015 | no |
+| World demand to UK CPI, h=8 | 0.469 | 0.469 | +0.000 | 0.001 | 0.016 | no |
+| World demand to UK CPI, h=20 | 0.360 | 0.360 | -0.000 | 0.002 | 0.020 | no |
+| World demand to Bank Rate, h=0 | 10.750 | 10.776 | +0.027 | 0.035 | 0.477 | no |
+| World demand to Bank Rate, h=4 | 26.182 | 26.313 | +0.131 | 0.058 | 0.770 | no |
+| World demand to Bank Rate, h=8 | 21.762 | 21.894 | +0.132 | 0.059 | 0.764 | no |
+| World demand to Bank Rate, h=20 | 7.437 | 7.496 | +0.060 | 0.060 | 0.773 | no |
+| World supply to UK GDP, h=0 | 0.098 | 0.097 | -0.001 | 0.000 | 0.006 | no |
+| World supply to UK GDP, h=4 | 0.139 | 0.138 | -0.001 | 0.001 | 0.009 | no |
+| World supply to UK GDP, h=8 | 0.071 | 0.069 | -0.002 | 0.001 | 0.011 | no |
+| World supply to UK GDP, h=20 | -0.039 | -0.040 | -0.001 | 0.001 | 0.017 | no |
+| World supply to UK CPI, h=0 | -0.096 | -0.095 | +0.001 | 0.000 | 0.004 | yes |
+| World supply to UK CPI, h=4 | -0.169 | -0.168 | +0.001 | 0.001 | 0.009 | no |
+| World supply to UK CPI, h=8 | -0.203 | -0.202 | +0.001 | 0.001 | 0.012 | no |
+| World supply to UK CPI, h=20 | -0.245 | -0.243 | +0.002 | 0.001 | 0.017 | no |
+| World supply to Bank Rate, h=0 | 5.561 | 5.524 | -0.036 | 0.038 | 0.493 | no |
+| World supply to Bank Rate, h=4 | 4.713 | 4.589 | -0.124 | 0.065 | 0.842 | no |
+| World supply to Bank Rate, h=8 | -0.644 | -0.855 | -0.211 | 0.064 | 0.862 | yes |
+| World supply to Bank Rate, h=20 | -6.739 | -6.836 | -0.098 | 0.059 | 0.766 | no |
+| World energy to UK GDP, h=0 | 0.103 | 0.103 | +0.000 | 0.000 | 0.007 | no |
+| World energy to UK GDP, h=4 | 0.244 | 0.243 | -0.001 | 0.001 | 0.009 | no |
+| World energy to UK GDP, h=8 | 0.361 | 0.360 | -0.000 | 0.001 | 0.010 | no |
+| World energy to UK GDP, h=20 | 0.483 | 0.482 | -0.001 | 0.001 | 0.014 | no |
+| World energy to UK CPI, h=0 | -0.108 | -0.108 | -0.000 | 0.001 | 0.006 | no |
+| World energy to UK CPI, h=4 | -0.333 | -0.334 | -0.001 | 0.001 | 0.012 | no |
+| World energy to UK CPI, h=8 | -0.375 | -0.376 | -0.002 | 0.001 | 0.016 | no |
+| World energy to UK CPI, h=20 | -0.374 | -0.374 | +0.001 | 0.001 | 0.018 | no |
+| World energy to Bank Rate, h=0 | 2.361 | 2.290 | -0.070 | 0.042 | 0.612 | no |
+| World energy to Bank Rate, h=4 | 0.930 | 0.818 | -0.112 | 0.079 | 1.039 | no |
+| World energy to Bank Rate, h=8 | 2.966 | 2.880 | -0.086 | 0.069 | 0.915 | no |
+| World energy to Bank Rate, h=20 | 7.052 | 7.040 | -0.012 | 0.047 | 0.618 | no |
+| UK demand to UK GDP, h=0 | 0.143 | 0.144 | +0.001 | 0.001 | 0.009 | no |
+| UK demand to UK GDP, h=4 | 0.158 | 0.158 | -0.000 | 0.001 | 0.013 | no |
+| UK demand to UK GDP, h=8 | 0.139 | 0.138 | -0.000 | 0.001 | 0.013 | no |
+| UK demand to UK GDP, h=20 | 0.135 | 0.135 | -0.000 | 0.001 | 0.014 | no |
+| UK demand to UK CPI, h=0 | 0.106 | 0.105 | -0.001 | 0.001 | 0.008 | no |
+| UK demand to UK CPI, h=4 | 0.113 | 0.113 | -0.001 | 0.001 | 0.012 | no |
+| UK demand to UK CPI, h=8 | 0.086 | 0.085 | -0.001 | 0.001 | 0.014 | no |
+| UK demand to UK CPI, h=20 | 0.025 | 0.024 | -0.001 | 0.001 | 0.018 | no |
+| UK demand to Bank Rate, h=0 | 9.615 | 9.542 | -0.073 | 0.047 | 0.653 | no |
+| UK demand to Bank Rate, h=4 | 17.191 | 17.041 | -0.151 | 0.067 | 0.956 | no |
+| UK demand to Bank Rate, h=8 | 14.406 | 14.256 | -0.149 | 0.055 | 0.753 | no |
+| UK demand to Bank Rate, h=20 | 7.445 | 7.302 | -0.143 | 0.037 | 0.490 | yes |
+| UK supply to UK GDP, h=0 | 0.180 | 0.179 | -0.001 | 0.001 | 0.011 | no |
+| UK supply to UK GDP, h=4 | 0.254 | 0.254 | +0.000 | 0.001 | 0.014 | no |
+| UK supply to UK GDP, h=8 | 0.256 | 0.257 | +0.001 | 0.001 | 0.014 | no |
+| UK supply to UK GDP, h=20 | 0.252 | 0.254 | +0.001 | 0.001 | 0.014 | no |
+| UK supply to UK CPI, h=0 | -0.133 | -0.134 | -0.001 | 0.001 | 0.008 | no |
+| UK supply to UK CPI, h=4 | -0.196 | -0.196 | -0.000 | 0.001 | 0.012 | no |
+| UK supply to UK CPI, h=8 | -0.208 | -0.208 | -0.000 | 0.001 | 0.014 | no |
+| UK supply to UK CPI, h=20 | -0.221 | -0.221 | -0.000 | 0.001 | 0.018 | no |
+| UK supply to Bank Rate, h=0 | 0.312 | 0.301 | -0.011 | 0.067 | 0.873 | no |
+| UK supply to Bank Rate, h=4 | 0.107 | 0.090 | -0.017 | 0.094 | 1.310 | no |
+| UK supply to Bank Rate, h=8 | -0.622 | -0.650 | -0.028 | 0.077 | 1.008 | no |
+| UK supply to Bank Rate, h=20 | -1.015 | -1.017 | -0.002 | 0.041 | 0.540 | no |
+| UK monetary policy to UK GDP, h=0 | -0.132 | -0.131 | +0.001 | 0.001 | 0.010 | no |
+| UK monetary policy to UK GDP, h=4 | -0.116 | -0.115 | +0.000 | 0.001 | 0.013 | no |
+| UK monetary policy to UK GDP, h=8 | -0.123 | -0.122 | +0.001 | 0.001 | 0.013 | no |
+| UK monetary policy to UK GDP, h=20 | -0.123 | -0.122 | +0.001 | 0.001 | 0.015 | no |
+| UK monetary policy to UK CPI, h=0 | -0.101 | -0.099 | +0.001 | 0.001 | 0.007 | no |
+| UK monetary policy to UK CPI, h=4 | -0.198 | -0.197 | +0.001 | 0.001 | 0.011 | no |
+| UK monetary policy to UK CPI, h=8 | -0.250 | -0.248 | +0.002 | 0.001 | 0.013 | no |
+| UK monetary policy to UK CPI, h=20 | -0.302 | -0.300 | +0.002 | 0.001 | 0.016 | no |
+| UK monetary policy to Bank Rate, h=0 | 8.163 | 8.187 | +0.024 | 0.045 | 0.569 | no |
+| UK monetary policy to Bank Rate, h=4 | 9.819 | 9.880 | +0.060 | 0.070 | 0.932 | no |
+| UK monetary policy to Bank Rate, h=8 | 6.462 | 6.472 | +0.009 | 0.058 | 0.770 | no |
+| UK monetary policy to Bank Rate, h=20 | 2.743 | 2.751 | +0.008 | 0.035 | 0.436 | no |
 
 ## Against the paper
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
 |---|---|---|---|---|---|---|
-| Paper median inside the 68% set (%) | 78.60 | 78.49 | -0.11 | 0.09 | 1.16 | no |
-| Paper median inside the 90% set (%) | 93.47 | 93.36 | -0.11 | 0.06 | 0.84 | no |
-| Panels inside 90% throughout, of 48 | 40.09 | 39.96 | -0.13 | 0.08 | 0.99 | no |
+| Paper median inside the 68% set (%) | 96.08 | 95.98 | -0.10 | 0.07 | 0.82 | no |
+| Paper median inside the 90% set (%) | 99.99 | 100.00 | +0.01 | 0.00 | 0.04 | no |
+| Panels inside 90% throughout, of 48 | 47.98 | 48.00 | +0.02 | 0.01 | 0.06 | no |
 
 ## Forecast (CPI and GDP year on year; Bank Rate and unemployment, %)
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
 |---|---|---|---|---|---|---|
-| Effective sample size, forecast run | 171.68 | 171.11 | -0.57 | 1.00 | 15.82 | no |
-| CPI 2026Q3, median | 2.94 | 2.94 | -0.00 | 0.00 | 0.02 | no |
-| GDP 2026Q3, median | 1.59 | 1.58 | -0.00 | 0.00 | 0.02 | no |
-| Bank Rate 2026Q3, median | 3.84 | 3.84 | +0.00 | 0.00 | 0.02 | no |
+| Effective sample size, forecast run | 141.76 | 141.74 | -0.02 | 1.07 | 15.26 | no |
+| CPI 2026Q3, median | 2.97 | 2.97 | +0.00 | 0.00 | 0.02 | no |
+| GDP 2026Q3, median | 1.68 | 1.68 | -0.00 | 0.00 | 0.02 | no |
+| Bank Rate 2026Q3, median | 3.83 | 3.83 | -0.00 | 0.00 | 0.01 | no |
 | Unemployment 2026Q3, median | 4.87 | 4.87 | +0.00 | 0.00 | 0.00 | no |
-| CPI 2026Q3, 68% low | 2.48 | 2.47 | -0.00 | 0.00 | 0.03 | no |
-| CPI 2026Q3, 68% high | 3.41 | 3.41 | -0.00 | 0.00 | 0.03 | no |
-| GDP 2026Q3, 68% low | 1.04 | 1.04 | -0.00 | 0.00 | 0.03 | no |
-| GDP 2026Q3, 68% high | 2.14 | 2.14 | -0.00 | 0.00 | 0.03 | no |
-| CPI 2026Q4, median | 3.47 | 3.47 | +0.00 | 0.00 | 0.03 | no |
-| GDP 2026Q4, median | 1.89 | 1.89 | -0.00 | 0.00 | 0.04 | no |
-| Bank Rate 2026Q4, median | 3.89 | 3.90 | +0.00 | 0.00 | 0.03 | no |
-| Unemployment 2026Q4, median | 4.84 | 4.84 | +0.00 | 0.00 | 0.00 | no |
-| CPI 2026Q4, 68% low | 2.71 | 2.71 | -0.00 | 0.00 | 0.04 | no |
-| CPI 2026Q4, 68% high | 4.24 | 4.24 | -0.00 | 0.00 | 0.04 | no |
-| GDP 2026Q4, 68% low | 1.08 | 1.08 | -0.01 | 0.00 | 0.05 | no |
-| GDP 2026Q4, 68% high | 2.70 | 2.70 | -0.00 | 0.00 | 0.05 | no |
-| CPI 2027Q3, median | 3.37 | 3.37 | -0.00 | 0.01 | 0.06 | no |
-| GDP 2027Q3, median | 1.16 | 1.16 | +0.00 | 0.00 | 0.06 | no |
-| Bank Rate 2027Q3, median | 3.92 | 3.92 | +0.00 | 0.00 | 0.05 | no |
-| Unemployment 2027Q3, median | 4.84 | 4.84 | +0.00 | 0.00 | 0.01 | no |
-| CPI 2027Q3, 68% low | 2.02 | 2.03 | +0.00 | 0.01 | 0.08 | no |
-| CPI 2027Q3, 68% high | 4.75 | 4.76 | +0.01 | 0.01 | 0.08 | no |
-| GDP 2027Q3, 68% low | -0.04 | -0.05 | -0.00 | 0.01 | 0.07 | no |
-| GDP 2027Q3, 68% high | 2.38 | 2.38 | +0.00 | 0.01 | 0.07 | no |
-| CPI 2027Q4, median | 3.23 | 3.23 | +0.00 | 0.01 | 0.07 | no |
-| GDP 2027Q4, median | 1.15 | 1.15 | -0.00 | 0.00 | 0.06 | no |
-| Bank Rate 2027Q4, median | 3.91 | 3.91 | +0.01 | 0.00 | 0.06 | no |
-| Unemployment 2027Q4, median | 4.86 | 4.86 | +0.00 | 0.00 | 0.01 | no |
-| CPI 2027Q4, 68% low | 1.85 | 1.85 | +0.00 | 0.01 | 0.08 | no |
-| CPI 2027Q4, 68% high | 4.64 | 4.64 | +0.00 | 0.01 | 0.08 | no |
-| GDP 2027Q4, 68% low | -0.08 | -0.08 | -0.00 | 0.01 | 0.07 | no |
-| GDP 2027Q4, 68% high | 2.39 | 2.38 | -0.01 | 0.01 | 0.07 | no |
-| CPI 2028Q3, median | 3.08 | 3.08 | +0.01 | 0.01 | 0.08 | no |
-| GDP 2028Q3, median | 1.23 | 1.23 | +0.00 | 0.01 | 0.06 | no |
-| Bank Rate 2028Q3, median | 3.89 | 3.89 | +0.00 | 0.01 | 0.08 | no |
-| Unemployment 2028Q3, median | 4.89 | 4.89 | +0.00 | 0.00 | 0.02 | no |
-| CPI 2028Q3, 68% low | 1.66 | 1.67 | +0.01 | 0.01 | 0.08 | no |
-| CPI 2028Q3, 68% high | 4.53 | 4.53 | -0.00 | 0.01 | 0.09 | no |
-| GDP 2028Q3, 68% low | -0.05 | -0.05 | -0.00 | 0.01 | 0.08 | no |
-| GDP 2028Q3, 68% high | 2.53 | 2.53 | +0.00 | 0.01 | 0.08 | no |
-| CPI 2028Q4, median | 3.07 | 3.08 | +0.01 | 0.01 | 0.08 | no |
-| GDP 2028Q4, median | 1.26 | 1.26 | +0.00 | 0.00 | 0.06 | no |
-| Bank Rate 2028Q4, median | 3.88 | 3.89 | +0.00 | 0.01 | 0.08 | no |
-| Unemployment 2028Q4, median | 4.89 | 4.89 | +0.00 | 0.00 | 0.02 | no |
-| CPI 2028Q4, 68% low | 1.65 | 1.66 | +0.01 | 0.01 | 0.08 | no |
-| CPI 2028Q4, 68% high | 4.53 | 4.53 | +0.00 | 0.01 | 0.10 | no |
-| GDP 2028Q4, 68% low | -0.05 | -0.04 | +0.00 | 0.01 | 0.07 | no |
-| GDP 2028Q4, 68% high | 2.57 | 2.58 | +0.00 | 0.01 | 0.08 | no |
-| CPI 2029Q3, median | 3.08 | 3.08 | +0.01 | 0.01 | 0.08 | no |
-| GDP 2029Q3, median | 1.32 | 1.33 | +0.00 | 0.01 | 0.06 | no |
-| Bank Rate 2029Q3, median | 3.89 | 3.89 | +0.00 | 0.01 | 0.10 | no |
-| Unemployment 2029Q3, median | 4.91 | 4.91 | -0.00 | 0.00 | 0.03 | no |
-| CPI 2029Q3, 68% low | 1.63 | 1.64 | +0.01 | 0.01 | 0.09 | no |
-| CPI 2029Q3, 68% high | 4.55 | 4.57 | +0.02 | 0.01 | 0.10 | no |
-| GDP 2029Q3, 68% low | -0.02 | -0.02 | +0.00 | 0.01 | 0.08 | no |
-| GDP 2029Q3, 68% high | 2.68 | 2.68 | +0.01 | 0.01 | 0.08 | no |
-| CPI 2029Q4, median | 3.08 | 3.09 | +0.01 | 0.01 | 0.08 | no |
-| GDP 2029Q4, median | 1.35 | 1.34 | -0.00 | 0.01 | 0.06 | no |
-| Bank Rate 2029Q4, median | 3.89 | 3.90 | +0.00 | 0.01 | 0.11 | no |
-| Unemployment 2029Q4, median | 4.91 | 4.91 | -0.00 | 0.00 | 0.03 | no |
-| CPI 2029Q4, 68% low | 1.63 | 1.63 | +0.01 | 0.01 | 0.09 | no |
-| CPI 2029Q4, 68% high | 4.56 | 4.58 | +0.01 | 0.01 | 0.10 | no |
-| GDP 2029Q4, 68% low | -0.01 | -0.01 | +0.00 | 0.01 | 0.08 | no |
-| GDP 2029Q4, 68% high | 2.71 | 2.72 | +0.00 | 0.01 | 0.08 | no |
+| CPI 2026Q3, 68% low | 2.55 | 2.55 | +0.00 | 0.00 | 0.03 | no |
+| CPI 2026Q3, 68% high | 3.39 | 3.39 | +0.00 | 0.00 | 0.03 | no |
+| GDP 2026Q3, 68% low | 1.17 | 1.17 | +0.00 | 0.00 | 0.03 | no |
+| GDP 2026Q3, 68% high | 2.20 | 2.20 | -0.00 | 0.00 | 0.03 | no |
+| CPI 2026Q4, median | 3.59 | 3.60 | +0.01 | 0.00 | 0.04 | no |
+| GDP 2026Q4, median | 2.03 | 2.03 | -0.00 | 0.00 | 0.04 | no |
+| Bank Rate 2026Q4, median | 3.85 | 3.85 | +0.00 | 0.00 | 0.03 | no |
+| Unemployment 2026Q4, median | 4.83 | 4.83 | +0.00 | 0.00 | 0.00 | no |
+| CPI 2026Q4, 68% low | 2.87 | 2.88 | +0.00 | 0.00 | 0.04 | no |
+| CPI 2026Q4, 68% high | 4.31 | 4.32 | +0.00 | 0.00 | 0.05 | no |
+| GDP 2026Q4, 68% low | 1.24 | 1.24 | -0.00 | 0.00 | 0.05 | no |
+| GDP 2026Q4, 68% high | 2.83 | 2.83 | +0.00 | 0.00 | 0.05 | no |
+| CPI 2027Q3, median | 3.64 | 3.66 | +0.02 | 0.01 | 0.09 | no |
+| GDP 2027Q3, median | 1.06 | 1.05 | -0.00 | 0.01 | 0.07 | no |
+| Bank Rate 2027Q3, median | 3.77 | 3.78 | +0.00 | 0.00 | 0.06 | no |
+| Unemployment 2027Q3, median | 4.82 | 4.82 | +0.00 | 0.00 | 0.01 | no |
+| CPI 2027Q3, 68% low | 2.18 | 2.19 | +0.01 | 0.01 | 0.10 | no |
+| CPI 2027Q3, 68% high | 5.14 | 5.15 | +0.02 | 0.01 | 0.10 | no |
+| GDP 2027Q3, 68% low | -0.22 | -0.22 | -0.00 | 0.01 | 0.08 | no |
+| GDP 2027Q3, 68% high | 2.35 | 2.35 | -0.00 | 0.01 | 0.08 | no |
+| CPI 2027Q4, median | 3.39 | 3.40 | +0.01 | 0.01 | 0.09 | no |
+| GDP 2027Q4, median | 0.96 | 0.96 | -0.01 | 0.01 | 0.07 | no |
+| Bank Rate 2027Q4, median | 3.71 | 3.72 | +0.01 | 0.01 | 0.07 | no |
+| Unemployment 2027Q4, median | 4.85 | 4.85 | +0.00 | 0.00 | 0.01 | no |
+| CPI 2027Q4, 68% low | 1.84 | 1.87 | +0.02 | 0.01 | 0.11 | no |
+| CPI 2027Q4, 68% high | 4.97 | 4.98 | +0.01 | 0.01 | 0.11 | no |
+| GDP 2027Q4, 68% low | -0.36 | -0.36 | -0.01 | 0.01 | 0.09 | no |
+| GDP 2027Q4, 68% high | 2.30 | 2.29 | -0.00 | 0.01 | 0.09 | no |
+| CPI 2028Q3, median | 2.90 | 2.92 | +0.02 | 0.01 | 0.10 | no |
+| GDP 2028Q3, median | 1.18 | 1.18 | -0.00 | 0.01 | 0.08 | no |
+| Bank Rate 2028Q3, median | 3.50 | 3.52 | +0.01 | 0.01 | 0.10 | no |
+| Unemployment 2028Q3, median | 4.90 | 4.90 | +0.00 | 0.00 | 0.02 | no |
+| CPI 2028Q3, 68% low | 1.25 | 1.27 | +0.02 | 0.01 | 0.12 | no |
+| CPI 2028Q3, 68% high | 4.59 | 4.61 | +0.02 | 0.01 | 0.12 | no |
+| GDP 2028Q3, 68% low | -0.25 | -0.25 | +0.00 | 0.01 | 0.09 | no |
+| GDP 2028Q3, 68% high | 2.63 | 2.62 | -0.00 | 0.01 | 0.10 | no |
+| CPI 2028Q4, median | 2.85 | 2.86 | +0.02 | 0.01 | 0.10 | no |
+| GDP 2028Q4, median | 1.27 | 1.26 | -0.01 | 0.01 | 0.08 | no |
+| Bank Rate 2028Q4, median | 3.44 | 3.45 | +0.01 | 0.01 | 0.11 | no |
+| Unemployment 2028Q4, median | 4.91 | 4.91 | +0.00 | 0.00 | 0.03 | no |
+| CPI 2028Q4, 68% low | 1.18 | 1.20 | +0.02 | 0.01 | 0.12 | no |
+| CPI 2028Q4, 68% high | 4.54 | 4.56 | +0.02 | 0.01 | 0.12 | no |
+| GDP 2028Q4, 68% low | -0.19 | -0.20 | -0.01 | 0.01 | 0.09 | no |
+| GDP 2028Q4, 68% high | 2.72 | 2.72 | +0.00 | 0.01 | 0.09 | no |
+| CPI 2029Q3, median | 2.82 | 2.83 | +0.01 | 0.01 | 0.10 | no |
+| GDP 2029Q3, median | 1.42 | 1.42 | -0.01 | 0.01 | 0.08 | no |
+| Bank Rate 2029Q3, median | 3.27 | 3.28 | +0.01 | 0.01 | 0.12 | no |
+| Unemployment 2029Q3, median | 4.91 | 4.91 | +0.00 | 0.00 | 0.03 | no |
+| CPI 2029Q3, 68% low | 1.11 | 1.13 | +0.02 | 0.01 | 0.11 | no |
+| CPI 2029Q3, 68% high | 4.56 | 4.57 | +0.01 | 0.01 | 0.12 | no |
+| GDP 2029Q3, 68% low | -0.09 | -0.10 | -0.01 | 0.01 | 0.11 | no |
+| GDP 2029Q3, 68% high | 2.94 | 2.94 | -0.00 | 0.01 | 0.11 | no |
+| CPI 2029Q4, median | 2.84 | 2.85 | +0.01 | 0.01 | 0.11 | no |
+| GDP 2029Q4, median | 1.45 | 1.45 | -0.00 | 0.01 | 0.09 | no |
+| Bank Rate 2029Q4, median | 3.22 | 3.23 | +0.01 | 0.01 | 0.13 | no |
+| Unemployment 2029Q4, median | 4.90 | 4.91 | +0.00 | 0.00 | 0.04 | no |
+| CPI 2029Q4, 68% low | 1.13 | 1.14 | +0.02 | 0.01 | 0.12 | no |
+| CPI 2029Q4, 68% high | 4.58 | 4.59 | +0.00 | 0.01 | 0.12 | no |
+| GDP 2029Q4, 68% low | -0.07 | -0.09 | -0.01 | 0.01 | 0.11 | no |
+| GDP 2029Q4, 68% high | 2.98 | 2.97 | -0.01 | 0.01 | 0.12 | no |
 
 ## Band coverage (%) (32 seeds)
 
 | | Old | New | Change | Standard error | One run | Clear of noise |
 |---|---|---|---|---|---|---|
-| 90% bands, unscaled | 76.45 | 76.43 | -0.02 | 0.00 | 0.10 | yes |
-| 68% bands, unscaled | 61.55 | 61.53 | -0.02 | 0.01 | 0.11 | no |
-| 90% bands, scaled on earlier origins | 82.59 | 82.59 | -0.00 | 0.01 | 0.13 | no |
+| 90% bands, unscaled | 77.90 | 77.89 | -0.01 | 0.01 | 0.10 | no |
+| 68% bands, unscaled | 61.90 | 61.89 | -0.01 | 0.01 | 0.16 | no |
+| 90% bands, scaled on earlier origins | 84.24 | 84.25 | +0.01 | 0.01 | 0.14 | no |

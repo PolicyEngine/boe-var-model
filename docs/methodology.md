@@ -120,6 +120,13 @@ In this replication the posterior is the standard conjugate NIW: draw Σ
 from an inverse Wishart and coefficients Π from a matrix normal conditional
 on Σ (`src/boe_var/bvar.py`).
 
+The prior standard deviation of the coefficient on variable j at lag l in
+equation i is λ s_i / (l s_j), so it falls as one over the lag and the prior
+variance as one over the lag squared (Giannone, Lenza and Primiceri, ECB
+Working Paper 1494, p. 11). Until 25 December 2026 the code had l² in the
+standard deviation, which shrank distant lags too hard (issue #57,
+`docs/decisions.md`).
+
 ## 5. Drawing Q — Arias, Rubio-Ramírez & Waggoner (2018)
 
 For each posterior draw (Π, Σ):
@@ -151,8 +158,8 @@ count: a restricted shock allows one sign only, and the free sign of an
 unidentified shock is the same factor for every draw. The weight was missing
 before 24 December 2026 (`docs/decisions.md`).
 
-The paper uses **10,000 accepted draws**. The committed figures here use 652
-accepted out of 10,000 posterior draws (ESS 268, `results/summary.md`).
+The paper uses **10,000 accepted draws**. The committed figures here use 586
+accepted out of 10,000 posterior draws (ESS 237, `results/summary.md`).
 One rotation is tried per posterior draw, so the accepted count follows
 from `--draws`; `--accepted` only sets a floor on the posterior draws.
 
@@ -174,7 +181,11 @@ sample, or about two minutes for the full-sample and pre-Covid runs. They give
 about 7,000 accepted draws. The command is
 `python scripts/run_external_comparison.py --draws 100000`. The noise figures
 come from a one-off GitHub Actions run (51596601833) and are not stored in the
-repository.
+repository. **They were measured on the prior before issue #57.** On the
+corrected prior fewer draws are accepted and the noise at 6,000 draws is higher:
+up to 0.11pp for CPI, 0.09pp for GDP and 0.13pp for Bank Rate (256 seeds,
+`results/data_vintage_comparison.md`). So 100,000 may leave no margin, and has
+not been remeasured.
 
 ## 6. Outputs and what they mean
 
@@ -216,9 +227,11 @@ Explicit deviations of this replication:
    for quarterly data and is a parameter in this code.
 4. **Pandemic prior.** The six Covid dummies enter as exogenous regressors
    with a loose prior (precision `eps_const` = 0.001). That is the
-   Cascaldi-Garcia (2022) pandemic prior at its own uninformative default
-   φ = 0.001 (`docs/improvements.md` item 6); a separate φ for the dummy
-   columns is not exposed.
+   Cascaldi-Garcia (2022) pandemic prior with φ = 0.001. His paper asks only
+   for a very small φ to make the prior uninformative. His published code
+   names 0.001 as that value, but its default is to choose φ by marginal
+   likelihood, which we do not do. A separate φ for the dummy columns is not
+   exposed.
 5. **Prior hyperparameters.** GLP (2015) treat prior tightness
    hierarchically; the paper does not report the chosen values. The
    committed run uses λ = 0.2, μ = 1 (sum-of-coefficients) and θ = 1
@@ -226,9 +239,32 @@ Explicit deviations of this replication:
    `--optimize-hyper` selects them by marginal likelihood instead, but is
    not used for the committed figures. The forecast, coverage, rolling and
    external-comparison scripts use the `BVAR` defaults, which leave the
-   dummy-initial-observation prior off (θ = None); forecast medians differ
-   by 0.02pp or less between the two.
-6. **Fewer accepted draws.** 652 accepted identification draws (ESS 268)
+   dummy-initial-observation prior off (θ = None); forecast medians differed
+   by 0.02pp or less between the two when last checked, before issue #57.
+   Brignone and Piffer (p. 10) name only the Minnesota and
+   sum-of-coefficients priors. The dummy-initial-observation prior in the
+   structural run is our addition, from GLP.
+   Three more differences:
+   - *Scales.* Each variable's scale is the residual standard deviation of an
+     AR(1) on the whole sample, Covid quarters included. GLP estimate the
+     scales. Cascaldi-Garcia uses an AR(p) with the VAR's own p, on the whole
+     sample. An alternative without the Covid quarters was measured and not
+     adopted (PR #55).
+   - *Degrees of freedom.* The inverse-Wishart prior here is equivalent to
+     d = n. GLP use d = n + 2 (p. 11). The posterior degrees of freedom are 146
+     in the structural run, against 148 on their rule. That makes the
+     posterior-mean residual standard deviations about 0.7% larger. It does not
+     move the best λ. A correction is proposed for the next regeneration (issue
+     59).
+   - *Comparing marginal likelihoods.* With dummy columns in the model the
+     level of the marginal likelihood depends on the loose prior on them
+     (`eps_const`): it moves by 110.5 for each factor of ten. So the values in
+     `explosive_draws.log_marginal_likelihood` of
+     `results/covid_volatility_evaluation.json` cannot be compared across the
+     three Covid treatments: −1717.8 with dummies, −1675.2 without and −1481.9
+     with volatility scaling. Comparisons within one specification, such as
+     those over λ and μ, are safe.
+6. **Fewer accepted draws.** 586 accepted identification draws (ESS 237)
    versus the paper's 10,000; credible bands are correspondingly noisier.
 7. **Column-permutation search** is implemented only within groups of
    shocks sharing identical zero-restriction patterns (see Section 5), the
@@ -245,8 +281,8 @@ Explicit deviations of this replication:
    in `results/irf_vs_paper.md`. The paper's medians are read from the
    vector drawing in the PDF, because the paper publishes no table
    (`data/external/README.md` gives the method, its checks and its limits).
-   Impact responses agree to within about a fifth on average. At longer
+   Impact responses agree to within about a tenth at the median. At longer
    horizons this replication's Bank Rate responses are more persistent and
-   its price responses smaller than the paper's; the gap narrows a good deal
-   at the marginal-likelihood-optimal λ (item 5; `docs/decisions.md`,
-   25 November 2026).
+   its price responses smaller than the paper's. The gap narrowed when the lag
+   decay was corrected (issue #57): UK CPI five years after a policy
+   shock is 0.31% lower here and 0.42% lower in the paper.

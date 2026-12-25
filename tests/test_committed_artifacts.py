@@ -54,10 +54,10 @@ class TestRollingEvaluationArtifact:
     # RMSE). Regenerating on unchanged data reproduces these bit-for-bit;
     # the tolerance only absorbs BLAS-level float noise across machines.
     RTOL = 1e-3
-    H1_VS_RW = {"world_gdp": 1.0453, "world_cpi": 0.6293, "oil_price": 1.0291, "bank_rate": 0.8837, "eri": 1.0392, "cpisa": 0.6259, "cpi_energy": 0.9700, "uk_gdp": 1.0647}
-    H1_VS_DRIFT = {"world_gdp": 1.0735, "world_cpi": 0.8624, "oil_price": 1.0117, "bank_rate": 0.7971, "eri": 1.0300, "cpisa": 0.8277, "cpi_energy": 0.9659, "uk_gdp": 1.0650}
-    H1_VS_AR1 = {"world_gdp": 0.7236, "world_cpi": 1.1894, "oil_price": 1.0173, "bank_rate": 1.3814, "eri": 1.0688, "cpisa": 1.0245, "cpi_energy": 0.9742, "uk_gdp": 0.6998}
-    H8_VS_RW = {"world_gdp": 0.7009, "world_cpi": 0.6626, "oil_price": 1.0853, "bank_rate": 1.0246, "eri": 1.4124, "cpisa": 0.6673, "cpi_energy": 1.1360, "uk_gdp": 1.0483}
+    H1_VS_RW = {"world_gdp": 1.2307, "world_cpi": 0.5948, "oil_price": 1.1183, "bank_rate": 1.0069, "eri": 1.0800, "cpisa": 0.5618, "cpi_energy": 0.9742, "uk_gdp": 1.2251}
+    H1_VS_DRIFT = {"world_gdp": 1.2641, "world_cpi": 0.8147, "oil_price": 1.0994, "bank_rate": 0.9082, "eri": 1.0704, "cpisa": 0.7430, "cpi_energy": 0.9702, "uk_gdp": 1.2254}
+    H1_VS_AR1 = {"world_gdp": 0.8520, "world_cpi": 1.1236, "oil_price": 1.1052, "bank_rate": 1.5753, "eri": 1.1108, "cpisa": 0.9195, "cpi_energy": 0.9785, "uk_gdp": 0.8052}
+    H8_VS_RW = {"world_gdp": 1.1372, "world_cpi": 0.7049, "oil_price": 1.1365, "bank_rate": 1.1803, "eri": 1.5212, "cpisa": 0.6710, "cpi_energy": 1.2533, "uk_gdp": 1.6209}
 
     def test_design_matches_the_published_evaluation(self):
         report = _load("rolling_evaluation.json")
@@ -93,7 +93,7 @@ class TestRollingEvaluationArtifact:
         report = _load("rolling_evaluation.json")
         counts = [row["variables_beating_random_walk"]
                   for row in report["horizons"]]
-        assert counts == [4, 4, 4, 3, 3, 3, 3, 3]
+        assert counts == [3, 3, 2, 2, 2, 2, 2, 2]
 
     def test_all_ratios_are_finite_and_plausible(self):
         report = _load("rolling_evaluation.json")
@@ -118,8 +118,8 @@ class TestProductionSpecEvaluationArtifact:
     RTOL = 1e-3
     # UK GDP / CPI / Bank Rate against the random walk WITH DRIFT, the
     # benchmark the model has to beat to be worth running.
-    H1_VS_DRIFT = {"uk_gdp": 0.9874, "cpisa": 0.8173, "bank_rate": 0.7817}
-    H8_VS_DRIFT = {"uk_gdp": 0.9460, "cpisa": 1.0084, "bank_rate": 0.8292}
+    H1_VS_DRIFT = {"uk_gdp": 0.9946, "cpisa": 0.7231, "bank_rate": 0.8931}
+    H8_VS_DRIFT = {"uk_gdp": 0.9517, "cpisa": 0.9919, "bank_rate": 0.8927}
 
     def test_block_is_present_and_shares_the_headline_design(self):
         report = _load("rolling_evaluation.json")
@@ -203,13 +203,14 @@ class TestCoverageEvaluationArtifact:
         (mean across the eight variables, per horizon). On the 2026Q2 data,
         1,000 draws per origin and the Cholesky shock factor (#26) it is
         0.5700-0.7050; with the world CPI seasonal adjustment (17 Nov 2026)
-        it is 0.5725-0.7150. Before #26 the eigen factor made this machine-dependent
+        it was 0.5725-0.7150, and with the lag decay corrected (issue #57)
+        it is 0.5950-0.6900. Before #26 the eigen factor made this machine-dependent
         (0.5675-0.7075 on one Mac, 0.5800-0.7125 on a Linux runner); the
         Cholesky factor gives the same cells on every machine tested."""
         cov = _load("coverage_evaluation.json")["coverage"]["68"]
         means = [np.mean(list(cov[f"h{h}"].values())) for h in range(1, 9)]
-        assert min(means) == pytest.approx(0.5725, abs=0.01)
-        assert max(means) == pytest.approx(0.7150, abs=0.01)
+        assert min(means) == pytest.approx(0.5950, abs=0.01)
+        assert max(means) == pytest.approx(0.6900, abs=0.01)
         for h, m in enumerate(means, start=1):
             assert 0.55 <= m <= 0.72, f"68% band mean coverage at h{h}: {m}"
 
@@ -254,15 +255,16 @@ class TestCoverageEvaluationArtifact:
 
     def test_uk_gdp_68_band_at_h8_yoy_vs_level(self):
         """Issue #27: the GDP fan the site shows is year-on-year growth. Its
-        68% band covered 62% of outturns at h8 against 52% for the GDP level,
-        so the level factor (about 1.4) over-widens the year-on-year fan
-        (about 1.13). Pinned so the README and the site's factors can quote
+        68% band covers 68% of outturns at h8 against 62% for the GDP level,
+        so the level factor (about 1.13) over-widens the year-on-year fan
+        (1.00). Before the lag decay was corrected (issue #57) the two were
+        62% and 52%. Pinned so the README and the site's factors can quote
         the year-on-year basis."""
         prod = _load("coverage_evaluation.json")["production_spec"]
         assert prod["coverage"]["68"]["h8"]["uk_gdp"] == pytest.approx(
-            0.52, abs=0.03)
-        assert prod["coverage_yoy"]["68"]["h8"]["uk_gdp"] == pytest.approx(
             0.62, abs=0.03)
+        assert prod["coverage_yoy"]["68"]["h8"]["uk_gdp"] == pytest.approx(
+            0.68, abs=0.03)
 
 
 class TestSatelliteValidationArtifact:
@@ -463,25 +465,25 @@ class TestBandScaleFactorDerivation:
                 "recorded in the same file")
 
     def test_published_spec_needs_wider_gdp_bands_than_the_headline_spec(self):
-        """The finding this block exists to record.
+        """Why the published fans use the published specification's factors.
 
-        Calibration factors applied to the site's fan charts were derived from
-        the headline (no-Covid-dummy) coverage. Dummying out the pandemic
-        shrinks Sigma, so the published GDP bands are narrower and cover less
-        than the ones that were measured: the correct factor is LARGER at
-        every horizon. Using the headline factor therefore over-narrows the
-        published GDP fan.
+        They were once derived from the headline (no-Covid-dummy) coverage,
+        which was too narrow for UK GDP at most horizons. Since the lag decay
+        was corrected (issue #57) the published 68% factor is larger at one,
+        two, three and five quarters, the same at six to eight, and smaller
+        at four, by one outturn in 50.
         """
         art = _load("coverage_evaluation.json")
         if "band_scale_factors" not in art:
             pytest.skip("artifact predates the published factor block")
         head = art["band_scale_factors"]["headline"]["68"]
         prod = art["band_scale_factors"]["production_spec"]["68"]
-        bigger = sum(prod[f"h{h}"]["uk_gdp"] > head[f"h{h}"]["uk_gdp"]
-                     for h in range(1, 9))
-        assert bigger >= 6, (
-            "the published specification no longer needs wider UK GDP bands "
-            "than the headline specification; the recorded reading is stale")
+        sign = [int(np.sign(prod[f"h{h}"]["uk_gdp"] - head[f"h{h}"]["uk_gdp"]))
+                for h in range(1, 9)]
+        assert sign == [1, 1, 1, -1, 1, 0, 0, 0], (
+            "the horizons at which the published specification needs wider UK "
+            "GDP bands than the headline one changed; the recorded reading is "
+            "stale")
 
     def test_factor_precision_is_not_mistaken_for_accuracy(self):
         """Coverage is measured on 49 OVERLAPPING origins, so a per-(variable,

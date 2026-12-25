@@ -6,10 +6,9 @@ tightness values (issues #11 and #12).
 Writes results/lambda_sensitivity.json and results/lambda_sensitivity.md.
 
 Why: the published model fixes the Minnesota tightness at lam = 0.2. The
-marginal likelihood prefers about 1.04, and at that value the impulse
-responses sit much closer to the paper's Figures 2-3 (issue #11). Before
-anyone moves the published prior, this measures what the change would do to
-the forecasts: the same expanding-window evaluations that produce
+marginal likelihood peaks at about 0.42, and looser priors bring the impulse
+responses closer to the paper's Figures 2-3 (issue #11). This measures what
+a looser prior would do to the forecasts: the same expanding-window evaluations that produce
 results/coverage_evaluation.json and results/rolling_evaluation.json, on the
 published specification (six Covid dummies), with lam as the only change.
 
@@ -48,7 +47,10 @@ from boe_var.evaluation import (  # noqa: E402
 OUT_JSON = os.path.join(ROOT, "results", "lambda_sensitivity.json")
 OUT_MD = os.path.join(ROOT, "results", "lambda_sensitivity.md")
 
-LAMBDAS = (0.2, 0.5, 1.04)      # published; midway; marginal-likelihood optimum
+# Published; close to the marginal-likelihood optimum (0.42); loose. The 1.04
+# was the optimum before the lag decay was corrected (issue #57). It stays so
+# that the grid is the one chosen in advance.
+LAMBDAS = (0.2, 0.5, 1.04)
 BASE = 0.2
 HEADLINE = ("uk_gdp", "cpisa")
 LABELS = {"uk_gdp": "UK GDP", "cpisa": "UK CPI"}
@@ -186,8 +188,8 @@ def markdown(report: dict) -> str:
         f"{report['paths_per_draw']} paths per origin, seed {report['seed']}, "
         f"data {report['sample']['start']}–{report['sample']['end']}.",
         "- The Minnesota tightness λ is the only thing that changes. The "
-        "published model uses λ = 0.2; 1.04 is the marginal-likelihood "
-        "optimum.",
+        "published model uses λ = 0.2. The marginal likelihood peaks at "
+        "about 0.42, so 0.5 is close to its optimum and 1.04 is loose.",
         "- Coverage is of the raw model bands, before any calibration factor. "
         "With 50 overlapping origins the standard error of a coverage figure "
         "is about 0.04 at 90% and 0.07 at 68% for a single cell.",
