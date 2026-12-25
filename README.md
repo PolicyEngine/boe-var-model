@@ -150,9 +150,18 @@ Read these before quoting a forecast, a band or an impulse response.
 - **Without the Covid dummies the forecasts are poor.** In that specification
   UK GDP one quarter ahead has an RMSE 1.23 times a random walk's, and eight
   quarters ahead 1.62 times. Correcting the lag decay raised these from 1.06
-  and 1.05. Every published forecast uses the dummies, where the ratios to a
+  and 1.05. At eight quarters one forecast, made in 2020Q2, is 75% of the
+  squared error; without it the ratio is 0.97. Every published forecast uses the dummies, where the ratios to a
   random walk with drift are 0.99 and 0.95. The unemployment satellite's
   evaluation (below) uses the specification without them.
+- **Bank Rate forecasts are worse than no change beyond one quarter.** In the
+  published specification the RMSE is 0.99, 1.16 and 1.07 times a random walk's
+  at one, four and eight quarters. Before issue #57 it was 0.87, 0.99 and 0.99.
+- **Two of our own standards are missed**, and kept as strict expected failures
+  in the tests. A UK rate shock should move world GDP less than UK GDP on at
+  least 80% of draws; it does on 79.4%. The global share of UK GDP should sit
+  well inside its test band; it is 1.9 points above the floor, not the 2.6 we
+  ask for (`docs/decisions.md`, 25 December 2026).
 - **The 90% bands are too narrow.** Raw production-spec 90% bands for
   year-on-year UK GDP growth, the basis of the published fan, cover 88% of
   outturns one quarter ahead and 82% at eight quarters

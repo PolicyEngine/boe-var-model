@@ -41,16 +41,32 @@ def test_the_file_is_not_stale(mod, committed):
 
 def test_the_tested_statistic_passes_for_every_seed(committed):
     """The bands must also be at least four one-seed standard deviations away
-    from the average, so a pass is not luck."""
+    from the average, so a pass is not luck. The nightly UK GDP share does not
+    meet that part: see the next test."""
     assert committed["runs"]["pull_request"]["seeds"] == 192
     assert committed["runs"]["nightly"]["seeds"] == 192
-    for run in committed["runs"].values():
-        for s in run["shares"].values():
-            lo, hi = s["band"]
-            m = s["mean"]
-            assert m["passes"] == run["seeds"]
-            assert min(m["average"] - lo, hi - m["average"]) > (
-                4 * m["one_seed_sd"])
+    for name, run in committed["runs"].items():
+        for var, s in run["shares"].items():
+            assert s["mean"]["passes"] == run["seeds"]
+            if (name, var) != ("nightly", "uk_gdp"):
+                assert _margin(s) > 4 * s["mean"]["one_seed_sd"]
+
+
+def _margin(s):
+    """Distance from the average to the nearer end of the band."""
+    lo, hi = s["band"]
+    return min(s["mean"]["average"] - lo, hi - s["mean"]["average"])
+
+
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="the average is 1.9 points above the 33% floor, 2.8 one-seed "
+           "standard deviations; the standard is 4. It was 4 points before the "
+           "lag decay was corrected (issue #57). The floor and the standard "
+           "stay. See docs/decisions.md, 25 December 2026.")
+def test_the_nightly_uk_gdp_share_is_well_inside_its_band(committed):
+    s = committed["runs"]["nightly"]["shares"]["uk_gdp"]
+    assert _margin(s) > 4 * s["mean"]["one_seed_sd"]
 
 
 def test_the_bands_and_draws_are_the_ones_the_tests_use(mod):

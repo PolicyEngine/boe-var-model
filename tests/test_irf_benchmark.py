@@ -333,12 +333,16 @@ class TestAgainstPaper:
     def test_monetary_policy_persistence_gap(self, reference, paper):
         """The clearest economic difference. In the paper a monetary-policy
         shock's Bank Rate response is back to 1bp after five years; here it
-        is still 5bp. The paper's UK CPI response is about twice as large
-        at five years (-0.42% against -0.21%)."""
+        is 2.6bp, 0.30 of its impact rise. The gap was wider before the lag
+        decay was corrected (issue #57). Our UK CPI response at five years
+        is three quarters of the paper's (-0.31% against -0.42%)."""
         ours = reference["irf"]["uk_monpol"]
         theirs_rate = paper[("uk_monpol", "bank_rate")]["median"]
         assert theirs_rate[20] / theirs_rate[0] < 0.15
-        assert ours["bank_rate"]["median"][20] / ours["bank_rate"]["median"][0] > 0.4
+        persistence = (ours["bank_rate"]["median"][20]
+                       / ours["bank_rate"]["median"][0])
+        assert persistence == pytest.approx(0.30, abs=0.05)
+        assert persistence > theirs_rate[20] / theirs_rate[0]
         ratio = (ours["cpisa"]["median"][20]
                  / paper[("uk_monpol", "cpisa")]["median"][20])
         assert ratio == pytest.approx(0.75, abs=0.05)

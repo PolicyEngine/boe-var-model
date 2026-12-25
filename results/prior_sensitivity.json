@@ -86,67 +86,61 @@
    "tag": "holds across the grid"
   },
   {
-   "statement": "The 68% set for that UK GDP response excludes zero at quarter 8",
-   "true_in_published_cell": false,
-   "cells_true": 3,
+   "statement": "The 68% set for that UK GDP response contains zero at quarter 8",
+   "true_in_published_cell": true,
+   "cells_true": 9,
    "false_in": [
-    "lam0.2_mu0.3",
-    "lam0.2_mu0.5",
-    "lam0.2_mu1",
-    "lam0.5_mu0.3",
-    "lam0.5_mu0.5",
-    "lam0.5_mu1",
-    "lam0.5_mu5",
-    "lam1.04_mu0.5",
-    "lam1.04_mu1"
+    "lam0.2_mu5",
+    "lam1.04_mu0.3",
+    "lam1.04_mu5"
    ],
    "margins": {
     "lam0.2_mu0.3": {
-     "margin": -0.079352,
+     "margin": 0.079352,
      "se": 0.015984
     },
     "lam0.2_mu0.5": {
-     "margin": -0.07732,
+     "margin": 0.07732,
      "se": 0.018141
     },
     "lam0.2_mu1": {
-     "margin": -0.027619,
+     "margin": 0.027619,
      "se": 0.015519
     },
     "lam0.2_mu5": {
-     "margin": 0.032361,
+     "margin": -0.032361,
      "se": 0.012041
     },
     "lam0.5_mu0.3": {
-     "margin": -0.054806,
+     "margin": 0.054806,
      "se": 0.017671
     },
     "lam0.5_mu0.5": {
-     "margin": -0.044154,
+     "margin": 0.044154,
      "se": 0.019162
     },
     "lam0.5_mu1": {
-     "margin": -0.045492,
+     "margin": 0.045492,
      "se": 0.017783
     },
     "lam0.5_mu5": {
-     "margin": -0.015775,
+     "margin": 0.015775,
      "se": 0.01755
     },
     "lam1.04_mu0.3": {
-     "margin": 0.021162,
+     "margin": -0.021162,
      "se": 0.018992
     },
     "lam1.04_mu0.5": {
-     "margin": -0.031577,
+     "margin": 0.031577,
      "se": 0.019297
     },
     "lam1.04_mu1": {
-     "margin": -0.028374,
+     "margin": 0.028374,
      "se": 0.018755
     },
     "lam1.04_mu5": {
-     "margin": 0.002999,
+     "margin": -0.002999,
      "se": 0.019804
     }
    },
@@ -160,8 +154,8 @@
     "lam1.04_mu1",
     "lam1.04_mu5"
    ],
-   "clear_true": 1,
-   "clear_false": 5,
+   "clear_true": 5,
+   "clear_false": 1,
    "tag": "depends on the prior"
   },
   {
@@ -289,68 +283,60 @@
    "tag": "holds across the grid"
   },
   {
-   "statement": "Bank Rate is still more than half its impact rise 20 quarters after a monetary-policy tightening (ratio of medians)",
-   "true_in_published_cell": false,
-   "cells_true": 2,
+   "statement": "Bank Rate is less than half its impact rise 20 quarters after a monetary-policy tightening (ratio of medians)",
+   "true_in_published_cell": true,
+   "cells_true": 10,
    "false_in": [
-    "lam0.2_mu1",
-    "lam0.2_mu5",
-    "lam0.5_mu0.3",
-    "lam0.5_mu0.5",
-    "lam0.5_mu1",
-    "lam0.5_mu5",
-    "lam1.04_mu0.3",
-    "lam1.04_mu0.5",
-    "lam1.04_mu1",
-    "lam1.04_mu5"
+    "lam0.2_mu0.3",
+    "lam0.2_mu0.5"
    ],
    "margins": {
     "lam0.2_mu0.3": {
-     "margin": 3.260467,
+     "margin": -3.260467,
      "se": 0.942155
     },
     "lam0.2_mu0.5": {
-     "margin": 0.547124,
+     "margin": -0.547124,
      "se": 0.890716
     },
     "lam0.2_mu1": {
-     "margin": -1.673512,
+     "margin": 1.673512,
      "se": 0.788346
     },
     "lam0.2_mu5": {
-     "margin": -3.648073,
+     "margin": 3.648073,
      "se": 0.865471
     },
     "lam0.5_mu0.3": {
-     "margin": -1.885611,
+     "margin": 1.885611,
      "se": 1.124275
     },
     "lam0.5_mu0.5": {
-     "margin": -3.125654,
+     "margin": 3.125654,
      "se": 0.98268
     },
     "lam0.5_mu1": {
-     "margin": -2.143569,
+     "margin": 2.143569,
      "se": 0.761197
     },
     "lam0.5_mu5": {
-     "margin": -2.681904,
+     "margin": 2.681904,
      "se": 0.864335
     },
     "lam1.04_mu0.3": {
-     "margin": -6.325182,
+     "margin": 6.325182,
      "se": 1.1656
     },
     "lam1.04_mu0.5": {
-     "margin": -4.106022,
+     "margin": 4.106022,
      "se": 0.912939
     },
     "lam1.04_mu1": {
-     "margin": -3.744496,
+     "margin": 3.744496,
      "se": 0.757862
     },
     "lam1.04_mu5": {
-     "margin": -3.231539,
+     "margin": 3.231539,
      "se": 0.895268
     }
    },
@@ -360,8 +346,8 @@
     "lam0.2_mu0.5",
     "lam0.5_mu0.3"
    ],
-   "clear_true": 1,
-   "clear_false": 9,
+   "clear_true": 9,
+   "clear_false": 1,
    "tag": "depends on the prior"
   },
   {
@@ -569,66 +555,62 @@
    "tag": "not resolved by the simulation"
   },
   {
-   "statement": "Global shocks' share of UK GDP variance after four quarters is within 5 points of the paper's 40%",
-   "true_in_published_cell": false,
-   "cells_true": 4,
+   "statement": "Global shocks' share of UK GDP variance after four quarters is more than 5 points from the paper's 40%",
+   "true_in_published_cell": true,
+   "cells_true": 8,
    "false_in": [
-    "lam0.2_mu1",
-    "lam0.2_mu5",
-    "lam0.5_mu1",
-    "lam0.5_mu5",
-    "lam1.04_mu0.3",
-    "lam1.04_mu0.5",
-    "lam1.04_mu1",
-    "lam1.04_mu5"
+    "lam0.2_mu0.3",
+    "lam0.2_mu0.5",
+    "lam0.5_mu0.3",
+    "lam0.5_mu0.5"
    ],
    "margins": {
     "lam0.2_mu0.3": {
-     "margin": 0.025483,
+     "margin": -0.025483,
      "se": 0.008951
     },
     "lam0.2_mu0.5": {
-     "margin": 0.033231,
+     "margin": -0.033231,
      "se": 0.009341
     },
     "lam0.2_mu1": {
-     "margin": -0.009466,
+     "margin": 0.009466,
      "se": 0.009141
     },
     "lam0.2_mu5": {
-     "margin": -0.024778,
+     "margin": 0.024778,
      "se": 0.008474
     },
     "lam0.5_mu0.3": {
-     "margin": 0.020351,
+     "margin": -0.020351,
      "se": 0.00862
     },
     "lam0.5_mu0.5": {
-     "margin": 0.001719,
+     "margin": -0.001719,
      "se": 0.008024
     },
     "lam0.5_mu1": {
-     "margin": -0.008548,
+     "margin": 0.008548,
      "se": 0.008378
     },
     "lam0.5_mu5": {
-     "margin": -0.019697,
+     "margin": 0.019697,
      "se": 0.008511
     },
     "lam1.04_mu0.3": {
-     "margin": -0.01272,
+     "margin": 0.01272,
      "se": 0.008813
     },
     "lam1.04_mu0.5": {
-     "margin": -0.021582,
+     "margin": 0.021582,
      "se": 0.007277
     },
     "lam1.04_mu1": {
-     "margin": -0.021858,
+     "margin": 0.021858,
      "se": 0.008759
     },
     "lam1.04_mu5": {
-     "margin": -0.044837,
+     "margin": 0.044837,
      "se": 0.009253
     }
    },
@@ -640,8 +622,8 @@
     "lam0.5_mu1",
     "lam1.04_mu0.3"
    ],
-   "clear_true": 3,
-   "clear_false": 5,
+   "clear_true": 5,
+   "clear_false": 3,
    "tag": "depends on the prior"
   },
   {

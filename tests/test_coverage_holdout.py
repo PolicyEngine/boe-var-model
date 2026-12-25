@@ -268,9 +268,11 @@ def test_conformal_does_not_fix_the_90_band_out_of_sample(spec):
 
 
 def test_conformal_68_band_is_no_better_than_the_gaussian_factor():
+    """Better means closer to 0.68: conformal 0.708, Gaussian 0.689."""
     b = _artifact()["conformal_calibration"]["production_spec"]["68"]
     assert b["conformal"]["mean"] == pytest.approx(0.68, abs=0.03)
-    assert b["conformal"]["mean"] <= b["gaussian_k"]["mean"] + 0.005
+    assert (abs(b["conformal"]["mean"] - 0.68)
+            >= abs(b["gaussian_k"]["mean"] - 0.68))
 
 
 def test_conformal_block_scores_the_same_origins_as_the_gaussian_holdout():
