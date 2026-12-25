@@ -16,6 +16,12 @@ from scipy.stats import invwishart
 __all__ = ["BVAR", "PosteriorDraw", "optimize_hyperparameters"]
 
 
+# Degrees of freedom beyond T_d - m. Giannone, Lenza and Primiceri set d = n + 2
+# (ECB WP 1494, p. 11), the smallest with a prior mean for Sigma; the dummy rows
+# alone give d = n. Cascaldi-Garcia adds the same 2 (IFDP 1352, eq. 6).
+DF_EXTRA = 2
+
+
 @dataclass
 class PosteriorDraw:
     """One posterior draw.
@@ -174,7 +180,7 @@ class BVAR:
         self.B_post = Bhat                                # (m, k), Pi = B.T
         E = self._Ys - self._Xs @ Bhat
         self.S_post = E.T @ E                             # IW scale
-        self.df_post = self._Ys.shape[0] - self.m         # IW dof
+        self.df_post = self._Ys.shape[0] - self.m + DF_EXTRA  # IW dof
         if self.df_post <= k + 1:
             raise ValueError("posterior degrees of freedom too small")
 
@@ -249,7 +255,7 @@ class BVAR:
                        + (k / 2) [log|X_d' X_d| - log|X*' X*|]
                        + (d0 / 2) log|S_0| - (d1 / 2) log|S_1|
 
-        where d0 = T_d - m, d1 = T + T_d - m are prior/posterior IW degrees
+        where d0 = T_d - m + 2, d1 = T + T_d - m + 2 are prior/posterior IW degrees
         of freedom, S_0 and S_1 the prior/posterior IW scale matrices (dummy
         and augmented least-squares residual sums of squares), and
         Gamma_k the multivariate gamma function.
@@ -259,8 +265,8 @@ class BVAR:
 
         Yd, Xd = self._prior_dummies(self.scales)
         Td = Yd.shape[0]
-        d0 = Td - self.m
-        d1 = T + Td - self.m
+        d0 = Td - self.m + DF_EXTRA
+        d1 = T + Td - self.m + DF_EXTRA
         if d0 <= k - 1:
             raise ValueError("prior degrees of freedom too small for a "
                              "proper marginal likelihood")

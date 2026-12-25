@@ -258,3 +258,130 @@ jobs:
           print("common SV  ", digest(common_sv.CommonSVBVAR(y, lags=4).sample(6, seed=4, burn=200, thin=1)))
           print("variable SV", digest(variable_sv.VariableSVBVAR(y, lags=4).sample(4, seed=4, burn=100, thin=1)))
           PY
+
+  # TEMPORARY, removed before this pull request is final: regenerates every
+  # committed result that depends on the prior (issue #59).
+  temp-structural:
+    name: TEMP structural
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/prior-degrees-of-freedom'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: |
+          mkdir -p out
+          uv run python scripts/run_irf_reference.py
+          uv run python scripts/run_replication.py --draws 10000 --accepted 10000
+          uv run python scripts/run_forecast_revision.py --draws 6000
+          uv run python scripts/run_external_comparison.py > out/external_default.txt
+          uv run python scripts/run_external_comparison.py --quarters 2026Q3,2026Q4,2027Q3,2027Q4,2028Q3,2028Q4,2029Q3,2029Q4 > out/external_all.txt
+          cp -r results out/results && cp -r src/boe_var/_results out/_results
+          git status --short | tee out/status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: structural
+          path: out/
+
+  temp-grid:
+    name: TEMP prior grid (lambda ${{ matrix.lam }})
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/prior-degrees-of-freedom'
+    strategy:
+      fail-fast: false
+      matrix:
+        lam: ['0.2', '0.5', '1.04']
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: |
+          for m in 0.3 0.5 1 5; do
+            uv run python scripts/run_prior_sensitivity.py --cell ${{ matrix.lam }} $m --out-dir cells
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cells-${{ matrix.lam }}
+          path: cells/
+
+  temp-heldout:
+    name: TEMP held-out forecasts
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/prior-degrees-of-freedom'
+    runs-on: macos-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: |
+          mkdir -p out
+          uv run python scripts/run_coverage_evaluation.py --dump-record out/record.npz
+          uv run python scripts/run_coverage_by_origin.py
+          uv run python scripts/run_rolling_evaluation.py
+          uv run python scripts/run_lambda_sensitivity.py
+          uv run python scripts/run_satellite_validation.py
+          uv run python scripts/run_covid_volatility_evaluation.py
+          uv run python scripts/band_decision_tables.py out/record.npz > out/band_decision.txt
+          git status --short | tee out/status.txt
+      - if: always()
+        run: cp -r results out/results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heldout
+          path: out/
+
+  temp-seeds:
+    name: TEMP seeds ${{ matrix.i }}
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/prior-degrees-of-freedom'
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: |
+          I=${{ matrix.i }}
+          uv run python -W ignore scripts/run_global_share_seeds.py --runs pull_request nightly --seeds $((I*12+1)) 12 --out part-$I-a.json
+          uv run python -W ignore scripts/run_global_share_seeds.py --runs converged --seeds $((I*4+1)) 4 --out part-$I-b.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shares-${{ matrix.i }}
+          path: part-*.json
+      - run: |
+          I=${{ matrix.i }}
+          uv run python -W ignore scripts/compare_data_vintages.py --seeds $((I*16)) 16 --out noise-$I.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noise-${{ matrix.i }}
+          path: noise-*.json
+
+  temp-scenarios:
+    name: TEMP scenarios
+    if: github.event_name == 'pull_request' && github.head_ref == 'vahid/prior-degrees-of-freedom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run python temp_final/scenarios.py
