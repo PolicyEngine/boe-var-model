@@ -137,6 +137,32 @@ def test_theta_adds_single_dummy_row_with_correct_layout():
     assert not np.allclose(model.B_post, base.B_post)
 
 
+def test_degrees_of_freedom_are_dummy_rows_less_regressors_plus_two():
+    """Cascaldi-Garcia (IFDP 1352, eq. 6): T_d + 2 + T - m. The marginal
+    likelihood must use the same prior and posterior: p(Y) equals likelihood
+    times prior over posterior at any parameter value."""
+    from scipy.stats import invwishart, matrix_normal
+
+    y, *_ = simulate_var1(T=80, seed=7)
+    model = BVAR(y, lags=2, theta=1.0)
+    Yd, Xd = model._prior_dummies(model.scales)
+    Td, T, m = len(Yd), len(model.Y), model.m
+    assert model.df_post == Td + 2 + T - m
+
+    B0 = np.linalg.solve(Xd.T @ Xd, Xd.T @ Yd)
+    S0 = (Yd - Xd @ B0).T @ (Yd - Xd @ B0)
+    S = np.cov(model.Y.T) / 2
+    B = model.B_post + 0.01
+    prior = (invwishart.logpdf(S, Td - m + 2, S0) + matrix_normal.logpdf(
+        B, B0, np.linalg.inv(Xd.T @ Xd), S))
+    post = (invwishart.logpdf(S, model.df_post, model.S_post)
+            + matrix_normal.logpdf(
+                B, model.B_post, np.linalg.inv(model._Xs.T @ model._Xs), S))
+    like = matrix_normal.logpdf(model.Y, model.X @ B, np.eye(T), S)
+    assert model.log_marginal_likelihood() == pytest.approx(
+        like + prior - post, abs=1e-5)
+
+
 def test_tight_theta_enforces_dummy_initial_observation_restriction():
     # As theta -> 0 the single dummy row is enforced exactly:
     # ybar = (sum_l A_l) ybar + c, i.e. the model admits ybar as a no-shock
@@ -280,7 +306,7 @@ def test_scalar_marginal_likelihood_sequential_predictive_identity():
     This is an exact identity of the closed-form marginal likelihood: with
     prior dummies (Yd, Xd) held fixed, p(Y_1..T | prior) factorizes into
     sequential predictives y_t | y_<t ~ t_nu(x_t' bhat,
-    s2 (1 + x_t' (Xa'Xa)^{-1} x_t)) with nu = n_a - m, s2 = SSR_a / nu,
+    s2 (1 + x_t' (Xa'Xa)^{-1} x_t)) with nu = n_a - m + 2, s2 = SSR_a / nu,
     computed from the prior dummies plus previous observations. Verifies the
     normalizing constants (multigammaln, determinant, pi powers) exactly.
     Runs in milliseconds.
@@ -305,7 +331,7 @@ def test_scalar_marginal_likelihood_sequential_predictive_identity():
         bhat = np.linalg.solve(XtX, Xa.T @ Ya)
         resid = Ya - Xa @ bhat
         ssr = (resid.T @ resid).item()
-        nu = Xa.shape[0] - model.m
+        nu = Xa.shape[0] - model.m + 2
         assert nu > 0
         scale2 = (ssr / nu) * (1.0 + (x_t @ np.linalg.solve(XtX, x_t)).item())
         total += student_t.logpdf(

@@ -225,6 +225,10 @@ def explosive_share(seed=ROOTS_SEED, n_draws=ROOTS_DRAWS):
                round(float(v), 3) for v in
                cv.scale_path(df.index, p)[df.index >= pd.Period(cv.COVID_START,
                                                                 "Q")]],
+           "log_marginal_likelihood_note": (
+               "Not comparable across specifications: with Covid dummies the "
+               "level depends on eps_const, by about 110 for each factor of "
+               "ten (issue #59)."),
            "log_marginal_likelihood": {}}
     for name, m in models.items():
         out["log_marginal_likelihood"][name] = round(
