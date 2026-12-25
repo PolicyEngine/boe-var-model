@@ -24,6 +24,8 @@ REGISTRY = {
     "band_factor_full_sample": "calibration_target",
     "fevd_global_share_uk_gdp": "held_out",
     "fevd_global_share_uk_cpi": "held_out",
+    "fevd_domestic_share_uk_gdp": "held_out",
+    "fevd_domestic_share_uk_cpi": "held_out",
     "irf_medians_vs_paper": "figure_read",
     "sign_zero_restrictions": "by_construction",
 }
@@ -76,7 +78,9 @@ def test_rows_have_the_contract_fields_and_give_no_verdict(checks):
 
 def test_published_benchmarks_say_where_the_number_is(checks):
     for id_, value in (("fevd_global_share_uk_gdp", 0.40),
-                       ("fevd_global_share_uk_cpi", 0.50)):
+                       ("fevd_global_share_uk_cpi", 0.50),
+                       ("fevd_domestic_share_uk_gdp", 0.40),
+                       ("fevd_domestic_share_uk_cpi", 0.40)):
         b = checks[id_]["benchmark"]
         assert b["value"] == value and f"{value:.0%}" in b["quote"]
         assert "p. 15" in b["locator"] and b["url"] and b["opened"]
@@ -107,6 +111,8 @@ def test_benchmark_numbers_are_the_registry_ones(checks):
         "coverage_90_split_sample": ("nominal", 0.90),
         "fevd_global_share_uk_gdp": ("point", 0.40),
         "fevd_global_share_uk_cpi": ("point", 0.50),
+        "fevd_domestic_share_uk_gdp": ("point", 0.40),
+        "fevd_domestic_share_uk_cpi": ("point", 0.40),
     }
 
 
@@ -191,12 +197,16 @@ def test_fevd_shares_are_the_committed_posterior_means(mod, checks):
     header = next(x for x in summary.splitlines()
                   if x.startswith("| Variable | World demand"))
     names = [x.strip() for x in header.split("|")[2:-1]]
-    for id_, label in (("fevd_global_share_uk_gdp", "| UK GDP | "),
-                       ("fevd_global_share_uk_cpi", "| UK CPISA | ")):
+    world = ("World demand", "World energy", "World supply")
+    uk = ("UK demand", "UK supply", "UK mon. pol.")
+    for id_, label, shocks in (
+            ("fevd_global_share_uk_gdp", "| UK GDP | ", world),
+            ("fevd_global_share_uk_cpi", "| UK CPISA | ", world),
+            ("fevd_domestic_share_uk_gdp", "| UK GDP | ", uk),
+            ("fevd_domestic_share_uk_cpi", "| UK CPISA | ", uk)):
         line = [x for x in summary.splitlines() if x.startswith(label)][-1]
         cells = dict(zip(names, map(float, line.split("|")[2:-1])))
-        total = sum(cells[n] for n in
-                    ("World demand", "World energy", "World supply"))
+        total = sum(cells[n] for n in shocks)
         assert checks[id_]["value"] == pytest.approx(total / 100, abs=0.0016)
         lo, hi = checks[id_]["interval"]
         assert lo < checks[id_]["value"] < hi

@@ -52,6 +52,7 @@ PAPER = ("Brignone and Piffer (2025), A structural VAR model for the UK "
          "economy, Bank of England Macro Technical Paper No. 3")
 FEVD_QUOTE = ("explaining around 40% of variation in real GDP variation and "
               "50% of CPI variation")
+DOMESTIC_QUOTE = "around 40% for both CPI and real GDP"
 # The day the paper in docs/ was opened and the quote found on the page.
 OPENED = "2026-12-24"
 
@@ -191,6 +192,26 @@ def build() -> dict:
             "5 points either side is ours; the paper gives none." + extra,
             interval=s["band90"])
 
+    def domestic_row(id_, variable):
+        s = group_share(summary, variable, "domestic")
+        return row(
+            id_, "held_out", s["mean"], "share",
+            benchmark("point", 0.40, PAPER,
+                      locator="Section 3.2, p. 15 (PDF page 17)",
+                      url=PAPER_URL, quote=DOMESTIC_QUOTE, opened=OPENED),
+            "results/summary.md",
+            "tests/test_evaluation_json.py::"
+            "test_fevd_shares_are_the_committed_posterior_means",
+            "Posterior mean share of the 4-quarter-ahead forecast-error "
+            "variance due to the UK demand, supply and monetary policy "
+            "shocks. From the same paragraph of the paper as the global "
+            "shares, and added on 25 December 2026 with its value known. The "
+            "global, domestic and unidentified shares sum to one, so this "
+            "is not independent of the global row. The interval is the 90% "
+            "posterior band, not a sampling interval. The tolerance of 5 "
+            "points either side is ours, as for the global shares; the paper "
+            "gives none.", interval=s["band90"])
+
     # docs/decisions.md, 18 November 2026, item 1; results/summary.md at
     # 710eed5 and its parent.
     cpi_history = (
@@ -198,12 +219,7 @@ def build() -> dict:
         "proxy was seasonally adjusted (data of 17 November 2026, PR #34); it "
         "was then 52.0%. The reason recorded for that change was a test for "
         "seasonality, not closeness to the paper. Both figures predate later "
-        "corrections to the importance weights and the prior. The same "
-        "paragraph of the paper puts domestic shocks at around 40% for both "
-        "CPI and real GDP. Here they are "
-        f"{group_share(summary, 'UK CPI', 'domestic')['mean']:.1%} and "
-        f"{group_share(summary, 'UK GDP', 'domestic')['mean']:.1%}. No check "
-        "covers the domestic shares.")
+        "corrections to the importance weights and the prior.")
 
     checks = [
         row("rmse_vs_random_walk", "held_out", passing,
@@ -245,6 +261,8 @@ def build() -> dict:
             "after applying it on the same origins is not a test."),
         fevd_row("fevd_global_share_uk_gdp", "UK GDP", 0.40),
         fevd_row("fevd_global_share_uk_cpi", "UK CPI", 0.50, cpi_history),
+        domestic_row("fevd_domestic_share_uk_gdp", "UK GDP"),
+        domestic_row("fevd_domestic_share_uk_cpi", "UK CPI"),
         row("irf_medians_vs_paper", "figure_read",
             comparison["share_inside_90"], "share",
             benchmark(source=PAPER, locator="Figures 2 and 3", url=PAPER_URL,
