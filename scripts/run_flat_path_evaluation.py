@@ -3,7 +3,9 @@
     uv run python scripts/run_flat_path_evaluation.py
 
 Rolling origins as in run_rolling_evaluation.py (50 origins, 8 horizons, six
-Covid dummies), with the prior the published forecasts use (theta = 1). Writes
+Covid dummies), with the prior the published forecasts use: the BVAR defaults,
+as in run_forecast_revision.py and the hosted forecast. The replication of the
+paper adds theta = 1; the forecasts do not. Writes
 results/flat_path_evaluation.json. Every candidate tried is reported.
 """
 
@@ -57,7 +59,7 @@ def main() -> None:
     drift, rw = [], []
     for o in origins:
         train, actual = y[:o + 1], y[o + 1:o + 1 + H]
-        model = BVAR(train, lags=4, dummies=D[:o + 1], theta=1.0)
+        model = BVAR(train, lags=4, dummies=D[:o + 1])
         mean = PosteriorDraw(Pi=model.B_post.T.copy(),
                              Sigma=model.S_post / max(model.df_post - k - 1, 1),
                              lags=4, k=k)
