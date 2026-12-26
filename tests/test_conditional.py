@@ -53,3 +53,15 @@ def test_committed_evidence_covers_every_candidate_tried():
     rel = d["candidates"]["flat_eri_oil"]["relative_rmse_vs_random_walk"]
     np.testing.assert_allclose(rel["eri"], 1.0, atol=1e-9)
     np.testing.assert_allclose(rel["oil_price"], 1.0, atol=1e-9)
+
+
+def test_the_comparison_is_with_the_published_forecast():
+    """Same prior as rolling_evaluation.json's production_spec, so same errors."""
+    flat = json.loads((ROOT / "results" / "flat_path_evaluation.json").read_text())
+    rolling = json.loads((ROOT / "results" / "rolling_evaluation.json").read_text())
+    base = flat["candidates"]["unconditional"]
+    for h, row in enumerate(rolling["production_spec"]["horizons"]):
+        for var, value in row["relative_rmse_vs_drift_by_variable"].items():
+            assert base["relative_rmse_vs_drift"][var][h] == pytest.approx(
+                value, abs=1e-4), (h + 1, var)
+    assert base["below_drift_of_64"] == 35
