@@ -157,6 +157,13 @@ Read these before quoting a forecast, a band or an impulse response.
 - **Bank Rate forecasts are worse than no change beyond one quarter.** In the
   published specification the RMSE is 0.99, 1.16 and 1.07 times a random walk's
   at one, four and eight quarters. Before issue #57 it was 0.87, 0.99 and 0.99.
+  Holding sterling and the oil price flat, an opt-in centre for the forecast
+  (`src/boe_var/conditional.py`), cuts the Bank Rate RMSE by 14% to 23% on the
+  same 50 origins and the average RMSE by about 6%. It does not improve UK CPI
+  or UK GDP, and none of the 64 differences is significant after adjustment.
+  Several alternatives were compared on the same data, so new quarters are the
+  real test (`results/flat_path_evaluation.json`). Published forecasts do not
+  use it.
 - **Two of our own standards are missed**, and kept as strict expected failures
   in the tests. A UK rate shock should move world GDP less than UK GDP on at
   least 80% of draws; it does on 79.4%. The global share of UK GDP should sit
