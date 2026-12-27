@@ -417,7 +417,7 @@ def test_era_weights_are_the_documented_table(dd):
     assert [w for _, _, w in dd.TRADE_WEIGHT_ERAS] == [ERA1, ERA2, ERA3]
     readme = (ROOT / "data" / "README.md").read_text()
     for label, w in (("1992Q1–1999Q4", ERA1), ("2000Q1–2009Q4", ERA2),
-                     ("2010Q1–2026Q2", ERA3)):
+                     (f"2010Q1–{dd.SAMPLE_END}", ERA3)):
         row = f"| {label} | {w['ea']:.2f} | {w['us']:.2f} | {w['jp']:.2f} | {w['cn']:.2f} |"
         assert row in readme
 
