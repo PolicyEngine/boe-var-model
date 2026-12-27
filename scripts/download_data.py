@@ -29,7 +29,7 @@ OUT = ROOT / "data" / "boe_var_data.csv"
 
 # Documented coverage of the dataset (data/README.md). A refresh moves
 # SAMPLE_END by hand, after checking that every series has the new quarter.
-SAMPLE_START, SAMPLE_END = "1992Q1", "2026Q2"
+SAMPLE_START, SAMPLE_END = "1992Q1", "2026Q3"
 
 # CPIAUCSL has no October 2025 value: it is blank in the source file and was
 # never published. It is interpolated (fill_unpublished_months).

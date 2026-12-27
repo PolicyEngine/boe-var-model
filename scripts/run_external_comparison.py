@@ -56,7 +56,7 @@ I_MP_SHOCK = 6  # 'UK mon. pol.' in analysis.SHOCK_NAMES
 SIMPLE = forecast.log_to_simple_pct
 
 # The quarters the BoE MPR and the OBR EFO both publish on.
-COMPARISON_QUARTERS = ("2026Q3", "2027Q3", "2028Q3", "2029Q3")
+COMPARISON_QUARTERS = ("2026Q4", "2027Q4", "2028Q4", "2029Q4")
 
 
 def covid_dummies(index) -> np.ndarray:
@@ -114,7 +114,7 @@ def main() -> None:
     p.add_argument("--paths", type=int, default=5)
     p.add_argument("--seed", type=int, default=20260812)
     p.add_argument("--est-start", default="1992Q1")
-    p.add_argument("--est-end", default="2025Q1")
+    p.add_argument("--est-end", default="2025Q3")
     p.add_argument("--precovid-end", default="2019Q4")
     args = p.parse_args()
 

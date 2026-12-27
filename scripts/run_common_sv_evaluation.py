@@ -15,7 +15,7 @@ Scores, on the same expanding-window origins, seeds, draws and paths as
 
 For each: 68% / 90% coverage, half-widths and CRPS by variable and horizon,
 plus the Gaussian-k (#19) and conformal (#20) recalibrations of each spec
-(``summarise`` from the LP script). Also the full-sample (1992Q1-2025Q1,
+(``summarise`` from the LP script). Also the full-sample (1992Q1-2025Q3,
 published hyperparameters) SV posterior: log-volatility path, sigma2, phi,
 and the share of explosive draws.
 
@@ -146,7 +146,7 @@ def full_sample_sv(n_draws=1000, seed=ROOTS_SEED):
     idx = df.index[LAGS:]
     show = ["1995Q1", "2000Q1", "2008Q4", "2009Q2", "2016Q3", "2019Q4",
             "2020Q2", "2020Q3", "2021Q2", "2022Q1", "2022Q4", "2023Q4",
-            "2024Q4", "2025Q1"]
+            "2024Q4", "2025Q3"]
     pos = [list(idx).index(pd.Period(q, "Q")) for q in show]
     for name, kw in {"sv_rw_dummies": {"law": "rw"},
                      "sv_ar1_dummies": {"law": "ar1"},

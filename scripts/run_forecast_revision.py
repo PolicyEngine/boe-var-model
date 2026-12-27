@@ -4,7 +4,7 @@ Usage:
     conda run -n python313 python scripts/run_forecast_revision.py \
         [--draws 3000] [--lags 4] [--horizons 13] [--seed 0]
 
-Estimates on --est-start..--est-end (defaults 1992Q1-2025Q1, as
+Estimates on --est-start..--est-end (defaults 1992Q1-2025Q3, as
 run_replication), treats the last quarter available in the data as period T
 and the one before as T-1, and writes results/fig1_forecast.png,
 fig7_shock_distributions.png, fig8_composite_irf.png,
@@ -83,7 +83,7 @@ def main() -> None:
                     help="stochastic paths per accepted draw for bands")
     ap.add_argument("--est-start", default="1992Q1",
                     help="first quarter of the estimation sample")
-    ap.add_argument("--est-end", default="2025Q1",
+    ap.add_argument("--est-end", default="2025Q3",
                     help="last quarter of the estimation sample; data beyond "
                          "this (through the data edge T) is conditioning data")
     args = ap.parse_args()

@@ -140,7 +140,7 @@ def full_sample_vsv(n_draws=1000, seed=ROOTS_SEED, burn=BURN, thin=THIN):
            "kept_draws": n_draws, "burn": burn, "thin": thin, "seed": seed}
     idx = list(df.index[LAGS:])
     show = ["2008Q4", "2019Q4", "2020Q2", "2021Q2", "2022Q1", "2022Q4",
-            "2023Q4", "2025Q1"]
+            "2023Q4", "2025Q3"]
     pos = [idx.index(pd.Period(q, "Q")) for q in show]
     for name, use_d in {"vsv_rw_dummies": True, "vsv_rw": False}.items():
         D = covid_dummy_matrix(df.index) if use_d else None

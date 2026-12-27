@@ -5,7 +5,7 @@ sign-identified BVAR (identification.py) is untouched; the satellite maps
 its UK GDP growth forecast into an unemployment-rate path through an estimated
 GDP-growth-to-unemployment mapping -- a small dynamic regression of the
 change in unemployment on GDP growth and its own lag, estimated by OLS
-(1992Q1-2025Q1, furlough quarters dummied out):
+(1992Q1-2025Q3, furlough quarters dummied out):
 
     du_t = alpha + beta * g_t + gamma * du_{t-1} + eps_t
 
@@ -16,9 +16,9 @@ real GDP growth in percent (the same units the forecast bands report).
 Data provenance: ``_data/uk_unemployment_mgsx.csv`` is the ONS MGSX series
 (LMS), first copied from the PolicyEngine Macro committed vintage store
 (data/latest/uk_unemployment_rate.json, release 2026-07-20, 1971Q1-2026Q1)
-and extended to 2026Q2 from the ONS generator CSV (LMS release 2026-10-20;
-1971Q1-2026Q1 unchanged in that release). The default estimation sample matches the VAR's:
-1992Q1-2025Q1.
+and extended to 2026Q3 from the ONS generator CSV (LMS release 2026-12-15;
+1971Q1-2026Q2 unchanged in that release). The default estimation sample matches the VAR's:
+1992Q1-2025Q3.
 
 Forecast quantile mapping: conditional on the fitted coefficients the
 unemployment path is a deterministic, strictly monotone DECREASING function
@@ -54,7 +54,7 @@ import numpy as np
 
 _MGSX_PATH = Path(__file__).parent / "_data" / "uk_unemployment_mgsx.csv"
 
-DEFAULT_SAMPLE = ("1992Q1", "2025Q1")
+DEFAULT_SAMPLE = ("1992Q1", "2025Q3")
 
 # Furlough decoupled GDP from unemployment: 2020 saw ~-20% y/y GDP prints
 # with the unemployment rate nearly flat. Including these quarters
