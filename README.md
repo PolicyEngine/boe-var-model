@@ -166,8 +166,8 @@ Read these before quoting a forecast, a band or an impulse response.
   use it.
 - **Two of our own standards are missed**, and kept as strict expected failures
   in the tests. A UK rate shock should move world GDP less than UK GDP on at
-  least 80% of draws; it does on 79.4%. The global share of UK GDP should sit
-  well inside its test band; it is 1.8 points above the floor, not the 2.6 we
+  least 80% of draws; it does on 79.5%. The global share of UK GDP should sit
+  well inside its test band; it is 1.8 points above the floor, not the 2.5 we
   ask for (`docs/decisions.md`, 25 December 2026).
 - **The 90% bands are too narrow.** Raw production-spec 90% bands for
   year-on-year UK GDP growth, the basis of the published fan, cover 88% of

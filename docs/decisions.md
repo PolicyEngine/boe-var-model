@@ -33,6 +33,11 @@ on impact in place of 8.5bp. The reading of the latest quarter is a new one, for
 2026Q3 (`results/forecast_summary.md`). The new forecast is in
 `results/forecast_vs_boe_obr.md`.
 
+**The two missed standards of 25 December are still missed.** World GDP moves
+less than UK GDP after a UK rate shock on 79.5% of draws (79.4% before; the
+standard is 80%). The nightly UK GDP share is 1.8 points inside its band, 2.9
+one-seed standard deviations (1.9 and 2.8 before; the standard is 4).
+
 **Left out on purpose,** so that the change can be read on its own: two more
 degrees of freedom in the prior (issue #59), the ECB's adjusted HICP for the
 euro-area leg, and the closer world proxies (issue #43).
@@ -562,6 +567,8 @@ login. Revisit at the next data refresh.
 **Decision.** Keep `--est-end 2025Q1` for the committed artefacts. Move it
 to "last data quarter minus four" at the next data refresh (2026Q3 data),
 in the same PR that regenerates everything on the new data.
+
+*Done on 27 December 2026: the sample now ends in 2025Q3 (entry above).*
 
 **Why.** The paper reserves the last year of data. With data to 2026Q2
 that rule gives 2025Q2; the repo's 2025Q1 was set when the data ended in

@@ -255,9 +255,9 @@ class TestCoverageEvaluationArtifact:
 
     def test_uk_gdp_68_band_at_h8_yoy_vs_level(self):
         """Issue #27: the GDP fan the site shows is year-on-year growth. Its
-        68% band covers 68% of outturns at h8 against 62% for the GDP level,
-        so the level factor (about 1.13) over-widens the year-on-year fan
-        (1.00). Before the lag decay was corrected (issue #57) the two were
+        68% band covers 69% of outturns at h8 against 63% for the GDP level,
+        so the level factor (about 1.12) over-widens the year-on-year fan
+        (0.99). Before the lag decay was corrected (issue #57) the two were
         62% and 52%. Pinned so the README and the site's factors can quote
         the year-on-year basis."""
         prod = _load("coverage_evaluation.json")["production_spec"]
