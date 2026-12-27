@@ -3,14 +3,57 @@
 Written 22 September 2026 against the 2026Q1 data vintage; updated
 6 Nov (2026Q2 data), 16 Nov (unemployment bands), 17 Nov (world CPI
 seasonal adjustment), 24 Dec 2026 (importance weights, then world CPI on full
-quarters) and 25 Dec 2026 (lag decay of the prior). **The current numbers are in the next section.** Every
+quarters), 25 Dec 2026 (lag decay of the prior) and 27 Dec 2026 (2026Q3 data). **The current numbers are in the next section.** Every
 later section records an earlier run and is kept for the history of the
 comparison; where its SVAR numbers differ from the current table, the
 current table holds. The BoE and OBR columns in the older sections are the
 July 2026 MPR and the March 2026 EFO. The November 2026 MPR comparison
 (19 Nov 2026) is a later section.
 
-## Current run (25 December 2026, lag decay of the prior corrected)
+## Current run (27 December 2026, data to 2026Q3)
+
+`scripts/run_external_comparison.py` at its defaults (seed 20260812, 6,000
+draws, 5 paths per draw), data to 2026Q3, coefficients estimated to 2025Q3.
+Production sample: 312 accepted draws, ESS 122.2. Simple four-quarter rates.
+The table now uses fourth quarters, as the Bank's does.
+
+| Quarter | CPI median | CPI 68% | GDP median | GDP 68% | Bank Rate | Unemployment (68% / 90%) | Energy pp |
+|---|---|---|---|---|---|---|---|
+| 2026Q4 | 3.76 | 3.32-4.18 | 2.15 | 1.66-2.56 | 3.79 | 4.51 (4.33-4.68 / 4.23-4.80) | 0.83 |
+| 2027Q4 | 3.54 | 2.09-4.80 | 1.00 | -0.35-2.30 | 3.78 | 4.51 (3.98-5.02 / 3.60-5.39) | 0.04 |
+| 2028Q4 | 2.92 | 1.25-4.55 | 1.35 | -0.06-2.73 | 3.56 | 4.57 (3.84-5.31 / 3.35-5.90) | 0.08 |
+| 2029Q4 | 2.99 | 1.32-4.64 | 1.65 | 0.11-3.01 | 3.45 | 4.57 (3.58-5.63 / 2.96-6.23) | 0.05 |
+
+| Bank of England, November 2026 | 2026Q4 | 2027Q4 | 2028Q4 | 2029Q4 |
+|---|---|---|---|---|
+| CPI | 3.8 | 4.0 | 2.0 | 1.8 |
+| GDP | 2.2 | 1.0 | 1.4 | 1.6 |
+| Unemployment | 4.8 | 5.0 | 5.1 | 5.0 |
+| Bank Rate (market curve) | 3.9 | 4.9 | 4.9 | 4.7 |
+
+- **Every Bank central figure for CPI and GDP is inside our 68% band.** So is
+  unemployment, except in 2026Q4: the Bank's 4.8 is above the 68% band and at
+  the edge of the 90% band. The Bank's forecast was made before the 2026Q3
+  outturn of 4.6 was published.
+- **What moved.** Against the run below, CPI in 2026Q4 is 0.21pp higher and
+  unemployment 0.3 to 0.4 points lower in every year, because it starts from
+  4.6 in 2026Q3 where the model had expected 4.87. The other CPI and GDP
+  medians move by up to 0.18pp.
+- **Data or sample end?** Keeping the sample end at 2025Q1 on the new data gives
+  CPI 3.77 / 3.31 / 2.84 / 2.89 and GDP 2.15 / 1.13 / 1.43 / 1.72. So the first
+  year is the data, and from 2027 the two-quarter longer sample moves CPI by
+  0.08 to 0.23pp and GDP by 0.07 to 0.13pp. One run, so simulation noise of
+  about 0.1pp per median is included in both.
+- **Bank Rate: treat this path with caution.** Beyond one quarter the model
+  forecasts it worse than no change (RMSE 1.15 and 1.07 times a random walk's at
+  four and eight quarters, `results/rolling_evaluation.json`, `production_spec`).
+- Pre-Covid sample (1992Q1-2019Q4; 394 accepted, ESS 151.0): CPI medians
+  3.40 / 1.98 / 1.91 / 1.99, GDP 1.93 / 0.59 / 1.27 / 1.54.
+- Largest companion eigenvalue 1.004 [1.002, 1.010]: no finite mean, so the
+  medium-term CPI path carries recent inflation forward (2023Q4-2026Q3
+  realised 3.12% annualised) rather than returning to 2%.
+
+## Earlier run (25 December 2026, lag decay of the prior corrected)
 
 `scripts/run_external_comparison.py` at its defaults (seed 20260812, 6,000
 draws, 5 paths per draw), data to 2026Q2, coefficients estimated to 2025Q1.

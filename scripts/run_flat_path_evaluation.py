@@ -2,7 +2,7 @@
 
     uv run python scripts/run_flat_path_evaluation.py
 
-Rolling origins as in run_rolling_evaluation.py (50 origins, 8 horizons, six
+Rolling origins as in run_rolling_evaluation.py (51 origins, 8 horizons, six
 Covid dummies), with the prior the published forecasts use: the BVAR defaults,
 as in run_forecast_revision.py and the hosted forecast. The replication of the
 paper adds theta = 1; the forecasts do not. Writes

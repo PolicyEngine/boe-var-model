@@ -6,8 +6,8 @@ final dataset is `data/boe_var_data.csv`: one row per quarter (`quarter` column,
 e.g. `1992Q1`), variables already transformed — **100·log of the level for every
 column except `bank_rate`, which is the level in percent**.
 
-Coverage: 1992Q1–2026Q2, 138 quarters, no NaNs (the estimation window
-1992Q1–2025Q1 is complete). The binding start is FRED's Brent series
+Coverage: 1992Q1–2026Q3, 139 quarters, no NaNs (the estimation window
+1992Q1–2025Q3 is complete). The binding start is FRED's Brent series
 `POILBREUSDQ`, which begins 1992Q1.
 
 ## Series and sources
@@ -57,7 +57,7 @@ published figures, and which closer published series exist.
   |---|---|---|---|---|
   | 1992Q1–1999Q4 | 0.50 | 0.17 | 0.04 | 0.01 |
   | 2000Q1–2009Q4 | 0.48 | 0.16 | 0.03 | 0.05 |
-  | 2010Q1–2026Q2 | 0.45 | 0.16 | 0.02 | 0.07 |
+  | 2010Q1–2026Q3 | 0.45 | 0.16 | 0.02 | 0.07 |
 
   These are raw shares of total UK trade, informed by ONS Pink Book /
   UK trade statistics and the IMF Direction of Trade Statistics literature
@@ -102,8 +102,8 @@ published figures, and which closer published series exist.
   unadjusted aggregate is kept in `data/boe_var_data_world_cpi_nsa.csv`.
   The filter is two-sided, so end-point factors revise as data arrive and
   the rolling evaluations see a little look-ahead in this series. Adjusting
-  the EA and German legs at source (SA HICP) would replace this at the next
-  data refresh.
+  the EA and German legs at source (SA HICP) is a separate, open question
+  (`docs/decisions.md`, 27 December 2026).
 - **Full quarters only**: a monthly series gives a quarterly value only when
   all three months exist (`full_quarters`). A part quarter at either end is
   dropped; one inside the sample stays missing, so growth is never taken
@@ -128,14 +128,42 @@ published figures, and which closer published series exist.
   previous two-country proxies (US 2/7 + EA 5/7 fixed weights, same chain
   method) as `world_gdp`/`world_cpi` in 100·log form for comparison. The new
   aggregates are highly correlated with v1 (levels ≈0.996/1.000, quarterly
-  growth ≈0.998/0.989 for GDP/CPI) but the new world GDP grows visibly faster
+  growth ≈0.998 for GDP; for CPI ≈0.989 before the seasonal adjustment and
+  ≈0.80 after it, because v1 is unadjusted) but the new world GDP grows visibly faster
   over 2000–2010 (China) and the new world CPI slightly slower (Japanese
   deflation, low Chinese inflation).
-- Sample restricted to 1990Q1–2026Q2 then rows with any NaN dropped; the
+- Sample restricted to 1990Q1–2026Q3 then rows with any NaN dropped; the
   binding start is 1992Q1 (start of FRED `POILBREUSDQ`). The script asserts that
-  every quarter from 1992Q1 to 2026Q2 is complete.
+  every quarter from 1992Q1 to 2026Q3 is complete.
 
-## Vintage of the current build (2026Q2 data edge, rebuilt 24 Dec 2026)
+## Vintage of the current build (2026Q3 data edge, 27 Dec 2026)
+
+Downloaded 2026-12-27 by `scripts/download_data.py`.
+
+| Source | Series | Release / vintage | Last observation |
+|---|---|---|---|
+| ONS UKEA (Quarterly national accounts) | ABMI | 22-12-2026 (next 25 Mar 2027) | 2026Q3 |
+| ONS MM23 (CPI, November 2026) | D7BT, D7CH, D7EC | 16-12-2026 (next 20 Jan 2027) | 2026 Nov |
+| ONS LMS | MGSX (satellite, `src/boe_var/_data/uk_unemployment_mgsx.csv`) | 15-12-2026 | 2026Q3 |
+| BoE IADB | IUQABEDR, XUQABK67, XUQAUSS | downloaded 2026-12-27 | 2026Q3 |
+| FRED | POILBREUSDQ, GDPC1, CLVMNACSCAB1GQEA19, CLVMNACSCAB1GQDE, JPNRGDPEXP | downloaded 2026-12-27 | 2026Q3 |
+| FRED | CP0000EZ19M086NEST, CPIAUCSL | downloaded 2026-12-27 | 2026 Nov |
+| FRED | RGDPNACNA666NRUG (China GDP, PWT) | downloaded 2026-12-27 | 2023 |
+| FRED | CHNCPIALLMINMEI | downloaded 2026-12-27 | 2025 Apr |
+| FRED | CPALTT01JPQ661S / FPCPITOTLZGJPN | downloaded 2026-12-27 | 2021Q2 / 2025 |
+
+**The dataset it replaces is kept** in `data/vintages/2026-12-24/`. Against it,
+quarterly growth of `uk_gdp` is revised by at most 0.07 points (2025Q4), of
+`world_cpi` by 0.02 and of `world_gdp` by 0.01. The other five columns keep
+their history. As before, China leaves world CPI from 2025Q2 and Japan after
+2025Q4, and China leaves world GDP from 2023Q3.
+
+**Adding a quarter takes a code change, on purpose.** Move `SAMPLE_END` in
+`scripts/download_data.py` by hand, once every series has the new quarter; the
+build stops if one does not. From 2027Q1 also extend `TRADE_WEIGHT_ERAS`. The
+build does not stop there: it carries the 2010Q1–2026Q4 weights forward.
+
+## The build before it (2026Q2 data edge, rebuilt 24 Dec 2026)
 
 The rebuild of 24 December 2026 used the cached raw files of 6 November, with
 no download. The code before the change, run on those files, reproduces the
@@ -168,13 +196,8 @@ download date and last observation are recorded instead.
 | FRED | CPALTT01JPQ661S / FPCPITOTLZGJPN | downloaded 2026-11-06 | 2021Q2 / 2025 |
 
 The binding edge is 2026Q2: euro-area and Japanese GDP end there (UK GDP
-2026Q2 is the ONS quarterly national accounts of 30 Sep 2026). The build caps
-the sample at 2026Q2 even though some series reach 2026Q3.
-
-**Adding a quarter takes a code change, on purpose.** Move `SAMPLE_END` in
-`scripts/download_data.py` by hand, once every series has the new quarter; the
-build stops if one does not. From 2027Q1 also extend `TRADE_WEIGHT_ERAS`. The
-build does not stop there: it carries the 2010Q1–2026Q4 weights forward.
+2026Q2 is the ONS quarterly national accounts of 30 Sep 2026). That build
+capped the sample at 2026Q2 even though some series reached 2026Q3.
 
 Revisions against the 2026Q1 build: ONS Blue Book 2026 (in the 30 Sep QNA)
 revised `uk_gdp` (largest change to a quarterly growth rate 0.18 log points;

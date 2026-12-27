@@ -38,9 +38,9 @@ def test_ecb_seasonal_check_reproduces(tmp_path, capsys):
 
 def test_outturn_gdp_base_is_the_estimation_vintage():
     """The year-on-year GDP outturn must not mix vintages: the PN2 level for
-    2025Q3 equals the one in data/boe_var_data.csv."""
+    2025Q3 equals the one in the dataset the forecasts used."""
     rows = {(r["code"], r["period"]): float(r["value"]) for r in csv.DictReader(open(os.path.join(EXT, "uk_outturns_2026q3.csv")))}
-    d = pd.read_csv(os.path.join(ROOT, "data", "boe_var_data.csv"), index_col="quarter")
+    d = pd.read_csv(os.path.join(ROOT, "data", "vintages", "2026-12-24", "boe_var_data.csv"), index_col="quarter")
     assert np.exp(d.loc["2025Q3", "uk_gdp"] / 100) == pytest.approx(rows[("ABMI", "2025Q3")], abs=0.5)
 
 

@@ -21,7 +21,7 @@ def test_fit_recovers_negative_growth_coefficient():
     fit = _default_fit()
     assert fit.beta < 0, "growth coefficient must be negative on UK data"
     assert fit.nobs > 100
-    assert fit.sample == ("1992Q1", "2025Q1")
+    assert fit.sample == ("1992Q1", "2025Q3")
 
 
 def test_forecast_monotone_decreasing_in_gdp_growth():

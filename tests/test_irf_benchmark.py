@@ -186,7 +186,7 @@ class TestReference:
     def test_run_is_the_published_replication(self, reference):
         assert reference["draws"] == 10_000
         assert reference["seed"] == 20260812
-        assert reference["sample"] == {"start": "1992Q1", "end": "2025Q1"}
+        assert reference["sample"] == {"start": "1992Q1", "end": "2025Q3"}
         assert reference["hyperparameters"] == {
             "lam": 0.2, "mu": 1.0, "theta": 1.0}
         # the counts results/summary.md reports for the same run
@@ -227,14 +227,14 @@ class TestReference:
                 assert sign * cell["lo90"][0] > 0 < sign * cell["hi90"][0]
 
     def test_monetary_policy_shock_magnitudes(self, reference):
-        """One standard deviation, medians: Bank Rate +8.5bp on impact and
-        +2.6bp after five years; UK GDP -0.14% on impact and -0.12%
-        after five years; UK CPI -0.11% on impact and -0.31% after five
+        """One standard deviation, medians: Bank Rate +7.9bp on impact and
+        +2.8bp after five years; UK GDP -0.12% on impact and -0.12%
+        after five years; UK CPI -0.10% on impact and -0.30% after five
         years. The README quotes these."""
         mp = reference["irf"]["uk_monpol"]
-        pins = {("bank_rate", 0): 8.54, ("bank_rate", 20): 2.60,
-                ("uk_gdp", 0): -0.142, ("uk_gdp", 20): -0.124,
-                ("cpisa", 0): -0.106, ("cpisa", 20): -0.314}
+        pins = {("bank_rate", 0): 7.88, ("bank_rate", 20): 2.82,
+                ("uk_gdp", 0): -0.119, ("uk_gdp", 20): -0.116,
+                ("cpisa", 0): -0.105, ("cpisa", 20): -0.296}
         for (var, h), value in pins.items():
             tol = 0.02 if var == "bank_rate" else self.ATOL
             assert mp[var]["median"][h] == pytest.approx(value, abs=tol), (
@@ -307,7 +307,7 @@ class TestAgainstPaper:
 
     def test_impact_magnitudes_of_sign_restricted_responses(self, reference):
         """On impact, where Table 2 fixes the sign, this replication's
-        median is 0.84 to 1.35 times the paper's (median 1.11) for 22 of 23
+        median is 0.81 to 1.35 times the paper's (median 1.05) for 22 of 23
         responses. World supply -> UK CPI is the exception at 2.4 (-0.10%
         against the paper's -0.04%)."""
         imp = reference["paper_comparison"]["impact_ratio_sign_restricted"]
@@ -316,7 +316,7 @@ class TestAgainstPaper:
         assert len(by) == 22
         assert min(by.values()) > 0.8
         assert max(by.values()) < 1.8
-        assert imp["median"] == pytest.approx(1.11, abs=0.03)
+        assert imp["median"] == pytest.approx(1.046, abs=0.03)
         assert outlier == pytest.approx(2.45, abs=0.1)
 
     def test_known_differences_from_the_paper_are_still_the_recorded_ones(
@@ -333,15 +333,15 @@ class TestAgainstPaper:
     def test_monetary_policy_persistence_gap(self, reference, paper):
         """The clearest economic difference. In the paper a monetary-policy
         shock's Bank Rate response is back to 1bp after five years; here it
-        is 2.6bp, 0.30 of its impact rise. The gap was wider before the lag
+        is 2.8bp, 0.36 of its impact rise (0.30 on the 2026Q2 data). The gap was wider before the lag
         decay was corrected (issue #57). Our UK CPI response at five years
-        is three quarters of the paper's (-0.31% against -0.42%)."""
+        is about 0.7 of the paper's (-0.30% against -0.42%)."""
         ours = reference["irf"]["uk_monpol"]
         theirs_rate = paper[("uk_monpol", "bank_rate")]["median"]
         assert theirs_rate[20] / theirs_rate[0] < 0.15
         persistence = (ours["bank_rate"]["median"][20]
                        / ours["bank_rate"]["median"][0])
-        assert persistence == pytest.approx(0.30, abs=0.05)
+        assert persistence == pytest.approx(0.36, abs=0.05)
         assert persistence > theirs_rate[20] / theirs_rate[0]
         ratio = (ours["cpisa"]["median"][20]
                  / paper[("uk_monpol", "cpisa")]["median"][20])
