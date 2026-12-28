@@ -131,3 +131,39 @@ def test_rule_reads_each_condition(script):
     other = good.copy()
     other[:, COLUMNS.index("bank_rate")] = 2.0      # reported, not in the rule
     assert script.rule_block(other, other)["holds"]
+
+
+@pytest.fixture(scope="module")
+def committed():
+    return json.loads((ROOT / "results" / "long_run_anchor.json").read_text())
+
+
+def test_committed_result_is_not_stale(committed, script):
+    from boe_var.evaluation import evaluation_code_version
+
+    assert committed["code_version"] == evaluation_code_version(extra_paths=(
+        ROOT / "scripts" / "run_long_run_anchor_evaluation.py",
+        ROOT / "src" / "boe_var" / "long_run_anchor.py",
+        ROOT / "scripts" / "run_coverage_evaluation.py"))
+
+
+def test_committed_result_regenerates_at_one_origin(committed, script):
+    row = script.one_origin(3)
+    for name in script.SPECS:
+        saved = committed["uk_cpi_by_origin"][name]
+        np.testing.assert_allclose(row["err"][name][:, CPI], saved["error"][3],
+                                   atol=2e-3)
+        np.testing.assert_allclose(row["crps"][name][:, CPI], saved["crps"][3],
+                                   atol=2e-3)
+
+
+def test_recorded_findings(committed):
+    """The rule is met, nothing is significant, and the gain is pre-2020."""
+    a = committed["specs"]["anchor_12q"]
+    assert committed["rule_met"]
+    assert a["rule_all_origins"]["crps_cpisa_h8"] == pytest.approx(0.958, abs=2e-3)
+    assert a["vs_published"]["significantly_better_crps_of_64"] == 0
+    assert a["vs_drift"]["significantly_below_of_64"] == 0
+    split = a["uk_cpi_crps_ratio_by_period"]
+    assert split["origins_to_2019Q4"][7] < 0.9
+    assert split["origins_from_2020Q1"][7] > 0.99

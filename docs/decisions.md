@@ -4,6 +4,17 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
+## 28 December 2026 (Opus 5.6; a 2% anchor for UK CPI)
+
+### Offer a forecast anchored at the 2% target (proposed, off by default)
+
+Reweighting the forecast paths so that mean CPI inflation is 2% three years ahead
+meets the rule fixed before the run. UK CPI CRPS is 4% lower at eight quarters and
+UK CPI and GDP lose nothing at one to four. No difference is significant, and the
+UK CPI gain comes from forecasts made before 2020. Nothing published changes.
+Whether to use it in the published forecast is Vahid's decision. Plan, rule,
+results and limits: `docs/long_run_anchor.md`.
+
 ## 27 December 2026 (Opus 5.6; the 2026Q3 data)
 
 ### Refresh the data and move the sample end to 2025Q3 (proposed)

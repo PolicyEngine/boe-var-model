@@ -107,3 +107,120 @@ Sources: [Chancellor's letter, annex, 10 December 2003](https://www.bankofenglan
 [Tallman and Zaman, Cleveland Fed WP 18-09](https://www.clevelandfed.org/newsroom-and-events/publications/working-papers/2018-working-papers/wp-1809-combining-survey-forecasts-and-nowcasts-with-bvar-forecasts-using-relative-entropy);
 [August 2005 Inflation Report, with three-year projections](https://www.bankofengland.co.uk/-/media/boe/files/inflation-report/2005/august-2005.pdf).
 Robertson, Tallman and Whiteman, Villani, and Giannone, Lenza and Primiceri are cited from memory.
+
+---
+
+# Results
+
+Added 28 December 2026, after the plan above was committed (a53b42b). One run:
+`scripts/run_long_run_anchor_evaluation.py`, written to
+`results/long_run_anchor.json`, which has every variable and horizon. The baseline
+reproduced the committed RMSE and coverage.
+
+**The rule is met. No single difference is statistically significant, and all of
+the UK CPI gain comes from forecasts made before 2020.**
+
+| Rule, 12-quarter anchor | All 51 origins | Without 2020Q2 |
+|---|---|---|
+| UK CPI, CRPS ratio at 8 quarters (below 1) | 0.958 | 0.956 |
+| UK CPI, average CRPS ratio, 8 to 12 quarters (below 1) | 0.934 | 0.929 |
+| Worst of 16 UK CPI and GDP ratios, 1 to 4 quarters (at most 1.02) | 1.000 | 1.000 |
+
+## Accuracy
+
+Below 1 favours the forecast named first. Horizon 12 has 47 origins.
+
+| | Quarters | RMSE: published / drift | anchored / drift | anchored / published | CRPS: published / drift | anchored / drift | anchored / published |
+|---|---|---|---|---|---|---|---|
+| UK CPI | 1 | 0.726 | 0.723 | 0.997 | 0.765 | 0.758 | 0.990 |
+| UK CPI | 4 | 0.850 | 0.846 | 0.996 | 0.877 | 0.860 | 0.980 |
+| UK CPI | 8 | 0.994 | 0.979 | 0.985 | 1.044 | 1.000 | 0.958 |
+| UK CPI | 12 | 1.024 | 0.985 | 0.962 | 1.054 | 0.964 | 0.915 |
+| UK GDP | 1 | 0.995 | 0.995 | 1.000 | 0.937 | 0.937 | 1.000 |
+| UK GDP | 4 | 0.983 | 0.982 | 1.000 | 0.946 | 0.943 | 0.997 |
+| UK GDP | 8 | 0.952 | 0.948 | 0.996 | 0.924 | 0.908 | 0.983 |
+| UK GDP | 12 | 0.989 | 0.974 | 0.985 | 0.956 | 0.912 | 0.954 |
+| Bank Rate | 1 | 0.891 | 0.879 | 0.986 | 0.813 | 0.805 | 0.990 |
+| Bank Rate | 4 | 1.015 | 1.002 | 0.987 | 0.984 | 0.981 | 0.997 |
+| Bank Rate | 8 | 0.891 | 0.884 | 0.992 | 0.845 | 0.847 | 1.003 |
+| Bank Rate | 12 | 0.789 | 0.784 | 0.995 | 0.761 | 0.762 | 1.001 |
+
+All variables, CRPS ratio of anchored to published:
+
+| Quarters | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| world_gdp | 1.001 | 0.999 | 1.000 | 1.001 | 1.000 | 0.999 | 0.997 | 0.993 | 0.987 | 0.981 | 0.971 | 0.959 |
+| world_cpi | 0.993 | 0.988 | 0.982 | 0.979 | 0.978 | 0.976 | 0.976 | 0.974 | 0.966 | 0.960 | 0.958 | 0.959 |
+| oil_price | 0.981 | 0.973 | 0.967 | 0.961 | 0.954 | 0.945 | 0.932 | 0.912 | 0.884 | 0.863 | 0.853 | 0.858 |
+| bank_rate | 0.990 | 0.991 | 0.993 | 0.997 | 1.000 | 1.002 | 1.002 | 1.003 | 1.002 | 1.002 | 1.002 | 1.001 |
+| eri | 0.993 | 0.988 | 0.981 | 0.976 | 0.967 | 0.958 | 0.949 | 0.944 | 0.941 | 0.939 | 0.936 | 0.935 |
+| cpisa | 0.990 | 0.991 | 0.986 | 0.980 | 0.972 | 0.967 | 0.963 | 0.958 | 0.943 | 0.931 | 0.921 | 0.915 |
+| cpi_energy | 0.986 | 0.977 | 0.971 | 0.966 | 0.961 | 0.953 | 0.945 | 0.936 | 0.914 | 0.891 | 0.873 | 0.859 |
+| uk_gdp | 1.000 | 0.998 | 0.999 | 0.997 | 0.994 | 0.991 | 0.987 | 0.983 | 0.978 | 0.972 | 0.963 | 0.954 |
+
+- **Significance: none.** Of 64 cells, none differs significantly from the published
+  forecast after adjustment, in CRPS or RMSE. For UK CPI at 8 quarters the
+  unadjusted p-value on CRPS is 0.16.
+- **Against drift** the anchored forecast has the lower RMSE in 38 of 64 cells
+  (published: 35), and is significantly better in none, as before. Against a
+  random walk it is 36 (34), and against an AR(1) 31 (27).
+- **Coverage** of the 90% band goes from 0.786 to 0.798, and for UK CPI from
+  0.703 to 0.723. The bands are still too narrow.
+- **Four-quarter CPI inflation:** CRPS ratio 0.980, 0.948 and 0.921 at 4, 8 and 12 quarters.
+
+## Where the gain comes from
+
+| UK CPI, CRPS ratio of anchored to published | 1 | 4 | 8 | 12 quarters |
+|---|---|---|---|---|
+| Forecasts made 2012Q1 to 2019Q4 (32) | 0.971 | 0.933 | 0.892 | 0.799 |
+| Forecasts made from 2020Q1 (19; fewer at 12 quarters) | 1.006 | 1.010 | 0.999 | 1.018 |
+
+In 2012 to 2014 the published model saw inflation of about 3% three years out, and
+it turned out much lower. The anchor corrects that: those 12 forecasts supply 89% of
+the net CRPS gain at 8 quarters and more than all of it at 12. From 2020 it neither
+helped nor hurt much. So this is close to one episode, which the author knew about in advance.
+
+## The current forecast
+
+Median, per cent. Origin 2026Q3, seed 20260812, the published recipe (312 accepted
+draws). The published column reproduces `results/forecast_vs_boe_obr.md`.
+
+| Quarter | CPI: published | CPI: anchored (68%) | Bank, Nov 2026 | GDP: published / anchored | Bank Rate: published / anchored |
+|---|---|---|---|---|---|
+| 2026Q4 | 3.76 | 3.75 (3.31 to 4.18) | 3.8 | 2.15 / 2.15 | 3.79 / 3.79 |
+| 2027Q4 | 3.54 | 3.33 (1.96 to 4.70) | 4.0 | 1.00 / 1.03 | 3.78 / 3.81 |
+| 2028Q4 | 2.92 | 2.39 (0.72 to 4.08) | 2.0 | 1.35 / 1.35 | 3.56 / 3.46 |
+| 2029Q4 | 2.99 | 2.18 (0.28 to 3.84) | 1.8 | 1.65 / 1.74 | 3.45 / 3.15 |
+
+The lower CPI in 2028 and 2029 is imposed, not found: being nearer the Bank's figures
+is no evidence for the anchor. Mean inflation is 2% in 2029Q3; the median is 2.16%
+because the reweighted paths are skewed.
+
+## Sensitivity: 2% at 8 quarters
+
+Not part of the rule, and not a candidate. UK CPI CRPS against published is 0.985,
+0.907 and 0.918 at 4, 8 and 12 quarters; again no cell is significant. For forecasts made
+from 2020 it is slightly worse than published at every horizon (1.014 to 1.044).
+
+## Limits
+
+- **One quarter is pinned, not the long run.** The unit root is still there. Beyond
+  the pinned quarter the forecast can drift back: with the 8-quarter condition the
+  current median is 1.98% in 2028Q3 and 2.72% in 2029Q4.
+- **At a few origins the weights lean on few paths.** The effective share is 10% of
+  5,000 at worst and 96% at the median.
+- Other variables move through correlations in the model's forecast errors. Those
+  are not causal: the largest gains, in energy prices, oil and sterling, may reflect
+  the same pre-2020 episode.
+- Revised data, and 51 overlapping origins.
+- **Check added after the result:** 16 other seeds (1 to 16) all meet the rule, with
+  the 8-quarter UK CPI ratio between 0.953 and 0.959. This covers simulation noise
+  only. The output is not stored.
+
+## Recommendation
+
+The rule says to recommend adoption, and it does: the anchor is a reasonable default
+to consider for the **forecast**. It is not proof of skill. The case rests as much on
+economics (the Bank has a target and the model ignores it) as on this record. New
+quarters are the real test. Adopting it changes published forecasts, so it is
+Vahid's decision; this change leaves it off.

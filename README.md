@@ -208,7 +208,11 @@ Read these before quoting a forecast, a band or an impulse response.
   `results/covid_volatility_evaluation.json`, `explosive_draws`), and
   nothing truncates explosive draws. For the same reason the medium-term
   CPI forecast carries recent inflation forward (about 3%) instead of
-  returning to 2%: the model has no inflation anchor. The median GDP and
+  returning to 2%: the model has no inflation anchor. An
+  opt-in version puts mean inflation at 2% three years ahead. It met a rule fixed
+  beforehand on the same 51 origins (UK CPI CRPS 4% lower at eight quarters), but
+  no difference is significant and the UK CPI gain comes from forecasts made before
+  2020 (`docs/long_run_anchor.md`). Published forecasts do not use it. The median GDP and
   CPI level responses to a monetary-policy shock stayed away from zero out to
   80 quarters when last checked, on the earlier prior (PR #17 and its
   verification comment). At 20 quarters they are −0.12% and −0.30% now.
