@@ -108,8 +108,8 @@ def test_the_price_level_effect_builds_rather_than_fading(mp_irfs):
 
 @pytest.mark.xfail(
     strict=True, raises=AssertionError,
-    reason="79.4% of draws at this seed, 79.6% on average over 32 seeds, 11 of "
-           "which pass; it was 91% before the lag decay was corrected (issue "
+    reason="79.5% of draws at this seed; on the 2026Q2 data 79.4%, and 79.6% on "
+           "average over 32 seeds, 11 of which pass; it was 91% before the lag decay was corrected (issue "
            "#57). The standard stays at 80%. See docs/decisions.md, 25 "
            "December 2026.")
 def test_a_uk_rate_shock_barely_moves_world_gdp(mp_irfs):

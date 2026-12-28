@@ -188,7 +188,7 @@ def build() -> dict:
             "depend on shock size. The interval is the 90% posterior band, "
             "not a sampling interval. It is wide, so a close mean is weak "
             "evidence. World GDP and CPI are proxies for unpublished Bank "
-            "series, and the sample ends in 2025Q1, not 2023Q2. The tolerance of "
+            "series, and the sample ends in 2025Q3, not 2023Q2. The tolerance of "
             "5 points either side is ours; the paper gives none." + extra,
             interval=s["band90"])
 

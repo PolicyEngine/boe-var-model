@@ -39,12 +39,12 @@ of restricting the set of admissible Q.
 
 ## 2. Variables and transformations (Table 1)
 
-Quarterly data; estimation sample **1992Q1–2025Q1** (originally **1992Q1–2023Q2**) (start of UK inflation
+Quarterly data; estimation sample **1992Q1–2025Q3** (originally **1992Q1–2023Q2**) (start of UK inflation
 targeting; last year of data reserved because recent data are revision-
-prone). Data through 2026Q2 are kept for the paper's forecast-revision
-exercises. With data to 2026Q2 the paper's rule gives 2025Q2; the sample
-end was set on the 2026Q1 vintage and stays at 2025Q1 until the next data
-refresh, when it moves with the data (`docs/decisions.md`, decision 2). Ordering is fixed — the zero restrictions below reference it.
+prone). Data through 2026Q3 are kept for the paper's forecast-revision
+exercises. The sample ends four quarters before the data do, which is the
+paper's rule, and moves with each data refresh (`docs/decisions.md`,
+27 December 2026). Ordering is fixed — the zero restrictions below reference it.
 
 | # | Variable | Enters model | Shown in figures |
 |---|----------|--------------|------------------|
@@ -158,8 +158,8 @@ count: a restricted shock allows one sign only, and the free sign of an
 unidentified shock is the same factor for every draw. The weight was missing
 before 24 December 2026 (`docs/decisions.md`).
 
-The paper uses **10,000 accepted draws**. The committed figures here use 586
-accepted out of 10,000 posterior draws (ESS 237, `results/summary.md`).
+The paper uses **10,000 accepted draws**. The committed figures here use 576
+accepted out of 10,000 posterior draws (ESS 221, `results/summary.md`).
 One rotation is tried per posterior draw, so the accepted count follows
 from `--draws`; `--accepted` only sets a floor on the posterior draws.
 
@@ -264,7 +264,7 @@ Explicit deviations of this replication:
      three Covid treatments: −1717.8 with dummies, −1675.2 without and −1481.9
      with volatility scaling. Comparisons within one specification, such as
      those over λ and μ, are safe.
-6. **Fewer accepted draws.** 586 accepted identification draws (ESS 237)
+6. **Fewer accepted draws.** 576 accepted identification draws (ESS 221)
    versus the paper's 10,000; credible bands are correspondingly noisier.
 7. **Column-permutation search** is implemented only within groups of
    shocks sharing identical zero-restriction patterns (see Section 5), the

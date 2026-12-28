@@ -47,7 +47,9 @@ from boe_var.data import load_data  # noqa: E402
 from boe_var.identification import ess  # noqa: E402
 
 FILES = {"old": "data/vintages/2026-11-17/boe_var_data.csv",
-         "new": "data/boe_var_data.csv"}
+         "new": "data/vintages/2026-12-24/boe_var_data.csv"}
+# This is a record of the 24 December 2026 change, on the sample end then used.
+EST_END = "2025Q1"
 FORECAST_DRAWS, FORECAST_PATHS, FORECAST_HORIZONS = 6000, 5, 14
 QUARTERS = ("2026Q3", "2026Q4", "2027Q3", "2027Q4", "2028Q3", "2028Q4",
             "2029Q3", "2029Q4")
@@ -88,7 +90,7 @@ def structural(df: pd.DataFrame, seed: int) -> dict:
 
 def forecasts(df: pd.DataFrame, seed: int) -> dict:
     rng = np.random.default_rng(seed)
-    est = df.loc[df.index <= pd.Period(ref.EST_END, "Q")]
+    est = df.loc[df.index <= pd.Period(EST_END, "Q")]
     pairs, w = ext.fit(est, FORECAST_DRAWS, ref.LAGS, seed, rng)
     agg, levels, _, _ = ext.yoy_forecast(pairs, w, df.to_numpy(float),
                                          FORECAST_HORIZONS, FORECAST_PATHS, rng)
@@ -96,7 +98,7 @@ def forecasts(df: pd.DataFrame, seed: int) -> dict:
     y = df.to_numpy(float)
     okun = satellite.fit_default([str(q) for q in df.index[4:]],
                                  forecast.yoy(y)[:, ext.I_GDP],
-                                 end=ref.EST_END)
+                                 end=EST_END)
     _, u = satellite.load_unemployment()
     unemployment = okun.forecast(agg["median"][:, ext.I_GDP], u[-1],
                                  u[-1] - u[-2])

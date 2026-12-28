@@ -62,7 +62,7 @@ def main() -> None:
          "(inferred from its units field and date), so it is scored against the outturn on that basis (column 'Outturn, same basis').", "",
          "## Outturns", "",
          f"- GDP (ABMI, ONS first quarterly estimate, 12 Nov 2026): **{o['gdp']:.2f}%**. The 2025Q1-2026Q2 "
-         "levels in this release equal `data/boe_var_data.csv`, so no vintage is mixed.",
+         "levels in this release equal `data/vintages/2026-12-24/boe_var_data.csv`, so no vintage is mixed.",
          f"- CPI (D7BT, mean of Jul-Sep against Jul-Sep 2025, ONS 18 Nov 2026): **{o['cpi']:.2f}%**.",
          f"- Unemployment (16+, MGSC / (MGSC + MGRZ), ONS LMS 17 Nov 2026): **{o['unemployment']:.2f}%** "
          f"(published to one decimal as {o['unemployment_published']:.1f}%).",

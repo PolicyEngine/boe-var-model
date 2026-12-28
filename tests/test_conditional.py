@@ -48,7 +48,7 @@ def test_committed_evidence_covers_every_candidate_tried():
     d = json.loads((ROOT / "results" / "flat_path_evaluation.json").read_text())
     assert {"unconditional", "flat_eri", "flat_eri_oil",
             "flat_eri_oil_rate"} <= set(d["candidates"])
-    assert d["origins"] == 50
+    assert d["origins"] == 51
     # conditioning on a flat path makes the point forecast equal to no change
     rel = d["candidates"]["flat_eri_oil"]["relative_rmse_vs_random_walk"]
     np.testing.assert_allclose(rel["eri"], 1.0, atol=1e-9)

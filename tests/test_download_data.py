@@ -136,9 +136,9 @@ def _boe_text(bank_rate: pd.Series, eri: pd.Series, usd: pd.Series) -> str:
 def raw_series() -> dict[str, pd.Series]:
     """The eighteen synthetic sources, with the real files' ragged edges.
 
-    Starts and ends copy the 6 Nov 2026 vintage (data/README.md): Brent from
+    Starts and ends copy the 27 Dec 2026 vintage (data/README.md): Brent from
     1992Q1; EA19 GDP from 1995Q1 and Japanese GDP from 1994Q1, both to
-    2026Q2; Chinese GDP annual to 2023; the OECD US CPI to 2025Q1; Japanese
+    2026Q3; Chinese GDP annual to 2023; the OECD US CPI to 2025Q1; Japanese
     CPI to 2021Q2 with annual inflation to 2025; Chinese CPI from January
     1993 to April 2025. Euro-area HICP starts in January 1997 here, not
     December 1996, and CPIAUCSL has every month (the real file has no October
@@ -147,29 +147,29 @@ def raw_series() -> dict[str, pd.Series]:
     cn_years = pd.period_range("1988", "2023", freq="Y")
     jp_years = pd.period_range("1988", "2025", freq="Y")
     return {
-        "ons_abmi": _growing(_q("1988Q1", "2026Q2"), G_UK_GDP, 400000.0),
-        "ons_d7bt": _growing(_m("1988-01", "2026-09"), G_UK_CPI_M, 50.0),
-        "ons_d7ch": _growing(_m("1988-01", "2026-09"), G_E1_M, 40.0),
-        "ons_d7ec": _growing(_m("1988-01", "2026-09"), G_E2_M, 30.0),
+        "ons_abmi": _growing(_q("1988Q1", "2026Q3"), G_UK_GDP, 400000.0),
+        "ons_d7bt": _growing(_m("1988-01", "2026-11"), G_UK_CPI_M, 50.0),
+        "ons_d7ch": _growing(_m("1988-01", "2026-11"), G_E1_M, 40.0),
+        "ons_d7ec": _growing(_m("1988-01", "2026-11"), G_E2_M, 30.0),
         "boe_bank_rate": pd.Series(5.0 + 0.01 * np.arange(155),
                                    index=_q("1988Q1", "2026Q3")),
         "boe_eri": _growing(_q("1988Q1", "2026Q3"), G_ERI, 100.0),
         "boe_usd": pd.Series(USD_PER_GBP, index=_q("1988Q1", "2026Q3")),
         "fred_POILBREUSDQ": _growing(_q("1992Q1", "2026Q3"), G_BRENT, 20.0),
         "fred_GDPC1": _growing(_q("1988Q1", "2026Q3"), G_US_GDP, 9000.0),
-        "fred_CLVMNACSCAB1GQEA19": _growing(_q("1995Q1", "2026Q2"), G_EA_GDP,
+        "fred_CLVMNACSCAB1GQEA19": _growing(_q("1995Q1", "2026Q3"), G_EA_GDP,
                                             2000000.0),
-        "fred_CLVMNACSCAB1GQDE": _growing(_q("1988Q1", "2026Q2"), G_DE_GDP,
+        "fred_CLVMNACSCAB1GQDE": _growing(_q("1988Q1", "2026Q3"), G_DE_GDP,
                                           500000.0),
-        "fred_JPNRGDPEXP": _growing(_q("1994Q1", "2026Q2"), G_JP_GDP, 450000.0),
+        "fred_JPNRGDPEXP": _growing(_q("1994Q1", "2026Q3"), G_JP_GDP, 450000.0),
         "fred_RGDPNACNA666NRUG": _growing(cn_years, G_CN_GDP_ANNUAL, 2.0e6),
         "fred_CPALTT01USQ661S": _growing(_q("1988Q1", "2025Q1"), G_US_CPI_OECD,
                                          50.0),
-        "fred_CPIAUCSL": _growing(_m("1988-01", "2026-09"), G_US_CPI_BLS_M,
+        "fred_CPIAUCSL": _growing(_m("1988-01", "2026-11"), G_US_CPI_BLS_M,
                                   115.0),
-        "fred_CP0000EZ19M086NEST": _growing(_m("1997-01", "2026-09"),
+        "fred_CP0000EZ19M086NEST": _growing(_m("1997-01", "2026-11"),
                                             G_EA_CPI_M, 70.0),
-        "fred_DEUCPIALLMINMEI": _growing(_m("1988-01", "2026-09"), G_DE_CPI_M,
+        "fred_DEUCPIALLMINMEI": _growing(_m("1988-01", "2026-11"), G_DE_CPI_M,
                                          60.0),
         "fred_CPALTT01JPQ661S": _growing(_q("1988Q1", "2021Q2"), G_JP_CPI,
                                          90.0),
@@ -417,7 +417,7 @@ def test_era_weights_are_the_documented_table(dd):
     assert [w for _, _, w in dd.TRADE_WEIGHT_ERAS] == [ERA1, ERA2, ERA3]
     readme = (ROOT / "data" / "README.md").read_text()
     for label, w in (("1992Q1–1999Q4", ERA1), ("2000Q1–2009Q4", ERA2),
-                     ("2010Q1–2026Q2", ERA3)):
+                     (f"2010Q1–{dd.SAMPLE_END}", ERA3)):
         row = f"| {label} | {w['ea']:.2f} | {w['us']:.2f} | {w['jp']:.2f} | {w['cn']:.2f} |"
         assert row in readme
 
@@ -481,9 +481,9 @@ def test_build_columns_and_sample(built):
     assert list(df.columns) == ["world_gdp", "world_cpi", "oil_price",
                                 "bank_rate", "eri", "cpisa", "cpi_energy",
                                 "uk_gdp"]
-    # Brent starts in 1992Q1; euro-area and Japanese GDP end in 2026Q2.
-    assert str(df.index[0]) == "1992Q1" and str(df.index[-1]) == "2026Q2"
-    assert len(df) == 138 and not df.isna().any().any()
+    # Brent starts in 1992Q1; UK, euro-area and Japanese GDP end in 2026Q3.
+    assert str(df.index[0]) == "1992Q1" and str(df.index[-1]) == "2026Q3"
+    assert len(df) == 139 and not df.isna().any().any()
     assert list(df_v1.columns) == ["world_gdp", "world_cpi"]
     assert df_v1.index.equals(df.index)
 
@@ -575,7 +575,7 @@ def test_world_gdp_china_is_interpolated_then_drops_out_after_2023q2(built):
     assert _g(df, "world_gdp", "2023Q2") == pytest.approx(
         _weighted(ERA3, three | {"cn": G_CN_GDP_ANNUAL / 4}))
     assert _g(df, "world_gdp", "2023Q3") == pytest.approx(_weighted(ERA3, three))
-    assert _g(df, "world_gdp", "2026Q2") == pytest.approx(_weighted(ERA3, three))
+    assert _g(df, "world_gdp", "2026Q3") == pytest.approx(_weighted(ERA3, three))
 
 
 def test_world_series_are_rebased_to_2015(built):
@@ -644,7 +644,7 @@ def test_world_cpi_us_leg_is_spliced_to_bls_growth_after_2025q1(built):
 
 
 def test_world_cpi_china_then_japan_drop_out_at_the_end(built):
-    """As in the 6 Nov 2026 vintage: China leaves world CPI from 2025Q2,
+    """As in the 27 Dec 2026 vintage: China leaves world CPI from 2025Q2,
     and Japan after 2025Q4 (annual inflation ends in 2025). The weights are
     renormalised each time."""
     _, df, _ = built
@@ -656,7 +656,7 @@ def test_world_cpi_china_then_japan_drop_out_at_the_end(built):
         _weighted(ERA3, {"us": us, "ea": ea, "jp": jp}))
     assert _g(df, "world_cpi", "2026Q1") == pytest.approx(
         _weighted(ERA3, {"us": us, "ea": ea}))
-    assert _g(df, "world_cpi", "2026Q2") == pytest.approx(
+    assert _g(df, "world_cpi", "2026Q3") == pytest.approx(
         _weighted(ERA3, {"us": us, "ea": ea}))
 
 
@@ -675,21 +675,21 @@ def test_v1_proxies_are_two_sevenths_us_and_five_sevenths_euro_area(built):
 
 def test_a_series_that_ends_a_quarter_early_stops_the_build(dd):
     """The documented coverage must be complete, last quarter included."""
-    write_raw(dd.RAW, ons_abmi=_growing(_q("1988Q1", "2026Q1"), G_UK_GDP, 4e5))
+    write_raw(dd.RAW, ons_abmi=_growing(_q("1988Q1", "2026Q2"), G_UK_GDP, 4e5))
     with pytest.raises(AssertionError, match="required window incomplete"):
         dd.build()
 
 
 def test_a_series_that_ends_a_month_early_drops_the_whole_quarter(dd):
-    """UK CPI to May 2026 has no 2026Q2 value, so the build stops."""
-    write_raw(dd.RAW, ons_d7bt=_growing(_m("1988-01", "2026-05"), G_UK_CPI_M,
+    """UK CPI to August 2026 has no 2026Q3 value, so the build stops."""
+    write_raw(dd.RAW, ons_d7bt=_growing(_m("1988-01", "2026-08"), G_UK_CPI_M,
                                         50.0))
     with pytest.raises(AssertionError, match="required window incomplete"):
         dd.build()
 
 
-def test_the_sample_is_capped_at_2026q2_even_when_every_series_runs_on(dd):
-    """SAMPLE_END is moved by hand, so a refresh for 2026Q3 needs a code
+def test_the_sample_is_capped_at_2026q3_even_when_every_series_runs_on(dd):
+    """SAMPLE_END is moved by hand, so a refresh for 2026Q4 needs a code
     change as well as new downloads (data/README.md says so)."""
     later = {
         "ons_abmi": _growing(_q("1988Q1", "2026Q4"), G_UK_GDP, 4e5),
@@ -712,11 +712,11 @@ def test_the_sample_is_capped_at_2026q2_even_when_every_series_runs_on(dd):
     }
     write_raw(dd.RAW, **later)
     df, _ = dd.build()
-    assert str(df.index[-1]) == "2026Q2"
+    assert str(df.index[-1]) == "2026Q3"
 
 
 def test_a_late_start_trims_the_sample_and_fails_the_window_check(dd):
-    """Brent sets the first quarter. If it started in 1993 the 1992Q1-2026Q2
+    """Brent sets the first quarter. If it started in 1993 the 1992Q1-2026Q3
     window would be incomplete and the build must stop."""
     write_raw(dd.RAW, fred_POILBREUSDQ=_growing(_q("1993Q1", "2026Q3"),
                                                 G_BRENT, 20.0))
@@ -737,7 +737,7 @@ def test_hicp_from_december_1996_is_backcast_by_month(dd):
     October and November 1996 only: the 1996Q4 average keeps the December
     HICP value, and no German growth enters after it."""
     write_raw(dd.RAW, fred_CP0000EZ19M086NEST=_growing(
-        _m("1996-12", "2026-09"), G_EA_CPI_M, 70.0))
+        _m("1996-12", "2026-11"), G_EA_CPI_M, 70.0))
     df, _ = dd.build()
     h, d = np.exp(G_EA_CPI_M), np.exp(-G_DE_CPI_M)     # December 1996 = 1
     into_q1 = np.log((h + h**2 + h**3) / (1 + d + d**2))
@@ -752,7 +752,7 @@ def test_october_2025_us_cpi_is_the_log_midpoint_of_its_neighbours(dd):
     build is the same as with the month present."""
     write_raw(dd.RAW)
     full, _ = dd.build()
-    us = _growing(_m("1988-01", "2026-09"), G_US_CPI_BLS_M, 115.0)
+    us = _growing(_m("1988-01", "2026-11"), G_US_CPI_BLS_M, 115.0)
     write_raw(dd.RAW, fred_CPIAUCSL=us.drop(pd.Period("2025-10", "M")))
     df, _ = dd.build()
     # The raw file carries six decimals or so; growth agrees to 1e-6 points.
@@ -762,7 +762,7 @@ def test_october_2025_us_cpi_is_the_log_midpoint_of_its_neighbours(dd):
 def test_only_the_named_month_is_filled(dd):
     """Any other missing month still removes the US leg, for the quarter it
     is in and for the next one."""
-    us = _growing(_m("1988-01", "2026-09"), G_US_CPI_BLS_M, 115.0)
+    us = _growing(_m("1988-01", "2026-11"), G_US_CPI_BLS_M, 115.0)
     write_raw(dd.RAW, fred_CPIAUCSL=us.drop(pd.Period("2025-11", "M")))
     df, _ = dd.build()
     ea, jp = 3 * G_EA_CPI_M, np.log(1 + JP_ANNUAL_PCT / 100) / 4
@@ -784,15 +784,33 @@ def test_fill_unpublished_months_keeps_published_values(dd):
     assert len(dd.fill_unpublished_months(s.iloc[:1], ["2025-10-01"])) == 1
 
 
-def test_the_committed_dataset_differs_from_the_kept_vintage_in_world_cpi_only():
-    """data/vintages/2026-11-17 is the dataset before the full-quarter rule."""
-    new = pd.read_csv(ROOT / "data" / "boe_var_data.csv", index_col=0)
+def test_the_december_vintage_differs_from_november_in_world_cpi_only():
+    """data/vintages/2026-11-17 is the dataset before the full-quarter rule
+    and 2026-12-24 the one after it."""
+    new = pd.read_csv(ROOT / "data" / "vintages" / "2026-12-24" /
+                      "boe_var_data.csv", index_col=0)
     old = pd.read_csv(ROOT / "data" / "vintages" / "2026-11-17" /
                       "boe_var_data.csv", index_col=0)
     pd.testing.assert_frame_equal(new.drop(columns="world_cpi"),
                                   old.drop(columns="world_cpi"))
     assert (new["world_cpi"] - old["world_cpi"]).abs().max() == pytest.approx(
         0.146717, abs=1e-6)
+
+
+def test_the_2026q3_refresh_revises_history_only_slightly():
+    """Against the dataset it replaces: UK GDP and the world proxies are
+    revised, every other column keeps its history."""
+    new = pd.read_csv(ROOT / "data" / "boe_var_data.csv", index_col=0)
+    old = pd.read_csv(ROOT / "data" / "vintages" / "2026-12-24" /
+                      "boe_var_data.csv", index_col=0)
+    assert list(new.index[:-1]) == list(old.index)
+    assert new.index[-1] == "2026Q3"
+    revised = ["world_gdp", "world_cpi", "uk_gdp"]
+    pd.testing.assert_frame_equal(new.iloc[:-1].drop(columns=revised),
+                                  old.drop(columns=revised))
+    growth = (new.iloc[:-1].diff() - old.diff()).abs().max()
+    assert growth["uk_gdp"] == pytest.approx(0.070799, abs=1e-6)
+    assert growth[["world_gdp", "world_cpi"]].max() < 0.025
 
 
 # ------------------------------------------------------- finalise and main
@@ -826,7 +844,7 @@ def test_main_writes_the_four_files_under_root_and_touches_no_network(
                                  "oil_price", "bank_rate", "eri", "cpisa",
                                  "cpi_energy", "uk_gdp"]
     assert out["quarter"].iloc[0] == "1992Q1"
-    assert out["quarter"].iloc[-1] == "2026Q2" and len(out) == 138
+    assert out["quarter"].iloc[-1] == "2026Q3" and len(out) == 139
     # Six decimals, as committed.
     assert all(len(v.split(".")[1]) == 6
                for v in dd.OUT.read_text().splitlines()[1].split(",")[1:])

@@ -54,20 +54,20 @@ class TestRollingEvaluationArtifact:
     # RMSE). Regenerating on unchanged data reproduces these bit-for-bit;
     # the tolerance only absorbs BLAS-level float noise across machines.
     RTOL = 1e-3
-    H1_VS_RW = {"world_gdp": 1.2307, "world_cpi": 0.5948, "oil_price": 1.1183, "bank_rate": 1.0069, "eri": 1.0800, "cpisa": 0.5618, "cpi_energy": 0.9742, "uk_gdp": 1.2251}
-    H1_VS_DRIFT = {"world_gdp": 1.2641, "world_cpi": 0.8147, "oil_price": 1.0994, "bank_rate": 0.9082, "eri": 1.0704, "cpisa": 0.7430, "cpi_energy": 0.9702, "uk_gdp": 1.2254}
-    H1_VS_AR1 = {"world_gdp": 0.8520, "world_cpi": 1.1236, "oil_price": 1.1052, "bank_rate": 1.5753, "eri": 1.1108, "cpisa": 0.9195, "cpi_energy": 0.9785, "uk_gdp": 0.8052}
-    H8_VS_RW = {"world_gdp": 1.1372, "world_cpi": 0.7049, "oil_price": 1.1365, "bank_rate": 1.1803, "eri": 1.5212, "cpisa": 0.6710, "cpi_energy": 1.2533, "uk_gdp": 1.6209}
+    H1_VS_RW = {"world_gdp": 1.2305, "world_cpi": 0.5936, "oil_price": 1.1170, "bank_rate": 1.0021, "eri": 1.0799, "cpisa": 0.5609, "cpi_energy": 0.9766, "uk_gdp": 1.2252}
+    H1_VS_DRIFT = {"world_gdp": 1.2641, "world_cpi": 0.8145, "oil_price": 1.0977, "bank_rate": 0.9062, "eri": 1.0702, "cpisa": 0.7459, "cpi_energy": 0.9737, "uk_gdp": 1.2256}
+    H1_VS_AR1 = {"world_gdp": 0.8522, "world_cpi": 1.1220, "oil_price": 1.1051, "bank_rate": 1.5715, "eri": 1.1109, "cpisa": 0.9222, "cpi_energy": 0.9800, "uk_gdp": 0.8053}
+    H8_VS_RW = {"world_gdp": 1.1336, "world_cpi": 0.6992, "oil_price": 1.1372, "bank_rate": 1.1741, "eri": 1.5207, "cpisa": 0.6677, "cpi_energy": 1.2539, "uk_gdp": 1.6187}
 
     def test_design_matches_the_published_evaluation(self):
         report = _load("rolling_evaluation.json")
-        assert report["origins"] == 50
+        assert report["origins"] == 51
         assert report["first_origin"] == 80
-        assert report["last_origin"] == 129
+        assert report["last_origin"] == 130
         assert report["lags"] == 4
         assert report["variables"] == VARIABLES
         assert [row["horizon"] for row in report["horizons"]] == list(range(1, 9))
-        assert all(row["n_origins"] == 50 for row in report["horizons"])
+        assert all(row["n_origins"] == 51 for row in report["horizons"])
         assert report["finite"] is True
 
     @pytest.mark.parametrize("key, expected", [
@@ -118,8 +118,8 @@ class TestProductionSpecEvaluationArtifact:
     RTOL = 1e-3
     # UK GDP / CPI / Bank Rate against the random walk WITH DRIFT, the
     # benchmark the model has to beat to be worth running.
-    H1_VS_DRIFT = {"uk_gdp": 0.9946, "cpisa": 0.7231, "bank_rate": 0.8931}
-    H8_VS_DRIFT = {"uk_gdp": 0.9517, "cpisa": 0.9919, "bank_rate": 0.8927}
+    H1_VS_DRIFT = {"uk_gdp": 0.9946, "cpisa": 0.7258, "bank_rate": 0.8915}
+    H8_VS_DRIFT = {"uk_gdp": 0.9515, "cpisa": 0.9939, "bank_rate": 0.8910}
 
     def test_block_is_present_and_shares_the_headline_design(self):
         report = _load("rolling_evaluation.json")
@@ -191,7 +191,7 @@ class TestCoverageEvaluationArtifact:
 
     def test_design_matches_the_rolling_evaluation(self):
         report = _load("coverage_evaluation.json")
-        assert report["origins"] == 50
+        assert report["origins"] == 51
         assert report["first_origin"] == 80
         assert report["lags"] == 4
         assert report["horizons"] == 8
@@ -204,13 +204,13 @@ class TestCoverageEvaluationArtifact:
         1,000 draws per origin and the Cholesky shock factor (#26) it is
         0.5700-0.7050; with the world CPI seasonal adjustment (17 Nov 2026)
         it was 0.5725-0.7150, and with the lag decay corrected (issue #57)
-        it is 0.5950-0.6900. Before #26 the eigen factor made this machine-dependent
+        it was 0.5950-0.6900. On the 2026Q3 data it is 0.5980-0.6985. Before #26 the eigen factor made this machine-dependent
         (0.5675-0.7075 on one Mac, 0.5800-0.7125 on a Linux runner); the
         Cholesky factor gives the same cells on every machine tested."""
         cov = _load("coverage_evaluation.json")["coverage"]["68"]
         means = [np.mean(list(cov[f"h{h}"].values())) for h in range(1, 9)]
-        assert min(means) == pytest.approx(0.5950, abs=0.01)
-        assert max(means) == pytest.approx(0.6900, abs=0.01)
+        assert min(means) == pytest.approx(0.5980, abs=0.01)
+        assert max(means) == pytest.approx(0.6985, abs=0.01)
         for h, m in enumerate(means, start=1):
             assert 0.55 <= m <= 0.72, f"68% band mean coverage at h{h}: {m}"
 
@@ -225,7 +225,7 @@ class TestCoverageEvaluationArtifact:
     def test_90_band_mean_coverage_stays_in_the_recorded_band(self):
         cov = _load("coverage_evaluation.json")["coverage"]["90"]
         means = [np.mean(list(cov[f"h{h}"].values())) for h in range(1, 9)]
-        assert np.mean(means) == pytest.approx(0.781, abs=0.02)
+        assert np.mean(means) == pytest.approx(0.786, abs=0.02)
 
     def test_yoy_coverage_equals_level_coverage_at_h1_to_h4(self):
         """The year-ago level is observed for h <= 4, so the four-quarter
@@ -255,9 +255,9 @@ class TestCoverageEvaluationArtifact:
 
     def test_uk_gdp_68_band_at_h8_yoy_vs_level(self):
         """Issue #27: the GDP fan the site shows is year-on-year growth. Its
-        68% band covers 68% of outturns at h8 against 62% for the GDP level,
-        so the level factor (about 1.13) over-widens the year-on-year fan
-        (1.00). Before the lag decay was corrected (issue #57) the two were
+        68% band covers 69% of outturns at h8 against 63% for the GDP level,
+        so the level factor (about 1.12) over-widens the year-on-year fan
+        (0.99). Before the lag decay was corrected (issue #57) the two were
         62% and 52%. Pinned so the README and the site's factors can quote
         the year-on-year basis."""
         prod = _load("coverage_evaluation.json")["production_spec"]
@@ -272,7 +272,7 @@ class TestSatelliteValidationArtifact:
     satellite's skill.
 
     The site's claim: fed by the VAR's own GDP forecasts (``svar``), the
-    satellite regression (du on growth and lagged du, OLS 1992Q1-2025Q1,
+    satellite regression (du on growth and lagged du, OLS 1992Q1-2025Q3,
     furlough quarters dummied out) beats no-change at horizons 1-4 (relative RMSE
     0.82-0.99, excluding furlough targets) and is clearly worse beyond,
     which is why the published path is capped at four quarters.

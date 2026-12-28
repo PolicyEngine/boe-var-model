@@ -55,7 +55,7 @@ from boe_var.evaluation import evaluation_code_version  # noqa: E402
 
 ROOTS_DRAWS = 10_000
 ROOTS_SEED = 20260812          # results/summary.md seed
-EST_START, EST_END = "1992Q1", "2025Q1"
+EST_START, EST_END = "1992Q1", "2025Q3"
 CALM_FROM = "2022Q1"           # origins after the Covid outturns
 
 

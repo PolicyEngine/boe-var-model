@@ -46,7 +46,7 @@ that have data in that quarter, cumulated and rebased to 2015 = 100.
 |---|---|---|---|---|---|
 | 1992Q1–1999Q4 | 0.50 | 0.17 | 0.04 | 0.01 | 0.72 |
 | 2000Q1–2009Q4 | 0.48 | 0.16 | 0.03 | 0.05 | 0.72 |
-| 2010Q1–2026Q2 | 0.45 | 0.16 | 0.02 | 0.07 | 0.70 |
+| 2010Q1–2026Q3 | 0.45 | 0.16 | 0.02 | 0.07 | 0.70 |
 
 - **Source.** Set by hand as approximate shares of total UK trade in goods
   and services (`TRADE_WEIGHT_ERAS`). They are not taken from a published

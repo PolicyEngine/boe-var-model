@@ -130,7 +130,7 @@ def markdown(r: dict) -> str:
          "four-quarter-ahead forecast-error variance due to the world demand, "
          f"energy and supply shocks. Sample {r['sample']}, as in "
          "`tests/test_validation.py`. The published shares use the sample to "
-         "2025Q1 and are in `results/summary.md`.", "",
+         "2025Q3 and are in `results/summary.md`.", "",
          "**Posterior mean** is the share on each accepted draw, averaged. "
          "The paper's Figure 4 plots it and the tests use it. **Sum of "
          "medians** adds rescaled per-shock medians. It is reported only: "

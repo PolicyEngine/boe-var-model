@@ -178,10 +178,10 @@ def test_each_stored_forecast_is_out_of_sample_for_the_quarter_scored():
             f["data_edge"], "Q").end_time
 
 
-def test_the_committed_dataset_ends_at_the_latest_stored_data_edge():
-    """The 12 Nov round's data edge (2026Q2) is the committed dataset's last
-    quarter, so the score mixes no later vintage into the forecast."""
-    d = pd.read_csv(ROOT / "data" / "boe_var_data.csv")
+def test_the_scored_dataset_ends_at_the_latest_stored_data_edge():
+    """The 12 Nov round's data edge (2026Q2) is the last quarter of
+    the dataset kept in data/vintages/2026-12-24, so the score mixes no later vintage into the forecast."""
+    d = pd.read_csv(ROOT / "data" / "vintages" / "2026-12-24" / "boe_var_data.csv")
     edges = {f["data_edge"] for f in _rows("svar_stored_forecasts_2026q3.csv")}
     assert d["quarter"].iloc[-1] == max(edges) == "2026Q2"
 

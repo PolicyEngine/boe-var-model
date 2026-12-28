@@ -60,7 +60,7 @@ def _margin(s):
 
 @pytest.mark.xfail(
     strict=True, raises=AssertionError,
-    reason="the average is 1.9 points above the 33% floor, 2.8 one-seed "
+    reason="the average is 1.8 points above the 33% floor, 2.9 one-seed "
            "standard deviations; the standard is 4. It was 4 points before the "
            "lag decay was corrected (issue #57). The floor and the standard "
            "stay. See docs/decisions.md, 25 December 2026.")

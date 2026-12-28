@@ -74,7 +74,7 @@ def main() -> None:
     ap.add_argument("--horizons", type=int, default=21)
     ap.add_argument("--est-start", default="1992Q1",
                     help="first quarter of the estimation sample")
-    ap.add_argument("--est-end", default="2025Q1",
+    ap.add_argument("--est-end", default="2025Q3",
                     help="last quarter of the estimation sample")
     ap.add_argument("--optimize-hyper", action="store_true",
                     help="select (lam, mu, theta) by maximizing the "

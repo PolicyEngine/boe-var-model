@@ -4,6 +4,49 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
+## 27 December 2026 (Opus 5.6; the 2026Q3 data)
+
+### Refresh the data and move the sample end to 2025Q3 (proposed)
+
+**What.** Data to 2026Q3, with UK GDP from the ONS quarterly national accounts
+of 22 December. The estimation sample now ends in 2025Q3, four quarters before
+the data. That move was decided on 18 November for this refresh (decision 2
+below). Vahid approved the FRED download on 27 December.
+
+**The two changes, apart.** One run each, seed 20260812, 10,000 draws.
+
+| One year ahead, posterior mean | Old data, to 2025Q1 | New data, to 2025Q1 | New data, to 2025Q3 (this change) |
+|---|---|---|---|
+| Accepted draws / effective sample size | 586 / 237 | 649 / 249 | 576 / 221 |
+| UK GDP: global / domestic / unidentified | 34.1 / 41.8 / 24.1% | 33.6 / 41.0 / 25.4% | 34.8 / 41.1 / 24.1% |
+| UK CPI: global / domestic / unidentified | 51.3 / 26.4 / 22.3% | 50.2 / 27.8 / 22.0% | 49.5 / 25.7 / 24.7% |
+| Monetary-policy share of UK GDP / UK CPI | 10.7 / 9.0% | 9.1 / 9.7% | 10.0 / 8.7% |
+
+The largest move in a group share between any two columns is 2.7 points, against
+68% sets 23 to 39 points wide.
+
+**What else moved.** No check in `results/evaluation.json` changes its verdict.
+Raw 90% coverage goes from 0.781 to 0.786 and the held-out calibrated figure from
+0.843 to 0.848, on 51 origins in place of 50. No forecast gains or loses skill
+against drift or an AR(1). A one-standard-deviation rate rise is smaller, 7.9bp
+on impact in place of 8.5bp. The reading of the latest quarter is a new one, for
+2026Q3 (`results/forecast_summary.md`). The new forecast is in
+`results/forecast_vs_boe_obr.md`.
+
+**The two missed standards of 25 December are still missed.** World GDP moves
+less than UK GDP after a UK rate shock on 79.5% of draws (79.4% before; the
+standard is 80%). The nightly UK GDP share is 1.8 points inside its band, 2.9
+one-seed standard deviations (1.9 and 2.8 before; the standard is 4).
+
+**Left out on purpose,** so that the change can be read on its own: two more
+degrees of freedom in the prior (issue #59), the ECB's adjusted HICP for the
+euro-area leg, and the closer world proxies (issue #43).
+
+**Kept as records:** `results/score_2026q3.md` scores the stored forecasts
+against the first estimates and now names the dataset they used
+(`data/vintages/2026-12-24/`). ONS has since revised 2026Q3 GDP growth.
+`results/data_vintage_comparison.md` stays the record of the 24 December change.
+
 ## 25 December 2026 (Opus 5.6; the lag decay of the prior, issue #57)
 
 ### Correct the lag decay, keep λ = 0.2 (adopted)
@@ -524,6 +567,8 @@ login. Revisit at the next data refresh.
 **Decision.** Keep `--est-end 2025Q1` for the committed artefacts. Move it
 to "last data quarter minus four" at the next data refresh (2026Q3 data),
 in the same PR that regenerates everything on the new data.
+
+*Done on 27 December 2026: the sample now ends in 2025Q3 (entry above).*
 
 **Why.** The paper reserves the last year of data. With data to 2026Q2
 that rule gives 2025Q2; the repo's 2025Q1 was set when the data ended in

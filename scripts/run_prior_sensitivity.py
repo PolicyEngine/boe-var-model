@@ -8,7 +8,7 @@ cells/lam0.2_mu1.json. The second reads all twelve and writes
 results/prior_sensitivity.json and results/prior_sensitivity.md.
 
 Each cell is the published replication (scripts/run_replication.py --draws
-10000: 1992Q1-2025Q1, four lags, six Covid dummies, theta 1, seed 20260812)
+10000: 1992Q1-2025Q3, four lags, six Covid dummies, theta 1, seed 20260812)
 with the Minnesota tightness lam and the sum-of-coefficients tightness mu
 changed and nothing else. Smaller values are tighter. The published model
 keeps lam 0.2 and mu 1. The grid shows which statements survive other

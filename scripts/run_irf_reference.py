@@ -6,7 +6,7 @@ Figures 2-3 (issue #11).
 Writes results/irf_reference.json and results/irf_vs_paper.md.
 
 The run is the published replication (`scripts/run_replication.py --draws
-10000 --accepted 10000`): 1992Q1-2025Q1, six Covid dummies, lam 0.2 / mu 1 /
+10000 --accepted 10000`): 1992Q1-2025Q3, six Covid dummies, lam 0.2 / mu 1 /
 theta 1, seed 20260812, one rotation per posterior draw, importance-weighted
 quantiles. `irf_reference.json` holds the pointwise median and 68% / 90%
 sets for the six identified shocks at h = 0..20, in the paper's units
@@ -57,7 +57,7 @@ DRAWS = 10_000
 SEED = 20260812
 LAGS = 4
 HORIZONS = 21
-EST_START, EST_END = "1992Q1", "2025Q1"
+EST_START, EST_END = "1992Q1", "2025Q3"
 HYPER = {"lam": 0.2, "mu": 1.0, "theta": 1.0}
 IDENTIFIED = ["world_demand", "world_supply", "world_energy",
               "uk_demand", "uk_supply", "uk_monpol"]
@@ -340,7 +340,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--est-end", default=EST_END,
                     help="last quarter of the estimation sample. The "
-                         "committed file uses 2025Q1; 2023Q2 is the paper's "
+                         "committed file uses 2025Q3; 2023Q2 is the paper's "
                          "own sample end, for a sensitivity run written "
                          "elsewhere with --out-json / --out-md")
     ap.add_argument("--lam", type=float, default=HYPER["lam"],
