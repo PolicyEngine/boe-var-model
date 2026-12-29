@@ -192,16 +192,21 @@ Read these before quoting a forecast, a band or an impulse response.
   2026 the unemployment satellite mapped the GDP quantile paths through its
   fitted equation and left out the equation's residual (0.17pp per quarter)
   and estimation uncertainty. Over 73 rolling origins (67 with a non-Covid
-  target at each horizon) those bands cover 19–46% of outturns at 68% and
-  33–67% at 90% (h1–h4). `unemployment_predictive_bands` now simulates
+  target at each horizon) those bands cover 15–36% of outturns at 68% and
+  24–61% at 90% (h1–h4). `unemployment_predictive_bands` now simulates
   along every GDP path with residual and coefficient draws. Those bands
-  cover 64–69% at 68%, and 87%, 81%, 73%
-  and 70% at 90% for h1–h4
+  cover 58–64% at 68%, and 87%, 79%, 75%
+  and 72% at 90% for h1–h4
   (`results/unemployment_satellite_validation.json`, `band_coverage`).
   Only h1–h4 is validated. The point forecast's RMSE relative to no-change
-  is 0.80–0.97 at h1–h4 excluding Covid targets and about 2.0 beyond (1.4
-  before issue #57), and on all targets it is worse than no-change at every
-  horizon (1.06, 1.33, 1.69, 1.85 at h1–h4).
+  is 0.81–0.96 at h1–h4 excluding Covid targets and about 1.24 beyond. On all
+  targets it is 0.95, 1.04, 1.21 and 1.22 at h1–h4. No difference is significant.
+  **Corrected on 29 December 2026:** this test used to feed in GDP from the model
+  without its Covid dummies, which no published forecast does. Those figures were
+  1.06, 1.33, 1.69 and 1.85 on all targets and about 2.0 beyond h4, and the
+  forecast made in 2020Q2 alone was about 70% of the squared error from h4. With
+  the published model the errors are smaller but the bands are a little narrower
+  and cover less. The forecast itself has not changed.
 - **Monetary-policy level effects do not fade.** The posterior has a unit
   root: 99.4% of 10,000 posterior draws of the published specification have
   a largest companion eigenvalue above 1 (median 1.004;

@@ -9,13 +9,17 @@ Design:
   du, OLS, furlough quarters dummied out) is re-fit on data from
   1992Q1 through the origin only (COVID quarters dummied out per
   satellite.COVID_QUARTERS) -- no future information enters the fit.
-* Three GDP inputs:
+* Four GDP inputs:
     - ``realised``: actual future GDP growth. Conditional upper bound --
       "if the GDP forecast were perfect, does the satellite add information?"
     - ``frozen``: GDP growth held at its origin value. Naive input floor.
-    - ``svar``: the BVAR re-fit through the origin (posterior-mean,
-      unconditional forecast), GDP levels converted to y/y growth. The
-      honest end-to-end design.
+    - ``svar``: the published BVAR, with the six Covid dummies, re-fit through
+      the origin (posterior-mean, unconditional forecast), GDP levels converted
+      to y/y growth. The honest end-to-end design.
+    - ``svar_no_covid_dummies``: the same without the dummies. Until 29 December
+      2026 this was the only end-to-end run, though no published forecast uses
+      it. One origin, 2020Q2, dominates its long-horizon error. Kept so the two
+      can be compared.
 * Scoring both over all target quarters and excluding COVID targets
   (2020Q1-2021Q2): furlough decoupled unemployment from GDP, so no
   GDP-based mapping can be expected to fit those quarters, and including
@@ -24,7 +28,7 @@ Design:
   and the mean-deviation AR(1) from evaluation.py. Diebold-Mariano tests
   vs the random walk (HLN-corrected).
 * Band coverage (``band_coverage``), h1-h4 (the published horizon): at each
-  origin the same no-dummy BVAR(4) gives BAND_DRAWS reduced-form posterior
+  origin the published BVAR(4) gives BAND_DRAWS reduced-form posterior
   draws, one stochastic GDP path each (``forecast.sample_forecast``, raw,
   not band-factor recalibrated). Three unemployment bands are scored
   against the outturn: ``gdp_only`` (the GDP quantile paths mapped through
@@ -43,6 +47,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from boe_var import unemployment_satellite as satellite  # noqa: E402
 from boe_var.bvar import BVAR, PosteriorDraw  # noqa: E402
@@ -60,11 +65,12 @@ from boe_var.forecast import (  # noqa: E402
     unconditional_forecast,
     yoy,
 )
+from run_rolling_evaluation import covid_dummies  # noqa: E402
 
 HORIZONS = 8
 FIRST_ORIGIN = "2005Q1"
 LAST_ORIGIN = "2023Q1"
-MODELS = ("realised", "frozen", "svar")
+MODELS = ("realised", "frozen", "svar", "svar_no_covid_dummies")
 BASELINES = ("rw", "drift", "ar1")
 BAND_HORIZONS = 4          # the published unemployment path is capped at 4
 BAND_DRAWS = 1000          # posterior draws (one GDP path each) per origin
@@ -86,6 +92,7 @@ def main() -> None:
     quarters = [str(q) for q in df.index]
     Y = df.to_numpy()
     k = Y.shape[1]
+    D = covid_dummies(df.index)
     gdp_col = list(df.columns).index("uk_gdp")
     g = yoy(Y[:, gdp_col])
     g_quarters = quarters[4:]
@@ -104,6 +111,7 @@ def main() -> None:
     half68["_covid"] = []
 
     used = 0
+    origins_used = []
     for origin in quarters:
         if not (FIRST_ORIGIN <= origin <= LAST_ORIGIN):
             continue
@@ -118,20 +126,26 @@ def main() -> None:
         u_last, du_last = u[i0], u[i0] - u[i0 - 1]
 
         train = Y[: t0 + 1]
-        model = BVAR(train, lags=4)
-        sigma = model.S_post / max(model.df_post - k - 1, 1)
-        draw = PosteriorDraw(Pi=model.B_post.T.copy(), Sigma=sigma,
-                             lags=4, k=k)
-        fc_levels = unconditional_forecast(draw, train, horizons=HORIZONS)
-        levels = np.r_[train[:, gdp_col], fc_levels[:, gdp_col]]
-        g_svar = np.array([levels[t0 + 1 + h] - levels[t0 + 1 + h - 4]
-                           for h in range(HORIZONS)])
+
+        def gdp_growth(model):
+            draw = PosteriorDraw(
+                Pi=model.B_post.T.copy(),
+                Sigma=model.S_post / max(model.df_post - k - 1, 1), lags=4, k=k)
+            fc = unconditional_forecast(draw, train, horizons=HORIZONS)
+            levels = np.r_[train[:, gdp_col], fc[:, gdp_col]]
+            return levels[-HORIZONS:] - levels[-HORIZONS - 4:-4]
+
+        # A dummy for a quarter after the origin is zero throughout the
+        # training sample, so nothing later than the origin enters the fit.
+        model = BVAR(train, lags=4, dummies=D[: t0 + 1])
 
         paths = {
             "realised": fit.forecast(g[j0 + 1: j0 + 1 + HORIZONS],
                                      u_last, du_last),
             "frozen": fit.forecast(np.full(HORIZONS, g[j0]), u_last, du_last),
-            "svar": fit.forecast(g_svar, u_last, du_last),
+            "svar": fit.forecast(gdp_growth(model), u_last, du_last),
+            "svar_no_covid_dummies": fit.forecast(
+                gdp_growth(BVAR(train, lags=4)), u_last, du_last),
         }
         # Predictive bands from simulated GDP paths (see module docstring).
         # Separate streams for the posterior draws and for the shock /
@@ -179,6 +193,7 @@ def main() -> None:
             target_is_covid[h].append(
                 _qadd(origin, h + 1) in satellite.COVID_QUARTERS)
         used += 1
+        origins_used.append(origin)
 
     def score(mask_covid: bool) -> list[dict]:
         rows = []
@@ -190,6 +205,15 @@ def main() -> None:
             row = {"horizon": h + 1, "n": int(keep.sum()), "rmse": rmse,
                    "ratio_vs_rw": {kk: rmse[kk] / rmse["rw"]
                                    for kk in keys if kk != "rw"}}
+            # The share of squared error that comes from the single worst origin.
+            row["worst_origin"] = {}
+            origins_h = [o for o, c in zip(origins_used, target_is_covid[h])
+                         if not (mask_covid and c)]
+            for kk in MODELS + ("rw",):
+                sq = e[kk][:, 0] ** 2
+                row["worst_origin"][kk] = {
+                    "origin": origins_h[int(sq.argmax())],
+                    "share": round(float(sq.max() / sq.sum()), 4)}
             for kk in MODELS:
                 stat, p = _diebold_mariano(e[kk], e["rw"], h + 1)
                 row[f"dm_{kk}_vs_rw"] = {"stat": float(stat[0]),
@@ -225,14 +249,16 @@ def main() -> None:
             "fit_sample_start": "1992Q1",
             "covid_quarters_dummied": sorted(satellite.COVID_QUARTERS),
             "gdp_inputs": list(MODELS),
-            "note": "svar = posterior-mean BVAR re-fit per origin "
-                    "(end-to-end). See band_coverage for the measured "
+            "note": "svar = posterior-mean published BVAR (six Covid dummies) "
+                    "re-fit per origin (end-to-end). svar_no_covid_dummies = "
+                    "the same without the dummies, the only end-to-end run "
+                    "recorded before 29 December 2026. See band_coverage for the measured "
                     "coverage of GDP-only and joint predictive bands.",
         },
         "band_coverage": {
             "method": (
                 f"h1-h{BAND_HORIZONS}; per origin {BAND_DRAWS} reduced-form "
-                "posterior draws of the no-dummy BVAR(4) refit through the "
+                "posterior draws of the published BVAR(4) refit through the "
                 "origin, one stochastic GDP path each (raw, not recalibrated); "
                 "gdp_only maps the GDP quantile paths through the fitted "
                 "equation (the bands published before); gdp_residual adds a "
@@ -247,8 +273,7 @@ def main() -> None:
                 "73 overlapping origins, 67 of them with a non-Covid target "
                 "at each horizon: binomial s.e. about 0.037 at 90% and 0.057 "
                 "at 68% (n = 67) before serial correlation, so the true "
-                "uncertainty is larger. The GDP paths come from a no-dummy "
-                "BVAR refit per origin, not the production specification, and "
+                "uncertainty is larger. The "
                 "raw SVAR GDP bands themselves under-cover. Assumes a stable "
                 "GDP-unemployment relation and a constant Gaussian residual "
                 "variance (Covid quarters excluded from the fit). Latest-"
@@ -280,11 +305,12 @@ def main() -> None:
             "half68", bc[kind]["mean_half_width_68"])
     for label in ("all_targets", "ex_covid_targets"):
         print(f"--- {label}")
-        print("h  realised/rw  frozen/rw  svar/rw  ar1/rw  DM-p(svar)")
+        print("h  realised/rw  frozen/rw  svar/rw  no-dummy/rw  ar1/rw  DM-p(svar)")
         for r in results[label]:
             q = r["ratio_vs_rw"]
             print(f"{r['horizon']}  {q['realised']:.3f}        "
                   f"{q['frozen']:.3f}      {q['svar']:.3f}    "
+                  f"{q['svar_no_covid_dummies']:.3f}    "
                   f"{q['ar1']:.3f}   {r['dm_svar_vs_rw']['p']:.3f}")
 
 
