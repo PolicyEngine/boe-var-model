@@ -4,6 +4,15 @@ Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first. `docs/band_decision.md` is the longer note for the 90% band
 (issue #12); `docs/improvements.md` tracks the toolbox-review items.
 
+## 29 December 2026 (Opus 5.6; flat sterling and oil with the 2% anchor)
+
+### Do not combine the two opt-in forecast changes (rule not met)
+
+Together they lower the CRPS of UK CPI, UK GDP and Bank Rate by 7% on average, in
+both periods, and by more than either alone. But UK CPI two quarters ahead is 2.1%
+worse, and the limit fixed before the run was 2%. Nothing published changes. Plan,
+rule and results: `docs/flat_and_anchored.md`.
+
 ## 28 December 2026 (Opus 5.6; a 2% anchor for UK CPI)
 
 ### Offer a forecast anchored at the 2% target (proposed, off by default)

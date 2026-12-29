@@ -93,6 +93,7 @@ def test_nothing_published_uses_the_anchor():
              for p in (ROOT / d).glob("*.py")
              if "long_run_anchor" in p.read_text()]
     assert sorted(users) == ["long_run_anchor.py",
+                             "run_flat_and_anchored_evaluation.py",
                              "run_long_run_anchor_evaluation.py"]
 
 

@@ -58,3 +58,47 @@ Everything in `results/flat_path_evaluation.json` and `results/long_run_anchor.j
 which use these same origins, so a pass was likely. Passing is therefore weak
 evidence: it says the two gains add up, not that they will recur. No combined
 forecast, and no CRPS of the flat-path forecast, had been computed.
+
+---
+
+# Results
+
+Added 29 December 2026, after the plan above was committed (9e3e5ad). One run:
+`scripts/run_flat_and_anchored_evaluation.py`, written to
+`results/flat_and_anchored.json`. The published baseline reproduced the committed
+RMSE and coverage.
+
+**The rule is not met, by one cell.** UK CPI two quarters ahead has a CRPS 2.1% above
+the published forecast (2.4% without the 2020Q2 origin); the limit is 2%. The other
+conditions hold. The recommendation is therefore not to adopt the combination.
+
+| Condition | Result | Holds |
+|---|---|---|
+| 1. Better in both periods (mean CRPS ratio, 24 headline cells) | 0.914 to 2019Q4; 0.933 from 2020Q1 | Yes |
+| 2. No headline cell above 1.02 | Worst 1.021, UK CPI CRPS at two quarters | **No** |
+| 3. Better than either part | 0.927, against 0.935 for flat paths and 0.989 for the anchor | Yes |
+| 4. 2 and 3 without 2020Q2 | Worst 1.023; 0.932 against 0.941 and 0.988 | **No**, for 2 |
+
+CRPS against the published forecast, both changes together (below 1 is better):
+
+| Quarters | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| UK CPI | 1.012 | 1.021 | 1.009 | 1.003 | 0.991 | 0.981 | 0.975 | 0.968 |
+| UK GDP | 0.991 | 0.981 | 0.985 | 0.984 | 0.981 | 0.984 | 0.987 | 0.989 |
+| Bank Rate | 0.851 | 0.788 | 0.773 | 0.780 | 0.795 | 0.817 | 0.840 | 0.859 |
+
+- **Most of the gain is Bank Rate**, from the flat paths. UK GDP moves by 1 to 2%.
+  Against the published forecast, the Bank Rate CRPS is significantly lower at one to
+  four quarters (q from 0.02 to 0.04 over 64 cells), and sterling at seven and eight.
+  No RMSE cell is. The q-values do not allow for the other forecast changes tried on
+  these origins.
+- **All eight variables, RMSE against a walk with drift:** the mean ratio goes from
+  1.001 to 0.927, and 51 of 64 cells are below 1 (published: 35). Sterling and oil
+  are 16 of the 64. None is significant after adjustment.
+- **Coverage** of the raw 90% band goes from 0.786 to 0.795. The bands stay too narrow.
+- **Short-horizon UK CPI is the cost.** Flat paths alone are worse still there (1.028 at
+  two quarters). The anchor offsets this only from five quarters.
+
+The current forecast under each option is in the results file. UK CPI in 2028Q4 is
+2.92% published, 3.20% with flat paths, 2.39% with the anchor and 2.51% with both.
+Outturns from 2026Q4 can score all four, and those quarters are the first clean test.
