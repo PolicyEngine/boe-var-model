@@ -641,3 +641,10 @@ covers 76% of outturns one quarter ahead and 56% at eight quarters; the
 68% band covers 56% and 46% (`results/coverage_evaluation.json`,
 `production_spec.coverage_yoy`, `cpisa`). Before the seasonal adjustment
 the 90% figures were 78% and 54%.
+
+## 29 December 2026: two marks checked, nothing changed
+
+The legend of the paper's Figure 4 mislabels at least one shock, and a forecast
+with no error would pass only 13 of the 64 forecast tests, against 32 needed.
+Evidence and limits: `docs/paper_figure4_labels.md`. Whether the scorecard
+keeps those two verdicts is a decision for PolicyEngine/macro.
