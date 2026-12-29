@@ -274,7 +274,7 @@ class TestSatelliteValidationArtifact:
     The site's claim: fed by the VAR's own GDP forecasts (``svar``), the
     satellite regression (du on growth and lagged du, OLS 1992Q1-2025Q3,
     furlough quarters dummied out) beats no-change at horizons 1-4 (relative RMSE
-    0.82-0.99, excluding furlough targets) and is clearly worse beyond,
+    0.81-0.96, excluding furlough targets) and is worse beyond,
     which is why the published path is capped at four quarters.
     """
 
@@ -290,8 +290,20 @@ class TestSatelliteValidationArtifact:
         ratios = {row["horizon"]: row["ratio_vs_rw"]["svar"] for row in rows}
         for h in (1, 2, 3, 4):
             assert 0.80 <= ratios[h] < 1.0, (
-                f"site claims svar/rw in 0.82-0.99 at h{h}; got {ratios[h]}"
+                f"site claims svar/rw in 0.81-0.96 at h{h}; got {ratios[h]}"
             )
+
+    def test_the_gdp_input_is_the_published_model(self):
+        """Until 29 December 2026 the GDP path came from a VAR without the Covid
+        dummies. The published forecasts have them. Both are recorded."""
+        report = _load("unemployment_satellite_validation.json")
+        rows = report["all_targets"]
+        for row, want in zip(rows, (0.95, 1.04, 1.21, 1.22)):
+            assert row["ratio_vs_rw"]["svar"] == pytest.approx(want, abs=0.01)
+        for row in rows[3:]:
+            old = row["worst_origin"]["svar_no_covid_dummies"]
+            assert old["origin"] == "2020Q2" and old["share"] > 0.65
+            assert row["ratio_vs_rw"]["svar_no_covid_dummies"] > 1.8
 
     def test_svar_is_clearly_worse_beyond_h4_ex_covid(self):
         """The four-quarter cap on the published path rests on this."""
@@ -301,10 +313,10 @@ class TestSatelliteValidationArtifact:
                 assert row["ratio_vs_rw"]["svar"] > 1.0
 
     def test_gdp_only_bands_under_cover_and_joint_bands_do_not_collapse(self):
-        """Measured 16 Nov 2026 (ex-Covid targets, n = 67 of 73 origins per
-        horizon): the GDP-only bands published before covered 22-48% at 68%
-        and 30-61% at 90% over h1-h4; the joint bands (residual + coefficient
-        draws) cover 60-66% and 70-87%. Pinned so a change that drops the satellite's own
+        """Measured 29 Dec 2026 (ex-Covid targets, n = 67 of 73 origins per
+        horizon): the GDP-only bands published before cover 15-36% at 68%
+        and 24-61% at 90% over h1-h4; the joint bands (residual + coefficient
+        draws) cover 58-64% and 72-87%. Pinned so a change that drops the satellite's own
         uncertainty again is caught."""
         bc = _load("unemployment_satellite_validation.json")["band_coverage"]
         ex = bc["ex_covid_targets"]
