@@ -1,0 +1,88 @@
+{
+  "written_by": "scripts/check_paper_claims.py",
+  "figure_4": {
+    "impact_share_of_world_variables": {
+      "cyan": [
+        0.3825,
+        0.5124,
+        0.2876
+      ],
+      "yellow": [
+        0.2365,
+        0.0964,
+        0.2044
+      ],
+      "orange": [
+        0.1883,
+        0.1883,
+        0.3022
+      ],
+      "blue": [
+        0.1927,
+        0.2029,
+        0.2058
+      ],
+      "green": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "red": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rms_gap_points": {
+      "printed_legend": 7.26,
+      "best": 1.48,
+      "second_best": 1.91
+    },
+    "assignments_tried": 60,
+    "best_blue_green_red": [
+      "unident_global",
+      "uk_demand",
+      "uk_supply"
+    ],
+    "uk_cpi_after_four_quarters": {
+      "blue_green_red_as_printed": 0.2971,
+      "everything_above_blue": 0.3666,
+      "text_of_the_paper": 0.4
+    }
+  },
+  "forecast_rule": {
+    "tests": 64,
+    "needed": 32,
+    "origins": 51,
+    "this_model": {
+      "passes": 0,
+      "passes_without_adjustment": 2,
+      "smallest_q": 0.6461,
+      "by_variable": {
+        "world_gdp": 0,
+        "world_cpi": 0,
+        "oil_price": 0,
+        "bank_rate": 0,
+        "eri": 0,
+        "cpisa": 0,
+        "cpi_energy": 0,
+        "uk_gdp": 0
+      }
+    },
+    "forecast_with_no_error": {
+      "passes": 13,
+      "passes_without_adjustment": 29,
+      "smallest_q": 0.0015,
+      "by_variable": {
+        "world_gdp": 0,
+        "world_cpi": 1,
+        "oil_price": 8,
+        "bank_rate": 1,
+        "eri": 2,
+        "cpisa": 1,
+        "cpi_energy": 0,
+        "uk_gdp": 0
+      }
+    }
+  }
+}
