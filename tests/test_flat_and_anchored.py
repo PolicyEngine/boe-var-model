@@ -101,6 +101,19 @@ def test_flat_paths_are_flat_at_one_origin(script):
                                y[o, j] - y[o + 1: o + 9, j], atol=1e-6)
 
 
+def test_gain_without_the_variables_that_improve_by_construction(committed):
+    def mean(name, leave_out):
+        cells = committed["specs"][name]["vs_drift"]["rmse_ratio"]
+        return np.exp(np.mean([np.log(v) for k, v in cells.items()
+                               if k not in leave_out]))
+
+    flat = ("eri", "oil_price")
+    assert mean("published", flat) == pytest.approx(0.964, abs=5e-4)
+    assert mean("both", flat) == pytest.approx(0.923, abs=5e-4)
+    assert mean("published", (*flat, "bank_rate")) == pytest.approx(0.965, abs=5e-4)
+    assert mean("both", (*flat, "bank_rate")) == pytest.approx(0.956, abs=5e-4)
+
+
 def test_recorded_findings(committed):
     rule = committed["rule"]
     assert not rule["met"]

@@ -93,8 +93,14 @@ CRPS against the published forecast, both changes together (below 1 is better):
   No RMSE cell is. The q-values do not allow for the other forecast changes tried on
   these origins.
 - **All eight variables, RMSE against a walk with drift:** the mean ratio goes from
-  1.001 to 0.927, and 51 of 64 cells are below 1 (published: 35). Sterling and oil
-  are 16 of the 64. None is significant after adjustment.
+  1.001 to 0.927, and 51 of 64 cells are below 1 (published: 35). None is significant
+  after adjustment.
+- **Without sterling and oil**, which improve by construction, the mean ratio goes from
+  0.964 to 0.923, a gain of 4%. Without Bank Rate as well it goes from 0.965 to 0.956,
+  a gain of 1%.
+- **The miss is small:** 0.1 points over the limit, on one seed. In 16 other seeds the
+  anchor's own ratio moved by 0.6 points from lowest to highest, so another seed could
+  land on the other side. The rule used one seed, fixed beforehand, and it stands.
 - **Coverage** of the raw 90% band goes from 0.786 to 0.795. The bands stay too narrow.
 - **Short-horizon UK CPI is the cost.** Flat paths alone are worse still there (1.028 at
   two quarters). The anchor offsets this only from five quarters.
