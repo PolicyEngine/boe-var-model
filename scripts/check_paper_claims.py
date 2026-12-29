@@ -20,6 +20,7 @@ import os
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from boe_var import analysis
 from boe_var.bvar import BVAR
@@ -117,10 +118,40 @@ def forecast_rule() -> dict:
                 "smallest_q": round(float(np.nanmin(q)), 4),
                 "by_variable": dict(zip(COLUMNS, map(int, ok.sum(0))))}
 
+    targets = [df.index[np.arange(80, 80 + len(drift[0])) + h]
+               for h in range(1, len(drift) + 1)]
+    normal = [~np.isin(t, pd.period_range("2020Q1", "2021Q2", freq="Q"))
+              for t in targets]
+
+    def perfect(extra=0, lags=None, one_sided=False, keep=None) -> int:
+        """Passes for a zero-error forecast under another version of the
+        test: Bartlett weights, a chosen number of lags, one or two sides."""
+        p = []
+        for h, b in enumerate(drift):
+            d = -b ** 2 if keep is None else -b[keep[h]] ** 2
+            n, top, steps = len(d), h + extra if lags is None else lags, h + 1
+            x = d - d.mean(0)
+            var = (x * x).mean(0) + 2 * sum(
+                (1 - k / (top + 1)) * (x[k:] * x[:-k]).sum(0) / n
+                for k in range(1, top + 1))
+            small = (n + 1 - 2 * steps + steps * (steps - 1) / n) / n
+            left = stats.t.cdf(d.mean(0) / np.sqrt(var / n) * np.sqrt(small),
+                               n - 1)
+            p.append(left if one_sided else 2 * np.minimum(left, 1 - left))
+        q = benjamini_hochberg(np.array(p).ravel())
+        return int((q < 0.05).sum())
+
+    other = {"one_sided": perfect(one_sided=True),
+             "four_more_lags": perfect(extra=4),
+             "four_more_lags_one_sided": perfect(extra=4, one_sided=True),
+             "twelve_lags": perfect(lags=12),
+             "twelve_lags_one_sided": perfect(lags=12, one_sided=True),
+             "covid_targets_left_out": perfect(keep=normal)}
     return {"tests": 64, "needed": 32, "origins": len(drift[0]),
             "this_model": passes([np.asarray(r["bvar_errors_by_origin"])
                                   for r in rows]),
-            "forecast_with_no_error": passes([0 * b for b in drift])}
+            "forecast_with_no_error": passes([0 * b for b in drift]),
+            "no_error_under_other_versions_of_the_test": other}
 
 
 def main() -> None:

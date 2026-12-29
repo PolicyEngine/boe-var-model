@@ -83,6 +83,14 @@
         "cpi_energy": 0,
         "uk_gdp": 0
       }
+    },
+    "no_error_under_other_versions_of_the_test": {
+      "one_sided": 29,
+      "four_more_lags": 10,
+      "four_more_lags_one_sided": 10,
+      "twelve_lags": 10,
+      "twelve_lags_one_sided": 11,
+      "covid_targets_left_out": 10
     }
   }
 }

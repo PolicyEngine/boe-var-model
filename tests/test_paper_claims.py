@@ -60,6 +60,8 @@ def test_committed_forecast_rule_result_is_reproduced():
     fresh = mod.forecast_rule()
     assert fresh == committed
     assert fresh["forecast_with_no_error"]["passes"] < fresh["needed"]
+    others = fresh["no_error_under_other_versions_of_the_test"]
+    assert max(others.values()) < fresh["needed"]
     rolling = json.loads((REPO / "results" / "rolling_evaluation.json")
                          .read_text())["production_spec"]["horizons"]
     q = [v for r in rolling

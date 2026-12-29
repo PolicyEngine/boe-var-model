@@ -26,10 +26,9 @@ mean square over 8 variables and 21 quarters, on the paper's sample.
 | Unidentified global, UK demand, UK supply (best of 60) | 1.5 |
 | Second best | 1.9 |
 
-The likely cause is a plot of the first six columns when the unidentified
-global shock sits fourth. We infer this from the drawing. We have not seen the
-authors' code. Blue follows from the paper's own restriction. Green and red
-rest on the fit to our model, so they are less certain.
+We have not seen the authors' code and do not know the cause. Blue follows from
+the paper's own restriction. Green and red rest on the fit to our model, so
+they are less certain.
 
 What it means for our checks:
 
@@ -47,9 +46,13 @@ What it means for our checks:
 The check needs 32 of 64 forecasts to beat a random walk with drift with a
 Benjamini-Hochberg q below 0.05. We scored a forecast with zero error at every
 origin by the same rule. It passes 13 of 64 (8 of them for the oil price), and
-29 without the multiple-test adjustment. With 51 overlapping origins, and
-losses concentrated in a few quarters around Covid, the test cannot detect
-even perfect foresight at most horizons.
+29 without the multiple-test adjustment.
+
+This does not hang on one formula. With a one-sided test it passes 29, with
+longer lag windows 10 or 11, and with the Covid quarters left out 10. No
+version reaches 32. The 51 forecast origins overlap, and the naive forecast's
+errors are uneven, so few of the 64 tests can tell even perfect foresight from
+the naive forecast.
 
 So 0 of 64 is not evidence against this model. Nor is it evidence of skill: 35
 of the 64 error ratios are below 1, with a median of 0.995. The model forecasts
