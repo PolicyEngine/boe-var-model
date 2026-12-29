@@ -328,6 +328,9 @@ draws (`unemployment_predictive_bands`). Those bands covered 60-66% at 68%
 errors) and 87%, 78%, 75% and 70% at 90% for h1-h4. So the 90% band is close
 to nominal only one quarter ahead and still too narrow from two quarters
 on.
+*Updated 29 December 2026:* the backtest now uses the published model's GDP paths.
+The old bands cover 15-36% and 24-61%, and the current ones 58-64% at 68% and 87%,
+79%, 75% and 72% at 90%.
 
 The table below is a fresh production run on 16 Nov, after the #30 Cholesky
 factor (473 accepted, ESS 209.0). Both band columns come from the same GDP
